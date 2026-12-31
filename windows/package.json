@@ -1,0 +1,8 @@
+{
+  "name": "muqabla",
+  "productName": "Muqabla",
+  "version": "0.1.0",
+  "description": ".NET interview reference",
+  "main": "main.js",
+  "author": "Hazem Ibrahim"
+}

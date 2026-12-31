@@ -1,0 +1,209 @@
+{
+  "sections": [
+    {
+      "id": "sql",
+      "icon": "SQL",
+      "color": "var(--blue-soft)",
+      "ink": "var(--blue)",
+      "title_en": "SQL Server — Database & Querying",
+      "title_ar": "SQL Server — قواعد البيانات والاستعلامات",
+      "groups": [
+        {
+          "id": "sql.fundamentals",
+          "title_en": "Database Fundamentals",
+          "title_ar": "أساسيات قواعد البيانات",
+          "concepts": [
+            { "id": "db-fundamentals", "title_en": "Database Fundamentals", "title_ar": "أساسيات قواعد البيانات", "read_min": 3, "questions": [] },
+            { "id": "tables-schemas", "title_en": "Tables & Schemas", "title_ar": "الجداول والـSchemas", "read_min": 3, "questions": [] },
+            { "id": "primary-foreign-key", "title_en": "Primary Key & Foreign Key", "title_ar": "المفتاح الأساسي والأجنبي", "read_min": 3, "questions": [] },
+            { "id": "constraints", "title_en": "Constraints", "title_ar": "القيود (Constraints)", "read_min": 3, "questions": [] },
+            { "id": "relationships", "title_en": "Relationships", "title_ar": "العلاقات", "read_min": 3, "questions": [] },
+            { "id": "normalization", "title_en": "Database Normalization", "title_ar": "تطبيع قاعدة البيانات", "read_min": 3, "questions": [] },
+            { "id": "erd", "title_en": "ERD", "title_ar": "مخطط الكيانات ERD", "read_min": 3, "questions": [] }
+          ]
+        },
+        {
+          "id": "sql.queries",
+          "title_en": "SQL Queries",
+          "title_ar": "استعلامات SQL",
+          "concepts": [
+            { "id": "select", "title_en": "SELECT", "title_ar": "SELECT", "read_min": 2, "questions": [] },
+            { "id": "where", "title_en": "WHERE", "title_ar": "WHERE", "read_min": 2, "questions": [] },
+            { "id": "order-by", "title_en": "ORDER BY", "title_ar": "ORDER BY", "read_min": 2, "questions": [] },
+            { "id": "top", "title_en": "TOP", "title_ar": "TOP", "read_min": 2, "questions": [] },
+            { "id": "inner-join", "title_en": "INNER JOIN", "title_ar": "INNER JOIN", "read_min": 3, "questions": [] },
+            { "id": "left-join", "title_en": "LEFT JOIN", "title_ar": "LEFT JOIN", "read_min": 3, "questions": [] },
+            { "id": "right-join", "title_en": "RIGHT JOIN", "title_ar": "RIGHT JOIN", "read_min": 3, "questions": [] },
+            { "id": "group-by", "title_en": "GROUP BY", "title_ar": "GROUP BY", "read_min": 3, "questions": [] },
+            { "id": "having", "title_en": "HAVING", "title_ar": "HAVING", "read_min": 3, "questions": [] },
+            { "id": "aggregates", "title_en": "Aggregate Functions", "title_ar": "دوال التجميع", "read_min": 2, "questions": [] },
+            { "id": "subqueries", "title_en": "Subqueries", "title_ar": "الاستعلامات الفرعية", "read_min": 3, "questions": [] },
+            { "id": "exists", "title_en": "EXISTS", "title_ar": "EXISTS", "read_min": 3, "questions": [] },
+            { "id": "in-operator", "title_en": "IN", "title_ar": "IN", "read_min": 2, "questions": [] },
+            { "id": "null-handling", "title_en": "NULL", "title_ar": "التعامل مع NULL", "read_min": 3, "questions": [] },
+            { "id": "case", "title_en": "CASE", "title_ar": "CASE", "read_min": 2, "questions": [] }
+          ]
+        },
+        {
+          "id": "sql.indexes",
+          "title_en": "Indexes & Performance",
+          "title_ar": "الفهارس والأداء",
+          "concepts": [
+            { "id": "clustered-index", "title_en": "Clustered Index", "title_ar": "الفهرس العنقودي", "read_min": 3, "questions": [] },
+            { "id": "nonclustered-index", "title_en": "Nonclustered Index", "title_ar": "الفهرس غير العنقودي", "read_min": 3, "questions": [] },
+            { "id": "composite-index", "title_en": "Composite Index", "title_ar": "الفهرس المركّب", "read_min": 3, "questions": [] },
+            { "id": "covering-index", "title_en": "Covering Index", "title_ar": "الفهرس المُغطّي", "read_min": 3, "questions": [] },
+            { "id": "index-seek-scan", "title_en": "Index Seek vs Index Scan", "title_ar": "Index Seek مقابل Index Scan", "read_min": 3, "questions": [] },
+            { "id": "key-lookup", "title_en": "Key Lookup", "title_ar": "Key Lookup", "read_min": 3, "questions": [] },
+            { "id": "sargability", "title_en": "SARGability", "title_ar": "الـSARGability", "read_min": 3, "questions": [] },
+            { "id": "query-optimization", "title_en": "Query Optimization", "title_ar": "تحسين الاستعلامات", "read_min": 4, "questions": [] },
+            { "id": "execution-plans", "title_en": "Execution Plans", "title_ar": "خطط التنفيذ", "read_min": 4, "questions": [] },
+            { "id": "statistics-io-time", "title_en": "STATISTICS IO & TIME", "title_ar": "STATISTICS IO و TIME", "read_min": 3, "questions": [] },
+            { "id": "pagination", "title_en": "Pagination", "title_ar": "تقسيم الصفحات", "read_min": 3, "questions": [] },
+            { "id": "n-plus-one", "title_en": "N+1 Problem", "title_ar": "مشكلة N+1", "read_min": 3, "questions": [] }
+          ]
+        },
+        {
+          "id": "sql.objects",
+          "title_en": "Database Objects",
+          "title_ar": "كائنات قاعدة البيانات",
+          "concepts": [
+            { "id": "views", "title_en": "Views", "title_ar": "الـViews", "read_min": 3, "questions": [] },
+            { "id": "stored-procedures", "title_en": "Stored Procedures", "title_ar": "الإجراءات المخزنة", "read_min": 3, "questions": [] },
+            { "id": "functions", "title_en": "Functions", "title_ar": "الدوال", "read_min": 3, "questions": [] }
+          ]
+        },
+        {
+          "id": "sql.transactions",
+          "title_en": "Transactions & Reliability",
+          "title_ar": "المعاملات والموثوقية",
+          "concepts": [
+            { "id": "transactions", "title_en": "Transactions", "title_ar": "المعاملات", "read_min": 3, "questions": [] },
+            { "id": "acid", "title_en": "ACID Properties", "title_ar": "خصائص ACID", "read_min": 3, "questions": [] },
+            { "id": "commit-rollback", "title_en": "COMMIT & ROLLBACK", "title_ar": "COMMIT و ROLLBACK", "read_min": 2, "questions": [] },
+            { "id": "isolation-levels", "title_en": "Isolation Levels", "title_ar": "مستويات العزل", "read_min": 4, "questions": [] },
+            { "id": "read-uncommitted", "title_en": "Read Uncommitted", "title_ar": "Read Uncommitted", "read_min": 3, "questions": [] },
+            { "id": "read-committed", "title_en": "Read Committed", "title_ar": "Read Committed", "read_min": 3, "questions": [] },
+            { "id": "parameterized-queries", "title_en": "Parameterized Queries", "title_ar": "الاستعلامات المُعاملة (Parameterized)", "read_min": 3, "questions": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "efcore",
+      "icon": "EF",
+      "color": "var(--green-soft)",
+      "ink": "var(--green)",
+      "title_en": "Entity Framework Core",
+      "title_ar": "Entity Framework Core",
+      "groups": [
+        {
+          "id": "ef.fundamentals",
+          "title_en": "Fundamentals",
+          "title_ar": "الأساسيات",
+          "concepts": [
+            { "id": "orm", "title_en": "ORM", "title_ar": "الـORM", "read_min": 3, "questions": [] },
+            { "id": "ef-architecture", "title_en": "EF Core Architecture", "title_ar": "معمارية EF Core", "read_min": 3, "questions": [] },
+            { "id": "dbcontext", "title_en": "DbContext", "title_ar": "DbContext", "read_min": 3, "questions": [] },
+            { "id": "dbset", "title_en": "DbSet", "title_ar": "DbSet", "read_min": 2, "questions": [] },
+            { "id": "entities", "title_en": "Entities", "title_ar": "الكيانات", "read_min": 2, "questions": [] },
+            { "id": "code-first", "title_en": "Code First", "title_ar": "Code First", "read_min": 3, "questions": [] },
+            { "id": "database-first", "title_en": "Database First", "title_ar": "Database First", "read_min": 3, "questions": [] },
+            { "id": "migrations", "title_en": "Migrations", "title_ar": "الـMigrations", "read_min": 3, "questions": [] },
+            { "id": "data-annotations", "title_en": "Data Annotations", "title_ar": "Data Annotations", "read_min": 2, "questions": [] },
+            { "id": "fluent-api", "title_en": "Fluent API", "title_ar": "Fluent API", "read_min": 3, "questions": [] },
+            { "id": "entity-type-config", "title_en": "IEntityTypeConfiguration", "title_ar": "IEntityTypeConfiguration", "read_min": 2, "questions": [] }
+          ]
+        },
+        {
+          "id": "ef.relationships",
+          "title_en": "Relationships",
+          "title_ar": "العلاقات",
+          "concepts": [
+            { "id": "one-to-one", "title_en": "One-to-One Relationship", "title_ar": "علاقة واحد لواحد", "read_min": 3, "questions": [] },
+            { "id": "one-to-many", "title_en": "One-to-Many Relationship", "title_ar": "علاقة واحد لمتعدد", "read_min": 3, "questions": [] },
+            { "id": "many-to-many", "title_en": "Many-to-Many Relationship", "title_ar": "علاقة متعدد لمتعدد", "read_min": 3, "questions": [] },
+            { "id": "navigation-props", "title_en": "Navigation Properties", "title_ar": "خصائص التنقل", "read_min": 3, "questions": [] },
+            { "id": "foreign-keys", "title_en": "Foreign Keys", "title_ar": "المفاتيح الأجنبية", "read_min": 2, "questions": [] },
+            { "id": "explicit-join-entity", "title_en": "Explicit Join Entity", "title_ar": "كيان الربط الصريح", "read_min": 3, "questions": [] }
+          ]
+        },
+        {
+          "id": "ef.querying",
+          "title_en": "Querying & Loading",
+          "title_ar": "الاستعلام والتحميل",
+          "concepts": [
+            { "id": "linq-to-entities", "title_en": "LINQ to Entities", "title_ar": "LINQ to Entities", "read_min": 3, "questions": [] },
+            { "id": "ef-iqueryable", "title_en": "IQueryable", "title_ar": "IQueryable", "read_min": 3, "questions": [] },
+            { "id": "ef-ienumerable", "title_en": "IEnumerable", "title_ar": "IEnumerable", "read_min": 2, "questions": [] },
+            { "id": "ef-deferred", "title_en": "Deferred Execution", "title_ar": "التنفيذ المؤجل", "read_min": 3, "questions": [] },
+            { "id": "eager-loading", "title_en": "Eager Loading", "title_ar": "التحميل المتلهف", "read_min": 3, "questions": [] },
+            { "id": "lazy-loading", "title_en": "Lazy Loading", "title_ar": "التحميل الكسول", "read_min": 3, "questions": [] },
+            { "id": "explicit-loading", "title_en": "Explicit Loading", "title_ar": "التحميل الصريح", "read_min": 3, "questions": [] },
+            { "id": "include", "title_en": "Include()", "title_ar": "Include()", "read_min": 2, "questions": [] },
+            { "id": "theninclude", "title_en": "ThenInclude()", "title_ar": "ThenInclude()", "read_min": 2, "questions": [] },
+            { "id": "projection", "title_en": "Projection using Select()", "title_ar": "الإسقاط بـSelect()", "read_min": 3, "questions": [] },
+            { "id": "asnotracking", "title_en": "AsNoTracking()", "title_ar": "AsNoTracking()", "read_min": 3, "questions": [] }
+          ]
+        },
+        {
+          "id": "ef.tracking",
+          "title_en": "Change Tracking",
+          "title_ar": "تتبّع التغييرات",
+          "concepts": [
+            { "id": "change-tracker", "title_en": "Change Tracker", "title_ar": "متتبع التغييرات", "read_min": 3, "questions": [] },
+            { "id": "entity-states", "title_en": "Entity States", "title_ar": "حالات الكيان", "read_min": 3, "questions": [] },
+            { "id": "tracking-vs-notracking", "title_en": "Tracking vs No-Tracking", "title_ar": "Tracking مقابل No-Tracking", "read_min": 3, "questions": [] },
+            { "id": "add-vs-addasync", "title_en": "Add() vs AddAsync()", "title_ar": "Add() مقابل AddAsync()", "read_min": 2, "questions": [] },
+            { "id": "update", "title_en": "Update()", "title_ar": "Update()", "read_min": 2, "questions": [] },
+            { "id": "remove", "title_en": "Remove()", "title_ar": "Remove()", "read_min": 2, "questions": [] },
+            { "id": "savechanges", "title_en": "SaveChanges() & SaveChangesAsync()", "title_ar": "SaveChanges و SaveChangesAsync", "read_min": 3, "questions": [] }
+          ]
+        },
+        {
+          "id": "ef.advanced",
+          "title_en": "Advanced EF Core",
+          "title_ar": "EF Core المتقدم",
+          "concepts": [
+            { "id": "async-crud", "title_en": "Async CRUD Operations", "title_ar": "عمليات CRUD غير المتزامنة", "read_min": 3, "questions": [] },
+            { "id": "dbcontext-thread-safety", "title_en": "DbContext Thread Safety", "title_ar": "أمان الـDbContext مع الـThreads", "read_min": 3, "questions": [] },
+            { "id": "ef-n-plus-one", "title_en": "N+1 Problem in EF", "title_ar": "مشكلة N+1 في EF", "read_min": 3, "questions": [] },
+            { "id": "ef-transactions", "title_en": "Transactions in EF Core", "title_ar": "المعاملات في EF Core", "read_min": 3, "questions": [] },
+            { "id": "automatic-transactions", "title_en": "Automatic Transactions", "title_ar": "المعاملات التلقائية", "read_min": 3, "questions": [] },
+            { "id": "explicit-transactions", "title_en": "Explicit Transactions", "title_ar": "المعاملات الصريحة", "read_min": 3, "questions": [] },
+            { "id": "optimistic-concurrency", "title_en": "Optimistic Concurrency", "title_ar": "التزامن المتفائل", "read_min": 4, "questions": [] },
+            { "id": "rowversion", "title_en": "RowVersion", "title_ar": "RowVersion", "read_min": 3, "questions": [] },
+            { "id": "concurrency-exception", "title_en": "DbUpdateConcurrencyException", "title_ar": "DbUpdateConcurrencyException", "read_min": 3, "questions": [] },
+            { "id": "conflict-handling", "title_en": "Concurrency Conflict Handling", "title_ar": "التعامل مع تعارض التزامن", "read_min": 4, "questions": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practical",
+      "icon": "WF",
+      "color": "var(--amber-soft)",
+      "ink": "var(--amber)",
+      "title_en": "Practical Experience",
+      "title_ar": "الخبرة العملية",
+      "groups": [
+        {
+          "id": "practical.workflow",
+          "title_en": "WorkFlow.RelationshipsPractice",
+          "title_ar": "مشروع WorkFlow.RelationshipsPractice",
+          "concepts": [
+            { "id": "wf-code-first", "title_en": "Code First Approach", "title_ar": "منهج Code First", "read_min": 3, "questions": [] },
+            { "id": "wf-dbcontext-config", "title_en": "DbContext Configuration", "title_ar": "إعداد الـDbContext", "read_min": 3, "questions": [] },
+            { "id": "wf-relationships", "title_en": "Entity Relationships", "title_ar": "علاقات الكيانات", "read_min": 3, "questions": [] },
+            { "id": "wf-migrations", "title_en": "Database Migrations", "title_ar": "الـMigrations", "read_min": 3, "questions": [] },
+            { "id": "wf-seeding", "title_en": "Data Seeding", "title_ar": "تغذية البيانات", "read_min": 3, "questions": [] },
+            { "id": "wf-linq", "title_en": "LINQ Queries", "title_ar": "استعلامات LINQ", "read_min": 3, "questions": [] },
+            { "id": "wf-eager-loading", "title_en": "Eager Loading", "title_ar": "التحميل المتلهف", "read_min": 3, "questions": [] },
+            { "id": "wf-employeeproject", "title_en": "Explicit Join Entity: EmployeeProject", "title_ar": "كيان الربط: EmployeeProject", "read_min": 3, "questions": [] },
+            { "id": "wf-related-data", "title_en": "Querying Related Data", "title_ar": "الاستعلام عن البيانات المرتبطة", "read_min": 3, "questions": [] }
+          ]
+        }
+      ]
+    }
+  ]
+}

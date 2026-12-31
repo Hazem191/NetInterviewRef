@@ -1,0 +1,1580 @@
+{
+  "meta": {
+    "version": "0.1.0",
+    "updated": "2026-12-31",
+    "title_en": ".NET Interview Reference",
+    "title_ar": "مرجع مقابلات .NET",
+    "langs": [
+      "ar",
+      "en"
+    ]
+  },
+  "sections": [
+    {
+      "id": "csharp",
+      "icon": "C#",
+      "color": "var(--accent-soft)",
+      "ink": "var(--accent)",
+      "title_en": "C# — Language & Advanced Concepts",
+      "title_ar": "C# — اللغة والمفاهيم المتقدمة",
+      "groups": [
+        {
+          "id": "csharp.fundamentals",
+          "title_en": "Language Fundamentals",
+          "title_ar": "أساسيات اللغة",
+          "concepts": [
+            {
+              "id": "value-vs-reference",
+              "title_en": "Value Types vs Reference Types",
+              "title_ar": "أنواع القيمة مقابل أنواع المرجع",
+              "read_min": 6,
+              "questions": [
+                {
+                  "id": "csharp.value-vs-reference.b1",
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 5,
+                  "q": {
+                    "en": "What is the difference between a value type and a reference type in C#?",
+                    "ar": "إيه الفرق بين الـvalue type والـreference type في C#؟"
+                  },
+                  "a": {
+                    "en": "A value type holds its data directly inside the variable: a local lives on the stack, a field lives inside the object that contains it, and assignment copies the whole value. A reference type holds a reference to an object allocated on the managed heap, so assignment copies the reference and both variables now point to the same object. `int`, `bool`, `enum`, `struct` and `DateTime` are value types; `class`, `interface`, `array`, `delegate` and `string` are reference types. The practical difference you actually feel is copy semantics versus shared state.",
+                    "ar": "الـvalue type بيحفظ البيانات نفسها جوه المتغير: المتغير المحلي على الـstack، والـfield جوه الكائن اللي شايله، والإسناد بينسخ القيمة كلها. الـreference type بيحفظ مرجع لكائن على الـmanaged heap، فالإسناد بينسخ المرجع بس، والمتغيرين بيشاوروا على نفس الكائن. `int` و`bool` و`enum` و`struct` و`DateTime` أنواع قيمة؛ و`class` و`interface` و`array` و`delegate` و`string` أنواع مرجع. الفرق اللي بتحسّه فعليًا هو نسخ القيمة مقابل مشاركة نفس الحالة."
+                  },
+                  "probe": {
+                    "en": "They are listening for copy semantics vs shared object, not the stack/heap slogan. Bonus if they say string is a reference type with value-like equality.",
+                    "ar": "بيراقبوا هل عندك إحساس بالنسخ مقابل مشاركة نفس الكائن، مش جملة «stack و heap» المحفوظة. نقطة زيادة لو قلت إن string نوع مرجع لكنه بيتصرف في المقارنة زي القيمة."
+                  },
+                  "code": {
+                    "lang": "csharp",
+                    "text": "struct PointStruct { public int X; }\nclass PointClass { public int X; }\n\nvar a = new PointStruct { X = 1 };\nvar b = a;            // copies the whole struct\nb.X = 99;\nConsole.WriteLine(a.X); // 1\n\nvar c = new PointClass { X = 1 };\nvar d = c;            // copies the reference only\nd.X = 99;\nConsole.WriteLine(c.X); // 99"
+                  }
+                },
+                {
+                  "id": "csharp.value-vs-reference.b2",
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "You copy one struct variable into another and change the copy, but the original does not change. Then the same struct starts behaving like they are linked. What is happening?",
+                    "ar": "بتنسخ struct في متغير تاني وتغيّر النسخة، والأصل ما بيتغيرش. بعدين نفس الـstruct يبدأ يتصرف كأنهم مربوطين. إيه اللي بيحصل؟"
+                  },
+                  "a": {
+                    "en": "Copying a struct copies all of its fields inline, so the copy is fully independent — that is why the original does not change. The moment the struct contains a reference-type field (a class instance, array, or string), the copy gets a copy of that reference, not a copy of the object behind it. So both structs point at the same inner object and mutating through that reference is visible from both. This is a shallow copy: value types are copied deeply only down to the first reference.",
+                    "ar": "نسخ الـstruct بينسخ كل الـfields اللي جواه inline، فالنسخة مستقلة تمامًا — علشان كده الأصل ما بيتغيرش. لكن أول ما الـstruct يكون فيه field من نوع مرجع (كائن class أو array أو string)، النسخة بتاخد نسخة من المرجع مش من الكائن نفسه. فالـstructين بيشاوروا على نفس الكائن الداخلي، وأي تعديل من خلال المرجع ده بيبان في الاتنين. ده shallow copy: النسخ بيمشي في العمق لحد أول مرجع ويقف."
+                  },
+                  "probe": {
+                    "en": "Testing whether they know struct copies are shallow, and whether they can predict the symptom before you explain it.",
+                    "ar": "بيختبروا هل عارف إن نسخ الـstruct shallow، وهل تقدر تتوقع الأعراض قبل ما حد يشرحلك."
+                  },
+                  "code": {
+                    "lang": "csharp",
+                    "text": "struct Wrapper { public List<int> Items; }\n\nvar a = new Wrapper { Items = new List<int> { 1 } };\nvar b = a;                 // shallow copy: same List reference\nb.Items.Add(2);\nConsole.WriteLine(a.Items.Count); // 2 — the original sees it"
+                  }
+                },
+                {
+                  "id": "csharp.value-vs-reference.i1",
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "A method takes a `List<Order>` parameter, clears it and adds a few items, and after the call the caller's list is empty. The developer says \"I passed it by value, how did it change?\" What do you tell them, and what would you change in the design?",
+                    "ar": "ميثود بتاخد `List<Order>` كباراميتر، بتفضّيها وتضيف شوية عناصر، وبعد النداء قائمة اللي نادى بقت فاضية. المطوّر بيقول «أنا بمرّر by value، إزاي اتغيرت؟». هتقول له إيه، وهتغيّر إيه في التصميم؟"
+                  },
+                  "a": {
+                    "en": "By default every argument is passed by value, but for a reference type the value being passed is the reference itself. The method gets a copy of the reference, pointing at the same List object, so Clear() and Add() mutate the caller's list. Reassigning the parameter inside the method would not affect the caller — that is the only thing pass-by-value protects. Design fix: do not mutate an input collection; return a new list, or take `IReadOnlyList<Order>`/`IEnumerable<Order>` so the signature states it is read-only, and use `in`/`ref` deliberately if you really need to change the variable itself.",
+                    "ar": "افتراضيًا كل الباراميترات بتتمرر by value، لكن في النوع المرجعي اللي بيتمرر هو المرجع نفسه. الميثود بتاخد نسخة من المرجع، بيشاور على نفس كائن الـList، فـ Clear و Add بيعدّلوا في قائمة اللي نادى. إعادة تعيين الباراميتر جوه الميثود هي الحاجة الوحيدة اللي مش بتأثر على اللي نادى. الإصلاح في التصميم: ما تعدّلش collection جاية كمدخل؛ رجّع list جديدة، أو استقبل `IReadOnlyList<Order>` أو `IEnumerable<Order>` علشان التوقيع يقول إنها للقراءة بس، واستخدم `ref`/`in` بوعي لو فعلًا محتاج تغيّر المتغير نفسه."
+                  },
+                  "probe": {
+                    "en": "Do they separate the reference being copied from the object being shared? And do they reach for a design fix (read-only parameter) instead of only explaining?",
+                    "ar": "هل بيفرّقوا بين نسخ المرجع ومشاركة الكائن؟ وهل بيوصلوا لحل تصميمي (باراميتر للقراءة) مش مجرد شرح؟"
+                  },
+                  "code": {
+                    "lang": "csharp",
+                    "text": "void Bad(List<Order> orders)\n{\n    orders.Clear();          // mutates the caller's list\n    orders = new List<Order>(); // this line alone would NOT affect the caller\n}\n\n// safer signature\nIReadOnlyList<Order> Filter(IReadOnlyList<Order> orders)\n    => orders.Where(o => o.Total > 100).ToList();"
+                  }
+                },
+                {
+                  "id": "csharp.value-vs-reference.i2",
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "A mutable struct is stored in a `List<T>` and also used as a `Dictionary` key. A developer reports two bugs: changes to an item in the list disappear, and dictionary lookups start failing after a field is updated. Explain both.",
+                    "ar": "struct متغيّر مخزّن في `List<T>` ومستخدم كمان كـkey في `Dictionary`. المطوّر بيشتكي من باجّين: التعديلات على عنصر في الليست بتختفي، والبحث في الديكشنري بيفشل بعد ما يتعدّل field. اشرح الاتنين."
+                  },
+                  "a": {
+                    "en": "`List<T>`'s indexer returns a copy for a struct, so `list[0].X = 5` compiles only if the compiler can mutate the returned temporary; in the common case you are mutating a temporary that is thrown away, or you must write back the whole struct. The dictionary problem is different: `GetHashCode()` is computed from the fields when the item is inserted, and it is cached in the bucket. Mutating a field after insertion changes the hash, so the lookup searches the wrong bucket and misses. The fix is to make structs immutable (`readonly struct`, init-only fields) so keys cannot change, and to replace list items with `list[i] = updated`.",
+                    "ar": "indexer الـ`List<T>` بيرجّع نسخة في حالة الـstruct، فـ`list[0].X = 5` بيعدّل مؤقت بيتشال (أو لازم تكتب الـstruct كله تاني). مشكلة الديكشنري مختلفة: `GetHashCode()` بيتحسب من الحقول وقت الإضافة وبيتخزن في الـbucket. تعديل field بعد الإضافة بيغيّر الـhash، فالبحث بيدوّر في bucket غلط ومش بيلاقي. الحل: خلي الـstructs immutable (`readonly struct` وحقول init-only) علشان الـkeys ما تتغيرش، وبدّل عناصر الليست بـ`list[i] = updated`."
+                  },
+                  "probe": {
+                    "en": "Can they explain two different mechanisms (value copy vs hash/equality) rather than one generic 'structs are weird' answer?",
+                    "ar": "هل بيشرحوا ميكانيزمين مختلفين (نسخ القيمة مقابل الـhash) مش إجابة عامة إن «الـstructs غريبة»؟"
+                  },
+                  "code": {
+                    "lang": "csharp",
+                    "text": "var list = new List<Counter> { new Counter { N = 1 } };\nlist[0].N++;                 // modifies a temporary copy (or fails to compile)\nvar c = list[0]; c.N++; list[0] = c;   // correct\n\nvar map = new Dictionary<Counter, string>();\nvar key = new Counter { N = 1 };\nmap[key] = \"a\";\nkey.N = 2;                   // hash changed after insertion\n// map[key] now throws KeyNotFoundException"
+                  }
+                },
+                {
+                  "id": "csharp.value-vs-reference.a1",
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "When do you choose a struct over a class in a real codebase, and what do you pay for it?",
+                    "ar": "إمتى تختار struct بدل class في كود حقيقي، وإيه اللي بتدفعه مقابل كده؟"
+                  },
+                  "a": {
+                    "en": "Choose a struct when the type is a small, immutable value with value semantics — coordinates, money, IDs, ranges — where equality by content is what callers expect, and where you allocate many short-lived instances and want to keep them off the GC heap. You pay for it with copy cost (keep it small, roughly under 16-24 bytes), boxing whenever it is used as `object` or a non-generic interface, no inheritance, a parameterless constructor and default(T) that you must keep meaningful, and the risk of mutable structs causing the exact aliasing bugs above. In practice: `readonly struct`, implement `IEquatable<T>`, and switch to a class as soon as it grows, needs identity, or is mutated.",
+                    "ar": "اختار struct لما النوع يكون قيمة صغيرة وimmutable بمعنى قيمة حقيقي — إحداثيات، فلوس، IDs، مدى — والمساواة بالمحتوى هي المتوقعة، وعندك عدد كبير من النسخ قصيرة العمر وعايز تبعدها عن الـGC heap. الثمن: تكلفة النسخ (خليه صغير، تقريبًا أقل من 16-24 بايت)، والـboxing أول ما تستخدمه كـ`object` أو interface غير generic، ومفيش وراثة، ولازم تتعامل مع parameterless constructor وdefault(T) بشكل منطقي، وخطر الـstructs المتغيرة بالباجات اللي فوق. عمليًا: `readonly struct` + `IEquatable<T>`، وانتقل لـclass أول ما يكبر أو يحتاج هوية أو بيتغيّر."
+                  },
+                  "probe": {
+                    "en": "Looking for a decision rule with cost, not a list of differences. Do they mention boxing, size, and immutability?",
+                    "ar": "بيدوّروا على قاعدة قرار مع تكلفة، مش قائمة فروق. هل ذكروا الـboxing والحجم والـimmutability؟"
+                  }
+                },
+                {
+                  "id": "csharp.value-vs-reference.a2",
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "`string` is a reference type, yet `==` compares content and two identical literals are the same object. Explain what is really happening, and where this surprises people in production.",
+                    "ar": "`string` نوع مرجع، ومع كده `==` بيقارن المحتوى، واثنين literal متطابقين بيطلعوا نفس الكائن. اشرح اللي بيحصل فعلًا، وفين الحاجة دي بتفاجئ الناس في production."
+                  },
+                  "a": {
+                    "en": "`string` overrides `==`, `Equals` and `GetHashCode` to compare characters, so `==` is content equality while `ReferenceEquals` is identity. The compiler interns literals, so identical literals share one instance — that is why `ReferenceEquals(\"a\",\"a\")` can be true. But `string.Concat` or user input creates new instances, so identity comparisons break unpredictably: code that used `ReferenceEquals` or `==` with an `object`-typed variable (which uses reference equality) works in tests with literals and fails with real data. Other production traps: `==` is ordinal and case-sensitive, so culture-aware comparisons must use `StringComparison`, and heavy concatenation in loops is quadratic until you switch to `StringBuilder`.",
+                    "ar": "`string` بيعمل override لـ`==` و`Equals` و`GetHashCode` علشان يقارن الحروف، فـ`==` مساواة محتوى و`ReferenceEquals` مساواة هوية. الكومبايلر بيعمل interning للـliterals، فالنصوص المتطابقة بتشترك في نفس النسخة — علشان كده `ReferenceEquals(\"a\",\"a\")` ممكن تطلع true. لكن `string.Concat` أو إدخال المستخدم بينشئ نسخ جديدة، فمقارنة الهوية بتتكسر بشكل غير متوقع: كود بيستخدم `ReferenceEquals` أو `==` على متغير نوعه `object` (وده بيستخدم مساواة مرجع) بيشتغل في التستات بالـliterals ويفشل مع بيانات حقيقية. فخاخ تانية: `==` ترتيبي وحسّاس لحالة الحروف، فالمقارنات الثقافية لازم `StringComparison`، والجمع الكتير في loop تربيعي لحد ما تستخدم `StringBuilder`."
+                  },
+                  "probe": {
+                    "en": "Do they know operator overloading, interning, and the object-typed comparison trap? This separates people who memorized 'string is immutable' from people who debugged it.",
+                    "ar": "هل عارفين الـoperator overloading والـinterning وفخ المقارنة لما المتغير نوعه object؟ ده بيفرّق اللي حفظ «string immutable» عن اللي عمل debugging فعلي."
+                  },
+                  "code": {
+                    "lang": "csharp",
+                    "text": "object a = \"hello\";\nobject b = new string(\"hello\".ToCharArray());\nConsole.WriteLine(a == b);                 // false — object == is reference equality\nConsole.WriteLine((string)a == (string)b); // true  — string == is content equality\nConsole.WriteLine(ReferenceEquals(\"a\", \"a\")); // true — interned literal\n\n// culture-safe comparison\nbool same = string.Equals(a as string, b as string, StringComparison.OrdinalIgnoreCase);"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "stack-vs-heap",
+              "title_en": "Stack vs Heap",
+              "title_ar": "الـStack مقابل الـHeap",
+              "read_min": 4,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 4,
+                  "q": {
+                    "en": "Where do value types and reference types actually live in memory, and why does the stack/heap story matter in practice?",
+                    "ar": "فين أنواع القيمة وأنواع المرجع بتعيش فعلًا في الذاكرة، وليه حكاية الـstack والـheap مهمة عمليًا؟"
+                  },
+                  "a": {
+                    "en": "Locals of value types and the references themselves live on the calling thread's stack; objects (class instances, arrays, boxed values) live on the managed heap. But \"value types go on the stack\" is a slogan, not a rule: a struct field lives inside its containing object on the heap, and a struct is boxed onto the heap when used as object or a non-generic interface. It matters for two practical reasons: stack frames are released deterministically when the method returns, while heap objects wait for the GC; and the stack is small (about 1 MB per thread), so deep recursion or a large stackalloc overflows it.",
+                    "ar": "المتغيرات المحلية من أنواع القيمة والمراجع نفسها بتعيش على stack الـthread، والكائنات (instances وarrays والقيم المعمولة boxed) بتعيش على الـmanaged heap. لكن «أنواع القيمة على الـstack» شعار مش قاعدة: الـstruct اللي جوه كائن بيعيش جوه الكائن على الـheap، والـstruct بيتعمله boxing للـheap أول ما تستخدمه كـobject أو interface غير generic. أهميته عملية في حاجتين: إطار الـstack بيتحرر فورًا لما الميثود تخلص، بينما كائنات الـheap بتستنى الـGC؛ والـstack صغير (حوالي 1 ميجا للـthread)، فالـrecursion العميق أو stackalloc كبير بيعمل overflow."
+                  },
+                  "probe": {
+                    "en": "بيراقبوا هل بتصحّح الشعار ولا بتكرّره، وهل تعرف إن الـstruct ممكن يعيش على الـheap.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "stack-vs-heap.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "A method allocates a 10,000-element `int[]` and a struct with the same data inline. Which one creates GC pressure, and when does the struct start costing you too?",
+                    "ar": "ميثود بتنشئ `int[]` فيه 10,000 عنصر، وstruct فيه نفس البيانات inline. أنهي واحد بيعمل ضغط على الـGC، وإمتى الـstruct يبدأ يكلّفك إنت كمان؟"
+                  },
+                  "a": {
+                    "en": "The array is one heap object of about 40 KB, so it must be traced and collected, and repeated calls produce garbage; the struct local is just stack space that disappears with the frame, so no GC work at all. The struct starts costing when it is copied a lot (every assignment, argument and return copies it), when it is large (keep it under roughly 16-24 bytes), or when it is boxed, captured by a closure, or stored as a field of a class, because then it is on the heap like anything else.",
+                    "ar": "الـarray كائن واحد على الـheap بحجم ~40 كيلو، فلازم الـGC يتتبعه ويجمعه، والنداءات المتكررة بتنتج قمامة؛ أما الـstruct المحلي فهو مساحة stack بتختفي مع الإطار، فمفيش شغل للـGC خالص. الـstruct يبدأ يكلّفك لما يتنسخ كتير (كل إسناد وباراميتر وreturn بينسخه)، أو لما يكون كبير (خليه تحت 16-24 بايت تقريبًا)، أو لما يتعمله boxing أو يتأسَر في closure أو يتخزن كـfield جوه class، لأن ساعتها هيبقى على الـheap زي أي حاجة تانية."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "stack-vs-heap.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "A recursive method that walks a tree works on your laptop but kills the process in production on a deep tree. Why can't you catch `StackOverflowException`, and what do you change?",
+                    "ar": "ميثود recursive بتمشي على شجرة شغالة على اللابتوب، وفي production بتقتل العملية على شجرة عميقة. ليه مش بتقدر تعمل catch لـ`StackOverflowException`، وهتغيّر إيه؟"
+                  },
+                  "a": {
+                    "en": "A stack overflow cannot be caught in .NET Core: the runtime has no stack left to run a handler, so it terminates the process immediately. The fix is to remove unbounded recursion: keep an explicit `Stack<T>` or queue and iterate, or add a hard depth guard plus a fallback. The same rule applies to any recursion whose depth depends on data you do not control, and note that the production stack may be smaller than your dev machine's.",
+                    "ar": "الـstack overflow مش بيتعمله catch في .NET Core: مفيش stack فاضل علشان يشغّل الـhandler، فالـruntime بيقتل العملية فورًا. الحل إنك تشيل الـrecursion غير المحدود: استخدم `Stack<T>` أو queue صريحة وكرّر بـloop، أو حط حد أقصى للعمق مع مسار بديل. نفس القاعدة لأي recursion عمقه بيعتمد على بيانات مش تحت سيطرتك، وخد بالك إن الـstack في production ممكن يكون أصغر من جهاز التطوير."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "stack-vs-heap.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "`List<Point>` where `Point` is a struct, versus `List<PointClass>` with the same count. Which is friendlier to memory and the GC, and when does the struct version flip and become worse?",
+                    "ar": "`List<Point>` والـ`Point` struct، مقابل `List<PointClass>` بنفس العدد. أنهي أرحم للذاكرة والـGC، وإمتى نسخة الـstruct تنقلب وتبقى أسوأ؟"
+                  },
+                  "a": {
+                    "en": "With a struct the generic array stores the values inline, so you get one contiguous heap array and no per-element object header and no per-element GC tracking; with a class you get one array plus N separate objects, each with a header and each traced by the GC. The struct version flips and becomes worse when `Point` grows large (every read of the list hands you a copy), when you mutate elements through the indexer and lose the writes, or when the values get boxed into `object`, interfaces, or dictionaries without an `IEquatable<T>` implementation.",
+                    "ar": "مع الـstruct المصفوفة الداخلية بتخزن القيم inline، فتحصل على مصفوفة واحدة متصلة بدون header لكل عنصر وبدون تتبع GC لكل عنصر؛ ومع الـclass تحصل على مصفوفة + N كائن منفصل، كل واحد له header وكل واحد بيتتبع بالـGC. نسخة الـstruct تنقلب وتبقى أسوأ لما `Point` يكبر (كل قراءة من الليست بترجّع نسخة)، أو لما تعدّل عنصر من خلال الـindexer وتضيع التعديلات، أو لما القيم تتعملها boxing في `object` أو interfaces أو dictionaries بدون `IEquatable<T>`."
+                  },
+                  "probe": {
+                    "en": "هل بيفرّقوا بين تخزين inline على الـheap وبين كائن لكل عنصر؟ وهل يعرفوا إن قراءة عنصر من ليست struct بترجّع نسخة؟",
+                    "ar": "Can they separate inline storage from per-object allocation, and do they know a struct read returns a copy?"
+                  },
+                  "code": {
+                    "lang": "csharp",
+                    "text": "var ps = new List<Point>();        // one array, values inline\nvar cs = new List<PointClass>();    // one array + N heap objects\nps[0].X = 5;                        // mutates a copy — lost\nvar p = ps[0]; p.X = 5; ps[0] = p;  // correct"
+                  },
+                  "id": "stack-vs-heap.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why does .NET still have a stack at all — why not allocate everything on the heap?",
+                    "ar": "ليه .NET لسه فيها stack أصلًا — ما تخصّص كل حاجة على الـheap؟"
+                  },
+                  "a": {
+                    "en": "Because the two solve different problems. Stack allocation is a pointer bump with deterministic release at method exit, it needs no GC, and it is cache friendly; heap allocation buys dynamic size, flexible lifetime and sharing across methods and threads, at the cost of tracing and collection. Making everything heap-allocated would add GC pressure and indirection to every local variable and make short-lived values much more expensive, while making everything stack-allocated is impossible because lifetime would be tied to a single call frame and sharing would break.",
+                    "ar": "لأن الاتنين بيحلوا مشكلتين مختلفتين. التخصيص على الـstack مجرد تحريك مؤشر مع تحرير مضمون عند خروج الميثود، ومش محتاج GC، وصديق للـcache؛ والتخصيص على الـheap بيشتري حجم ديناميكي وعمر مرن ومشاركة بين الميثودز والـthreads، بثمن التتبع والجمع. لو خليت كل حاجة على الـheap هتضيف ضغط GC وindirection لكل متغير محلي وتخلي القيم قصيرة العمر أغلى بكتير، ولو خليت كل حاجة على الـstack فده مستحيل لأن العمر هيبقى مربوط بإطار نداء واحد والمشاركة هتتكسر."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "stack-vs-heap.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "When is `stackalloc` / `Span<T>` actually worth it over a normal array, and what are the limits?",
+                    "ar": "إمتى `stackalloc` أو `Span<T>` بيستحقوا فعلًا بدل array عادية، وإيه الحدود؟"
+                  },
+                  "a": {
+                    "en": "They are worth it for small, short-lived buffers in hot paths where you would otherwise allocate on every call — parsing, formatting, hashing — because they remove the allocation and the GC work entirely. The limits are hard: the buffer lives on the stack, so it dies when the method returns and must never escape (no returning it, no storing it in a field, no async across it), the stack is about 1 MB per thread so a large or looped allocation overflows it, and very large buffers belong in `ArrayPool<T>` instead.",
+                    "ar": "بيستحقوا في buffers صغيرة قصيرة العمر في المسارات الساخنة اللي كانت هتخصّص في كل نداء — parsing وformatting وhashing — لأنهم بيشيلوا التخصيص وشغل الـGC خالص. الحدود صارمة: الـbuffer على الـstack فبيموت مع خروج الميثود وممنوع يهرب (مش ترجّعه، مش تخزنه في field، مش تعدّي عليه async)، والـstack حوالي 1 ميجا للـthread فأي تخصيص كبير أو جوه loop بيعمل overflow، والـbuffers الكبيرة مكانها `ArrayPool<T>`."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "code": {
+                    "lang": "csharp",
+                    "text": "Span<byte> buf = stackalloc byte[256];   // no heap allocation\nFormat(buf);                          // fine: stays inside the method\n// return buf;                        // illegal — must not escape"
+                  },
+                  "id": "stack-vs-heap.a2"
+                }
+              ]
+            },
+            {
+              "id": "garbage-collection",
+              "title_en": "Garbage Collection (GC)",
+              "title_ar": "جامع القمامة (GC)",
+              "read_min": 4,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 5,
+                  "q": {
+                    "en": "What does the .NET GC actually do, and what problem does it solve for you?",
+                    "ar": "الـGC في .NET بيعمل إيه فعلًا، وبيحل لك أنهي مشكلة؟"
+                  },
+                  "a": {
+                    "en": "It is a tracing, generational, compacting collector: it starts from the roots, marks everything reachable, and reclaims the rest, compacting the heap so free space stays contiguous. It solves manual memory management — no `free`, no double free, no dangling pointers — and it handles cycles naturally because reachability, not reference counting, decides lifetime. What it does not do is release unmanaged resources: file handles, sockets, connections, native memory. That is why `IDisposable` exists, and why GC timing is non-deterministic.",
+                    "ar": "هو جامع tracing وجيلي ومُدمج (compacting): بيبدأ من الجذور، بيعلّم كل حاجة ممكن الوصول لها، وبيسترجع الباقي، وبيضم الـheap علشان المساحة الفاضية تفضل متصلة. بيحل إدارة الذاكرة اليدوية — مفيش `free` ولا double free ولا مؤشرات معلّقة — وبيتعامل مع الدورات (cycles) طبيعي لأن القرار بالوصول مش بعدّ المراجع. اللي مش بيعمله هو تحرير الموارد غير المُدارة: file handles وsockets وconnections وذاكرة native. علشان كده `IDisposable` موجود، وعلشان كده توقيت الـGC غير مضمون."
+                  },
+                  "probe": {
+                    "en": "Listening for a precise definition tied to a concrete consequence, not a memorized sentence.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "garbage-collection.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "A developer calls `GC.Collect()` after every request because \"memory keeps growing\". What is wrong with that, and what actually happens?",
+                    "ar": "مطوّر بينادي `GC.Collect()` بعد كل request لأن «الذاكرة بتزيد». إيه الغلط في ده، وبيحصل إيه فعلًا؟"
+                  },
+                  "a": {
+                    "en": "A forced collection is a full blocking collection: it walks every generation, pauses application threads, and throws away the generational hypothesis, so objects that would have died young get promoted and survive longer, which makes later collections more expensive. Memory growth is often not garbage at all — a cache, a growing static collection, connection or event-handler roots, LOH fragmentation — and the right move is to measure: gen2 size after a full GC, `dotnet-counters`, and a memory dump. If the post-GC baseline rises over time, you have a leak, and `GC.Collect()` will not fix a leak.",
+                    "ar": "الجمع القسري هو collection كامل بيوقف التنفيذ: بيمشي على كل الأجيال، بيوقف الـthreads، وبيكسر فرضية الأجيال فالكائنات اللي كانت هتموت صغيرة بتترقّى وتعيش أطول، فالجمع اللي بعده يبقى أغلى. زيادة الذاكرة في الغالب مش قمامة أصلًا — كاش، أو collection ساكن بيكبر، أو جذور من connections أو event handlers، أو تفتيت في الـLOH — والصح إنك تقيس: حجم gen2 بعد جمع كامل، و`dotnet-counters`، وmemory dump. لو خط الأساس بعد الجمع بيزيد مع الوقت فده تسريب، و`GC.Collect()` مش هيصلّح تسريب."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "garbage-collection.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 5,
+                  "q": {
+                    "en": "An ASP.NET service's memory climbs for days and then drops. Is that a leak? How do you tell a leak from normal GC behaviour?",
+                    "ar": "خدمة ASP.NET ذاكرتها بتزيد لأيام وبعدين تنزل. ده تسريب؟ وإزاي تفرّق بين تسريب وسلوك GC طبيعي؟"
+                  },
+                  "a": {
+                    "en": "That is the normal sawtooth: the heap grows while objects are alive and drops when a collection reclaims them, so the peak rising is not proof of a leak. A leak shows up as a rising baseline: the size right after a full collection keeps climbing release after release. So you measure post-GC gen2 size over time, take two dumps a few hours apart and compare the object graph, and look at the usual suspects — static caches without eviction, event handlers that are never unsubscribed, `DbContext` or `HttpClient` created per call and held, timers, and unbounded channels or queues.",
+                    "ar": "ده المنشار الطبيعي: الـheap بيكبر والكائنات حيّة وبينزل لما الجمع يرجّعها، فطلوع القمة مش دليل تسريب. التسريب بيبان في خط الأساس: الحجم بعد جمع كامل بيفضل يزيد إصدار ورا إصدار. فبتقيس حجم gen2 بعد الجمع مع الوقت، وتاخد dump مرتين بينهم ساعات وتقارن، وتبص على المشتبهين المعتادين — كاش ساكن بدون إخلاء، event handlers مش بتتشال، `DbContext` أو `HttpClient` بيتعملوا لكل نداء وبيتمسكوا، timers، وchannels أو queues بدون حد."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "garbage-collection.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "What is the Large Object Heap, why does it exist, and what does it cost you?",
+                    "ar": "إيه هو الـLarge Object Heap، ليه موجود، وبيكلّفك إيه؟"
+                  },
+                  "a": {
+                    "en": "Objects of 85,000 bytes or more go to the LOH, which is collected with gen2 and, by default, is not compacted — moving huge arrays around would be too expensive. The cost is fragmentation: free space exists but not in one contiguous block, so memory use stays high and can even grow while the GC reports plenty of free bytes. The practical fixes are to avoid allocating large arrays per request, to reuse buffers with `ArrayPool<T>`, and to keep collections of big objects to a bounded size.",
+                    "ar": "الكائنات اللي 85,000 بايت أو أكتر بتروح للـLOH، وبيتجمع مع gen2، وافتراضيًا مش بيتعمله compact — تحريك مصفوفات ضخمة مكلف جدًا. الثمن هو التفتيت: فيه مساحة فاضية لكن مش متصلة، فالذاكرة تفضل عالية وممكن تزيد والـGC بيقول فيه مساحة فاضية كتير. الحلول العملية: ما تخصّصش مصفوفات كبيرة لكل request، وأعد استخدام الـbuffers بـ`ArrayPool<T>`، وخلّي مجموعات الكائنات الكبيرة محدودة الحجم."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "garbage-collection.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "Server GC or Workstation GC — how do you choose, and what do you pay for each?",
+                    "ar": "Server GC ولا Workstation GC — إزاي تختار، وبتدفع إيه في كل واحد؟"
+                  },
+                  "a": {
+                    "en": "Workstation GC uses one heap and one collecting thread: lower memory and better for client apps and containers with tight limits. Server GC creates a heap and a collecting thread per core: much higher throughput for multi-threaded server workloads, at the cost of significantly more memory and longer pause work. You choose by workload shape, not by preference — a web API on a many-core box usually wants server GC, a desktop app or a memory-capped container usually wants workstation, and in containers you must check whether the runtime actually sees the CPU limit before assuming server GC helps.",
+                    "ar": "Workstation GC بيستخدم heap واحد وthread جمع واحد: ذاكرة أقل وأنسب لتطبيقات العميل والحاويات المحدودة. Server GC بيعمل heap وthread جمع لكل نواة: إنتاجية أعلى بكتير لأحمال السيرفر متعددة الـthreads، بثمن ذاكرة أكبر بكتير وشغل وقفات أطول. بتختار حسب شكل الحمل مش حسب التفضيل — web API على سيرفر متعدد الأنوية عادةً عايز server GC، وتطبيق سطح مكتب أو حاوية بذاكرة محدودة عايز workstation، وفي الحاويات لازم تتأكد إن الـruntime شايف حد الـCPU قبل ما تفترض إن server GC هيفيد."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "garbage-collection.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "Finalizer, `IDisposable`, or `SafeHandle` — when do you use each, and what does a finalizer really cost?",
+                    "ar": "Finalizer ولا `IDisposable` ولا `SafeHandle` — إمتى تستخدم كل واحد، والـfinalizer بيكلّف إيه فعلًا؟"
+                  },
+                  "a": {
+                    "en": "`IDisposable` is for deterministic cleanup of any resource you own, managed or not: the caller disposes with `using`, so the handle is released at a known point. A finalizer exists only for unmanaged resources you own directly, as a safety net when the caller forgets to dispose, and its cost is real: the object survives its first collection, gets promoted to gen1 or gen2, and is queued to a single finalizer thread, so you delay memory release and can create a finalization backlog. `SafeHandle` is the better answer for native handles because it is itself finalizable, avoids resurrection problems, and lets you skip writing finalizers. Never touch other managed objects in a finalizer, and always call `GC.SuppressFinalize(this)` from `Dispose`.",
+                    "ar": "`IDisposable` لتحرير الموارد بشكل مضمون — مُدارة أو غير مُدارة — والمستدعي بيستخدم `using` فالتحرير بيحصل في نقطة معروفة. الـfinalizer موجود بس للموارد غير المُدارة اللي بتملكها مباشرة، كشبكة أمان لو المستدعي نسي، وتكلفته حقيقية: الكائن بيعيش أول جمع، بيترقّى لـgen1 أو gen2، وبيتحط في طابور thread واحد للـfinalizers، فبتأجّل تحرير الذاكرة وممكن تعمل تكدّس. `SafeHandle` أنسب للمقابض الأصلية لأنه هو نفسه finalizable وبيتجنب مشاكل الإحياء وبيخليك ما تكتبش finalizers. ممنوع تلمس كائنات managed تانية في الـfinalizer، ولازم `GC.SuppressFinalize(this)` في `Dispose`."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "code": {
+                    "lang": "csharp",
+                    "text": "public sealed class FileThing : IDisposable\n{\n    private SafeFileHandle _handle;\n    public void Dispose()\n    {\n        _handle?.Dispose();\n        GC.SuppressFinalize(this);   // only needed if you have a finalizer\n    }\n}"
+                  },
+                  "id": "garbage-collection.a2"
+                }
+              ]
+            },
+            {
+              "id": "gc-roots",
+              "title_en": "GC Roots & Object Reachability",
+              "title_ar": "جذور الـGC ووصول الكائنات",
+              "read_min": 3,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "What is a GC root, and why does reachability decide whether an object survives?",
+                    "ar": "إيه هو جذر الـGC، وليه الوصول هو اللي بيحدد الكائن يعيش ولا لأ؟"
+                  },
+                  "a": {
+                    "en": "A root is a reference the runtime treats as always alive: locals and arguments on thread stacks, static fields, GC handles, and the finalization queue. The collector starts at the roots and walks every reference; an object is alive only if it is reachable from a root, so a group of objects that only point at each other is collectable even though each has a non-zero reference count. This is why .NET does not leak reference cycles.",
+                    "ar": "الجذر هو مرجع الـruntime بيعتبره حيّ دايمًا: المتغيرات المحلية والباراميترات على stacks الـthreads، والحقول الساكنة (static)، وGC handles، وطابور الـfinalization. الجامع بيبدأ من الجذور ويمشي على كل المراجع؛ الكائن حيّ بس لو ممكن الوصول له من جذر، فمجموعة كائنات بتشاور على بعض بس بتكون قابلة للجمع رغم إن كل واحد منها له مرجع. علشان كده .NET مش بتسرّب الدورات (cycles)."
+                  },
+                  "probe": {
+                    "en": "هل عندهم فكرة «الوصول من جذر» مش عدّ المراجع؟",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "gc-roots.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Which direction keeps an object alive: a long-lived object referencing a short-lived one, or the reverse?",
+                    "ar": "أنهي اتجاه بيخلّي الكائن حيّ: كائن طويل العمر بيشاور على واحد قصير العمر، ولا العكس؟"
+                  },
+                  "a": {
+                    "en": "Only the direction from a root outward matters. If a long-lived object (a static, a singleton, a cached service) references a short-lived one, that short-lived object is now reachable from a root and lives as long as its holder — this is the classic leak. The reverse is harmless: an object can freely reference a singleton or a long-lived service without extending anything's lifetime.",
+                    "ar": "الاتجاه من الجذر للخارج هو اللي بيفرق. لو كائن طويل العمر (static أو singleton أو خدمة متخزنة) بيشاور على كائن قصير العمر، الكائن ده بقى ممكن الوصول له من جذر وعايش بقدر اللي شايله — وده التسريب الكلاسيكي. العكس مش مؤذي: الكائن يقدر يشاور على singleton أو خدمة طويلة العمر من غير ما يمدد عمر حد."
+                  },
+                  "probe": {
+                    "en": "بيراقبوا الاتجاه، وهل عندهم أمثلة حقيقية زي static event.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "gc-roots.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "A service keeps a `static List<Session>` that is never cleared and memory climbs every day. Is this a GC bug, and what do you change?",
+                    "ar": "خدمة عندها `static List<Session>` مش بتتفضّي أبدًا والذاكرة بتزيد كل يوم. ده باج في الـGC، وهتغيّر إيه؟"
+                  },
+                  "a": {
+                    "en": "It is not a GC bug: a static field is a root, so every session added stays reachable forever, and no collector is allowed to free it. The fix is ownership and bounds — remove the session on logout or timeout, cap the collection, or hold sessions weakly with `WeakReference` if the list is only a cache. The same shape appears with static dictionaries used as caches, and with static events that are never unsubscribed.",
+                    "ar": "ده مش باج في الـGC: الحقل الساكن جذر، فكل session بتتضاف بتفضل ممكن الوصول لها للأبد، ومفيش جامع مسموح له يحررها. الحل ملكية وحدود — امسح الـsession عند الخروج أو انتهاء المدة، حدّد حجم المجموعة، أو امسكها بـ`WeakReference` لو الليست مجرد كاش. نفس الشكل بيظهر في dictionaries ساكنة بتُستخدم كاش، وفي static events مش بيتشال منها الاشتراك."
+                  },
+                  "probe": {
+                    "en": "هل بيربطوا السبب بالجذر (static) ولا بيقولوا «الـGC مش شغال»؟",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "gc-roots.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "You call `Dispose()` and set the variable to `null`, but memory does not drop. Why not?",
+                    "ar": "بتنادي `Dispose()` وتخلي المتغير `null`، والذاكرة ما بتنزلش. ليه؟"
+                  },
+                  "a": {
+                    "en": "`Dispose()` releases unmanaged handles; it does not free the managed object, and the memory the object occupies is reclaimed only by a collection. Setting the local to `null` removes one root, but the object may still be reachable from a closure, an event subscription, a captured `this`, or a collection — and even with zero roots, collection timing is not promised. So dispose for correctness, not as a way to force memory down.",
+                    "ar": "`Dispose()` بيحرر المقابض غير المُدارة؛ مش بيحرر الكائن المُدار، والذاكرة اللي بيشغلها الكائن بتترجع بس بجمع. تصفير المتغير المحلي بيشيل جذر واحد، لكن الكائن ممكن يكون لسه ممكن الوصول له من closure أو اشتراك event أو `this` متأسَر أو collection — وحتى بدون جذور، توقيت الجمع غير مضمون. فاستخدم Dispose للصح، مش كوسيلة لإنزال الذاكرة."
+                  },
+                  "probe": {
+                    "en": "هل بيفرّقوا بين تحرير المقبض وتحرير الذاكرة؟",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "gc-roots.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "When is a `WeakReference` the right tool, and what does it cost you?",
+                    "ar": "إمتى `WeakReference` هو الأداة الصح، وبيكلّفك إيه؟"
+                  },
+                  "a": {
+                    "en": "It fits caches and observers where the entry is an optimisation, not required state: the object can be collected under pressure, which keeps memory bounded without manual eviction. The cost is that it can be gone at any moment, so every use needs a null check and the code must behave correctly when the value disappears, and it interacts badly with objects that are themselves promoted or resurrected. Do not use it for state you must keep — that turns a memory problem into a correctness bug.",
+                    "ar": "بيوافق الكاشات والمراقبين اللي العنصر فيهم تحسين مش حالة مطلوبة: الكائن ممكن يتجمع تحت الضغط، فالذاكرة تفضل محدودة بدون إخلاء يدوي. التكلفة إنه ممكن يكون راح في أي لحظة، فكل استخدام محتاج فحص null والكود لازم يتصرف صح لما القيمة تختفي، وبيتعامل بشكل سيئ مع كائنات بترقّى أو بتُحيا. ما تستخدمهوش لحالة لازم تفضل — ده بيحوّل مشكلة ذاكرة لباج صحّة."
+                  },
+                  "probe": {
+                    "en": "بيراقبوا هل عارفين إنها مش مناسبة للحالة المطلوبة، ومستعدين للـnull check.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "gc-roots.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 3,
+                  "q": {
+                    "en": "You suspect an object is never collected in production. How do you actually find out what holds it?",
+                    "ar": "شاكك إن كائن مش بيتجمع في production. إزاي تعرف مين ماسكه؟"
+                  },
+                  "a": {
+                    "en": "Take a memory dump of the running process and walk the root path of the suspicious object with a dump analyser — the tool prints the chain of references from a GC root down to the object, which is the answer. Before the dump, narrow it by checking the usual holders: static caches and events, timers, long-running tasks that captured a scope, `HttpContext` or `DbContext` kept in background work, and subscriptions never unsubscribed. Guessing without a dump usually fixes the wrong thing.",
+                    "ar": "خد memory dump من العملية الشغالة وامشِ على مسار الجذر للكائن المشتبه فيه بأداة تحليل dumps — الأداة بتطبع سلسلة المراجع من الجذر لحد الكائن، وده هو الجواب. قبل الـdump ضيّق البحث بالحاجات المعتادة: كاشات وevents ساكنة، timers، tasks طويلة ماسكة scope، `HttpContext` أو `DbContext` متخزنين في شغل خلفي، واشتراكات مش بتتشال. التخمين بدون dump عادةً بيصلّح الحاجة الغلط."
+                  },
+                  "probe": {
+                    "en": "هل بيوصلوا لأداة ومسار جذر، ولا بيرموا تخمينات؟",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "gc-roots.a2"
+                }
+              ]
+            },
+            {
+              "id": "gc-generations",
+              "title_en": "GC Generations",
+              "title_ar": "أجيال الـGC",
+              "read_min": 3,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 4,
+                  "q": {
+                    "en": "What are the GC generations, and why does the collector have them at all?",
+                    "ar": "إيه هي أجيال الـGC، وليه الجامع عنده أجيال أصلًا؟"
+                  },
+                  "a": {
+                    "en": "They encode the generational hypothesis: most objects die young. Gen0 holds new allocations and is collected often and cheaply; gen1 is a short buffer for objects that survived one collection; gen2 holds long-lived objects and is collected rarely and expensively. Collecting a small region is much faster than scanning the whole heap, so the collector spends most of its time where most of the garbage is.",
+                    "ar": "بيشفّروا فرضية الأجيال: معظم الكائنات بتموت صغيرة. gen0 فيه التخصيصات الجديدة وبيتجمع كتير وبرخص؛ gen1 مخزن مؤقت قصير للكائنات اللي عدّت جمع واحد؛ gen2 فيه الكائنات طويلة العمر وبيتجمع نادر وبغلو. جمع منطقة صغيرة أسرع بكتير من مسح الـheap كله، فالجامع بيصرف معظم وقته حيث معظم القمامة."
+                  },
+                  "probe": {
+                    "en": "هل عارفين «ليه» الأجيال، مش أسماءها بس؟",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "gc-generations.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why is a gen0 collection so much cheaper than a gen2 collection?",
+                    "ar": "ليه جمع gen0 أرخص بكتير من جمع gen2؟"
+                  },
+                  "a": {
+                    "en": "Because gen0 is a small, contiguous region with mostly dead objects: the collector scans it quickly, finds few survivors, and compacts a tiny area. A gen2 collection has to trace the whole heap including the large object heap, follow long reference chains, and can move a lot of live data — which is why full collections cause long pauses and why keeping the gen2 footprint small is the real performance goal.",
+                    "ar": "لأن gen0 منطقة صغيرة متصلة أغلبها كائنات ميتة: الجامع بيمسحها بسرعة، بيلاقي ناجين قليلين، وبيضم مساحة صغيرة. جمع gen2 لازم يتتبع الـheap كله بما فيه الـLOH، ويتابع سلاسل مراجع طويلة، وممكن ينقل بيانات حيّة كتير — علشان كده الجمع الكامل بيعمل وقفات طويلة، وعلشان كده الحفاظ على حجم gen2 صغير هو هدف الأداء الحقيقي."
+                  },
+                  "probe": {
+                    "en": "بيراقبوا هل ربطوا التكلفة بحجم البيانات الحيّة والمسح الكامل.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "gc-generations.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "What makes objects get promoted to gen2 too early, and why does that hurt?",
+                    "ar": "إيه اللي بيخلي كائنات تترقّى لـgen2 بدري، وليه ده مؤذي؟"
+                  },
+                  "a": {
+                    "en": "Any object that survives a collection is promoted, so medium-lived objects — request-scoped caches with a sliding expiry, buffers held for a whole batch, sessions that outlive a couple of collections — climb to gen2 while still garbage-in-waiting. A big gen2 means every full collection takes longer and happens over more data, so pauses grow even though the useful data did not. The fix is lifetime discipline: keep caches bounded with eviction, do not hold buffers longer than the unit of work, and prefer pooling to long-lived retention.",
+                    "ar": "أي كائن يعدّي جمع بيترقّى، فالكائنات متوسطة العمر — كاشات مربوطة بالـrequest بانتهاء متحرك، buffers متمسكة لدفعة كاملة، sessions بتعيش أكتر من جمعين — بتطلع لـgen2 وهي لسه قمامة مؤجلة. gen2 كبير معناه إن كل جمع كامل ياخد وقت أطول ويشتغل على بيانات أكتر، فالوقفات تكبر رغم إن البيانات المفيدة ما زادتش. الحل انضباط في العمر: كاشات محدودة بإخلاء، buffers مش أطول من وحدة العمل، وpooling بدل الاحتفاظ الطويل."
+                  },
+                  "probe": {
+                    "en": "هل بيربطوا الترقية بنمط العمر (mid-life objects)؟",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "gc-generations.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "You see a very high number of gen0 collections and high CPU but memory is fine. What do you look for?",
+                    "ar": "بتشوف عدد جمع gen0 عالي جدًا وCPU عالي والذاكرة تمام. بتدوّر على إيه؟"
+                  },
+                  "a": {
+                    "en": "That is an allocation-rate problem, not a retention problem: the process allocates so fast that gen0 fills constantly. Look for allocations inside hot loops and per request — boxing of value types into `object` or interfaces, LINQ chains over large collections, string concatenation instead of `StringBuilder`, log message formatting that allocates even when the level is off, and large temporary arrays. Measure the allocation rate and gen0 count per second with `dotnet-counters` before and after each change.",
+                    "ar": "دي مشكلة معدل تخصيص مش احتفاظ: العملية بتخصّص بسرعة كبيرة فـgen0 بيتملى على طول. دوّر على تخصيصات جوه loops ساخنة ولكل request — boxing لأنواع القيمة في `object` أو interfaces، سلاسل LINQ على مجموعات كبيرة، جمع نصوص بـ`+` بدل `StringBuilder`، تنسيق رسائل log بيخصّص حتى لو المستوى مقفول، ومصفوفات مؤقتة كبيرة. قيس معدل التخصيص وعدد gen0 في الثانية بـ`dotnet-counters` قبل وبعد كل تغيير."
+                  },
+                  "probe": {
+                    "en": "هل بيدوّروا على مصدر التخصيص مش على «زيادة الـGC».",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "gc-generations.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "What does background GC buy you, and what does it cost?",
+                    "ar": "الـbackground GC بيشتري إيه، وبيكلّف إيه؟"
+                  },
+                  "a": {
+                    "en": "Background collection runs a gen2 collection on a dedicated thread while application threads keep running, which shortens the stop-the-world pause a full collection would otherwise cause. It costs extra CPU and memory headroom, it only applies to gen2, and the trade is pause length versus throughput — on a memory-constrained box or a very hot allocation path it can make things worse rather than better.",
+                    "ar": "الجمع في الخلفية بيشغّل جمع gen2 على thread مخصص والتطبيق شغال، فبيقصّر وقفة «إيقاف العالم» اللي كان الجمع الكامل هيعملها. بيكلّف CPU وذاكرة إضافية، وبيتطبق على gen2 بس، والمقايضة طول الوقفة مقابل الإنتاجية — على جهاز ذاكرته مضغوطة أو مسار تخصيص محموم ممكن يبوّظ أكتر ما يصلّح."
+                  },
+                  "probe": {
+                    "en": "هل شايفينها مقايضة وقفة/إنتاجية مش «تحسين مجاني»؟",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "gc-generations.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "When is low-latency GC (`GCSettings.LatencyMode` / no-GC regions) justified, and what is the risk?",
+                    "ar": "إمتى الـGC منخفض التأخير (`LatencyMode` أو مناطق بدون جمع) يستحق، وإيه الخطر؟"
+                  },
+                  "a": {
+                    "en": "It is justified for short, latency-critical windows — a trading tick handler, an audio path, a real-time measurement loop — where a collection pause during the window breaks correctness. You must reserve memory up front, keep allocations inside the window near zero, and handle the case where the runtime refuses or exits the region, otherwise you trade a pause for an out-of-memory failure. In ordinary business APIs it is the wrong tool: reducing allocations fixes the pause far more cheaply.",
+                    "ar": "بيستحق في نوافذ قصيرة حرجة التأخير — معالجة tick تداول، مسار صوت، حلقة قياس زمن حقيقي — الوقفة فيها بتكسر الصح. لازم تحجز ذاكرة مقدمًا، وتخلي التخصيص جوه النافذة قريب من الصفر، وتتعامل مع احتمال رفض الـruntime أو خروجه من المنطقة، وإلا بتكون بدّلت وقفة بفشل نفاد ذاكرة. في APIs تجارية عادية دي أداة غلط: تقليل التخصيص بيصلّح الوقفة بثمن أرخص بكتير."
+                  },
+                  "probe": {
+                    "en": "هل شايفين الخطر (OOM) والبديل الأرخص؟",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "gc-generations.a2"
+                }
+              ]
+            },
+            {
+              "id": "idisposable",
+              "title_en": "IDisposable & Dispose()",
+              "title_ar": "IDisposable وDispose()",
+              "read_min": 3,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 5,
+                  "q": {
+                    "en": "What is `IDisposable` for, and why is the GC not enough?",
+                    "ar": "`IDisposable` ليه، وليه الـGC مش كفاية؟"
+                  },
+                  "a": {
+                    "en": "It gives deterministic release of a resource at a point the code chooses, instead of whenever the collector happens to run. The GC only knows managed memory; it knows nothing about file handles, sockets, database connections, or native buffers, and its timing is not promised — so those must be released explicitly. That is why every type that owns such a resource implements `IDisposable` and callers wrap it in `using`.",
+                    "ar": "بيضمن تحرير المورد في نقطة الكود بيختارها، بدل ما يستنى الجامع ما يحصل. الـGC بيعرف الذاكرة المُدارة بس؛ مش بيعرف file handles ولا sockets ولا اتصالات قاعدة بيانات ولا buffers أصلية، وتوقيته غير مضمون — فلازم تتحرر صريح. علشان كده أي نوع بيملك مورد زي ده بينفّذ `IDisposable` والمستدعي بيلفه في `using`."
+                  },
+                  "probe": {
+                    "en": "هل بيفرّقوا بين ذاكرة مُدارة ومورد غير مُدار؟",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "idisposable.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 5,
+                  "q": {
+                    "en": "What does a `using` block compile to, and what happens if an exception is thrown inside it?",
+                    "ar": "جملة `using` بتتحول لإيه في الكومبايل، وبيحصل إيه لو حصل استثناء جواها؟"
+                  },
+                  "a": {
+                    "en": "It compiles to `try/finally` with `Dispose()` in the `finally`, so disposal runs whether the block completes normally, returns early, or throws — the exception still propagates to the caller afterwards. `await using` does the same with `DisposeAsync()` and awaits it, which matters when releasing needs I/O, such as flushing a stream. A `using` declaration (`using var x = ...`) is the same thing scoped to the end of the enclosing block.",
+                    "ar": "بتتحول لـ`try/finally` وفيه `Dispose()`، فالتحرير بيحصل سواء البلوك خلص عادي أو رجع بدري أو رمى استثناء — والاستثناء بيكمل للمستدعي بعدها. `await using` بيعمل نفس الحاجة بـ`DisposeAsync()` وبينتظرها، وده مهم لما التحرير محتاج I/O زي تفريغ stream. و`using var x = ...` نفس الحكاية بس بنطاق لآخر البلوك."
+                  },
+                  "probe": {
+                    "en": "هل عارفين إنها try/finally وإن الاستثناء بيكمل؟",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "idisposable.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 5,
+                  "q": {
+                    "en": "A service creates a new `HttpClient` per request. What goes wrong, and what is the correct pattern?",
+                    "ar": "خدمة بتنشئ `HttpClient` جديد لكل request. إيه اللي بيحصل غلط، وإيه النمط الصح؟"
+                  },
+                  "a": {
+                    "en": "Each `HttpClient` owns a handler with its own connection pool; disposing it closes the sockets, and closed sockets stay in TIME_WAIT for a while, so under load you exhaust ephemeral ports and get \"unable to connect\" errors that look like network failures. The correct pattern is a shared or injected client — `IHttpClientFactory` in ASP.NET Core, or one static client with a pooled handler whose lifetime is managed — and never dispose it per request.",
+                    "ar": "كل `HttpClient` بيملك handler بمجموعة اتصالات خاصة؛ التخلص منه بيقفل الـsockets، والمقفول بيفضل في TIME_WAIT فترة، فتحت الحمل بتستهلك المنافذ المؤقتة وتظهر أخطاء «مش قادر أتصل» اللي بتبان كأنها مشكلة شبكة. النمط الصح client مشترك أو محقون — `IHttpClientFactory` في ASP.NET Core، أو client واحد ساكن بـhandler مجمّع وإدارته واضحة — وممنوع تتخلص منه لكل request."
+                  },
+                  "probe": {
+                    "en": "هل يعرفوا إن السبب sockets مش ذاكرة؟ وهل هيجيبوا factory؟",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "idisposable.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "Write the dispose pattern for a class that owns a `SafeHandle` and a managed stream, and explain what changes if someone derives from it.",
+                    "ar": "اكتب نمط Dispose لكلاس بيملك `SafeHandle` وstream مُدار، واشرح إيه اللي يتغير لو حد ورث منه."
+                  },
+                  "a": {
+                    "en": "Implement `Dispose()` as a public non-virtual method that calls a `protected virtual Dispose(bool disposing)` and then `GC.SuppressFinalize(this)`. In `Dispose(bool)`, release the `SafeHandle` in both paths, dispose the managed stream only when `disposing` is true, and guard against double disposal with a flag. A finalizer is unnecessary because `SafeHandle` already has one; deriving classes override `Dispose(bool)`, call `base.Dispose(disposing)`, and never reimplement the public `Dispose`.",
+                    "ar": "نفّذ `Dispose()` كـpublic غير virtual بتنادي `protected virtual Dispose(bool disposing)` وبعدها `GC.SuppressFinalize(this)`. جوه `Dispose(bool)` حرر الـ`SafeHandle` في الحالتين، واتخلص من الـstream المُدار بس لما `disposing` تكون true، واحمِ من التحرير المزدوج بـflag. مش محتاج finalizer لأن `SafeHandle` عنده واحد أصلًا؛ والكلاسات الوارثة بتعمل override لـ`Dispose(bool)` وتنادي `base.Dispose(disposing)` ومش بتعيد تنفيذ `Dispose` العام."
+                  },
+                  "probe": {
+                    "en": "هل عارفين إن SafeHandle بيغني عن finalizer وإن المنطق المُدار مش بيتلمس في مسار الـfinalizer؟",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "idisposable.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "`Dispose`, a finalizer, or `IAsyncDisposable` — when is each the right choice?",
+                    "ar": "`Dispose` ولا finalizer ولا `IAsyncDisposable` — إمتى كل واحد صح؟"
+                  },
+                  "a": {
+                    "en": "`Dispose` for any owned resource with deterministic release; that is the default. `IAsyncDisposable` when releasing requires async I/O — flushing a network stream, closing a connection that sends a goodbye — so the cleanup can await instead of blocking. A finalizer only as a safety net for a resource you own directly with no `SafeHandle`, because it is non-deterministic, delays collection, and runs on a single finalizer thread.",
+                    "ar": "`Dispose` لأي مورد بتملكه وتحرره بشكل مضمون؛ وده الافتراضي. `IAsyncDisposable` لما التحرير محتاج I/O غير متزامن — تفريغ network stream أو إغلاق اتصال بيبعت وداع — فالتحرير ينتظر بدل ما يعمل block. والـfinalizer شبكة أمان بس لمورد بتملكه مباشرة وبدون `SafeHandle`، لأنه غير مضمون وبيأخر الجمع وبيشتغل على thread واحد."
+                  },
+                  "probe": {
+                    "en": "هل هيعرفوا إن IAsyncDisposable مرتبط بـI/O مش بالتفضيل.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "idisposable.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "You want to pool a disposable object (a connection or a buffer holder). What is the tension with `Dispose`, and how do you resolve it?",
+                    "ar": "عايز تعمل pooling لكائن Disposable (اتصال أو حامل buffer). إيه التعارض مع `Dispose`، وإزاي تحله؟"
+                  },
+                  "a": {
+                    "en": "`using` promises \"release\", and in a pool the right release is \"return\", not \"destroy\", so `Dispose` must mean return-to-pool: reset state, mark it unavailable, and hand it back. The risks are double-dispose (the object returns twice and two callers share it), use after dispose (`ObjectDisposedException` or silent corruption), and state leaking between borrowers. Resolve with a lease wrapper whose `Dispose` returns the inner object exactly once, a flag that makes a second dispose a no-op, and a reset routine the pool runs before reuse.",
+                    "ar": "`using` بتوعد بـ«تحرير»، وفي الـpool التحرير الصح هو «إرجاع» مش «تدمير»، فلازم `Dispose` تعني إرجاع للـpool: صفّر الحالة، علّمه إنه مش متاح، ورجّعه. المخاطر: تحرير مزدوج (يرجع مرتين واتنين يستخدموه)، واستخدام بعد التحرير (`ObjectDisposedException` أو فساد صامت)، وحالة بتتسرّب بين المستعيرين. الحل wrapper للـlease بتاعه `Dispose` بيرجّع الكائن الداخلي مرة واحدة بالظبط، وflag بيخلي التحرير التاني no-op، وروتين تصفير الـpool بينفذه قبل إعادة الاستخدام."
+                  },
+                  "probe": {
+                    "en": "هل شايفين إن المشكلة في معنى Dispose نفسه مش في التنفيذ بس.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "idisposable.a2"
+                }
+              ]
+            },
+            {
+              "id": "using-statement",
+              "title_en": "using Statement",
+              "title_ar": "جملة using",
+              "read_min": 2,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 4,
+                  "q": {
+                    "en": "What does a `using` statement guarantee that a plain `Dispose()` call does not?",
+                    "ar": "جملة `using` بتضمن إيه مش موجود في نداء `Dispose()` عادي؟"
+                  },
+                  "a": {
+                    "en": "It guarantees disposal happens on every exit path — normal completion, early return, or an exception — because it compiles to `try/finally`. A plain `Dispose()` call is skipped entirely if an exception is thrown before it, which is exactly when you most need the handle released. It also scopes the variable so it cannot be used after disposal by accident.",
+                    "ar": "بتضمن إن التحرير بيحصل في كل مسارات الخروج — الإكمال الطبيعي أو الرجوع البدري أو الاستثناء — لأنها بتتحول لـ`try/finally`. نداء `Dispose()` العادي بيتخطى بالكامل لو حصل استثناء قبله، وده بالظبط الوقت اللي بتحتاج فيه تحرير المقبض. كمان بتحدد نطاق المتغير فمش ممكن تستخدمه بعد التحرير بالغلط."
+                  },
+                  "probe": {
+                    "en": "هل عارفين إنها try/finally فعليًا؟",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "using-statement.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 3,
+                  "q": {
+                    "en": "`using (a) using (b)` versus `using (a, b)` — is there a behavioural difference?",
+                    "ar": "`using (a) using (b)` مقابل `using (a, b)` — فيه فرق في السلوك؟"
+                  },
+                  "a": {
+                    "en": "Both dispose in reverse order of acquisition (b then a), so for well-behaved types the observable behaviour is the same; the difference is scope and declaration style. `using (a, b)` requires both variables to be declared in the same statement and of the same type when written that way, while nested `using` blocks or `using var` declarations let each resource have its own lifetime and type. Prefer `using var` in modern C# for readability, and remember the disposal order is what protects you when one resource depends on another.",
+                    "ar": "الاتنين بيتخلصوا بالعكس (b ثم a)، فبالنسبة لأنواع محترمة السلوك واحد؛ الفرق في النطاق وأسلوب التعريف. `using (a, b)` بتحتاج المتغيرين في نفس الجملة وبنفس النوع لو كتبتها كده، بينما الـnested أو `using var` بتخلي كل مورد له عمره ونوعه. استخدم `using var` في C# الحديث للوضوح، وافتكر إن ترتيب التحرير هو اللي بيحميك لما مورد يعتمد على التاني."
+                  },
+                  "probe": {
+                    "en": "هل عارفين ترتيب التحرير العكسي؟",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "using-statement.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "An exception is thrown inside a `using` block and `Dispose()` also throws. What does the caller see, and what should you do about it?",
+                    "ar": "استثناء اترمى جوه `using` والـ`Dispose()` كمان رمى. المستدعي هيشوف إيه، وهتعمل إيه؟"
+                  },
+                  "a": {
+                    "en": "The exception from `Dispose()` replaces the original one, so the caller loses the real cause — and in `finally` the new exception wins. The rule is that `Dispose` must not throw: it should swallow or log failures while releasing, because cleanup happens on paths that already have a problem. If you genuinely need to surface a disposal failure, capture it and throw after the original, for example with an aggregate or a logged warning.",
+                    "ar": "استثناء `Dispose()` بيحل محل الأصلي، فالمستدعي بيخسر السبب الحقيقي — وفي `finally` الاستثناء الجديد بيكسب. القاعدة إن `Dispose` ما ترميش: تسجّل أو تتغاضى عن الفشل وقت التحرير، لأن التحرير بيحصل في مسارات فيها مشكلة أصلًا. لو فعلًا محتاج تبلّغ عن فشل التحرير، خزّنه وارميه بعد الأصلي، زي aggregate أو تحذير في الـlog."
+                  },
+                  "probe": {
+                    "en": "هل عارفين إن Dispose اللي بيرمي بيدفن الخطأ الأصلي؟",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "using-statement.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "`using var` inside a long async method — what lifetime problem can it create?",
+                    "ar": "`using var` جوه ميثود async طويلة — أنهي مشكلة عمر ممكن تسببها؟"
+                  },
+                  "a": {
+                    "en": "`using var` disposes at the end of the enclosing scope, which in an async method can be seconds later — across awaits, I/O and other work — so the connection or stream stays open far longer than needed and you can exhaust a pool. Declare it in the narrowest scope that needs it, or wrap the work in its own method or block so the resource is released before the next slow step.",
+                    "ar": "`using var` بتتخلص في آخر النطاق، واللي في ميثود async ممكن يكون بعد ثواني — عبر awaits وI/O وشغل تاني — فالـconnection أو الـstream بيفضل مفتوح أطول بكتير من اللازم وممكن تستنزف الـpool. عرّفها في أضيق نطاق محتاجها فيه، أو لف الشغل في ميثود أو بلوك منفصل علشان المورد يتحرر قبل الخطوة البطيئة اللي بعدها."
+                  },
+                  "probe": {
+                    "en": "هل بيفكروا في النطاق الزمني مش المكاني بس؟",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "using-statement.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "`using`, `try/finally`, or manual disposal with a flag — when is each right?",
+                    "ar": "`using` ولا `try/finally` ولا تحرير يدوي بـflag — إمتى كل واحد صح؟"
+                  },
+                  "a": {
+                    "en": "`using` is the default for anything disposable in a local scope. `try/finally` is for the cases `using` cannot express: you must dispose a resource you did not declare, or you need to do other cleanup in the same `finally`. Manual disposal with a flag is for ownership held in a field — a class that owns a resource and releases it in its own `Dispose`, where the flag prevents double release. Choosing manual disposal for a local variable is just losing the compiler's protection.",
+                    "ar": "`using` هي الافتراضي لأي حاجة disposable في نطاق محلي. `try/finally` للحالات اللي `using` مش بتعبر عنها: مورد مش إنت اللي معرّفه، أو محتاج تنظيف تاني في نفس الـ`finally`. والتحرير اليدوي بـflag للملكية في field — كلاس بيملك مورد وبيحرره في `Dispose` بتاعه، والـflag بيمنع التحرير المزدوج. اختيار التحرير اليدوي لمتغير محلي معناه إنك بتخسر حماية الكومبايلر ببلاش."
+                  },
+                  "probe": {
+                    "en": "هل عندهم قاعدة قرار مش تفضيل شخصي؟",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "using-statement.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "You must dispose an `IAsyncDisposable` resource from a synchronous method. What are your options and what breaks?",
+                    "ar": "لازم تحرر مورد `IAsyncDisposable` من ميثود متزامنة. إيه الخيارات وإيه اللي بيتكسر؟"
+                  },
+                  "a": {
+                    "en": "Blocking on `DisposeAsync().AsTask().GetAwaiter().GetResult()` can deadlock in contexts with a synchronization context and can throw wrapped exceptions, and it stalls the thread while the async cleanup runs. The real options are to make the calling path async, or to keep the resource in an async scope where `await using` is possible; falling back to the synchronous `Dispose()` only works if the type also implements `IDisposable`, and it may skip async flushing. Blocking is a last resort, not a design.",
+                    "ar": "الـblock على `DisposeAsync().AsTask().GetAwaiter().GetResult()` ممكن يعمل deadlock في سياق فيه synchronization context، وممكن يرمي استثناءات ملفوفة، وبيوقف الـthread طول التحرير. الخيارات الحقيقية: تخلي مسار النداء async، أو تحفظ المورد في نطاق async ممكن فيه `await using`؛ والرجوع لـ`Dispose()` المتزامن بيشتغل بس لو النوع بينفّذ `IDisposable` كمان، وممكن يتخطى تفريغ غير متزامن. الـblock آخر حل مش تصميم."
+                  },
+                  "probe": {
+                    "en": "هل شايفين الـdeadlock وخطر تخطي الـflush؟",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "using-statement.a2"
+                }
+              ]
+            },
+            {
+              "id": "boxing",
+              "title_en": "Boxing & Unboxing",
+              "title_ar": "الـBoxing والـUnboxing",
+              "read_min": 3,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 5,
+                  "q": {
+                    "en": "What is boxing, and where does it happen without you writing a cast?",
+                    "ar": "إيه هو الـboxing، وبيحصل فين من غير ما تكتب cast؟"
+                  },
+                  "a": {
+                    "en": "Boxing copies a value type into a new heap object when it is used as `object` or as an interface it implements; unboxing copies the value back out and checks the exact type. It happens implicitly in everyday code: assigning a value to an `object` variable, passing a struct to a parameter typed `object`, putting values in non-generic collections like `ArrayList`, string concatenation and `string.Format` with value arguments, `params object[]`, and interface-typed calls on a struct that does not implement the interface as a generic constraint.",
+                    "ar": "الـboxing بينسخ نوع قيمة جوه كائن جديد على الـheap لما تستخدمه كـ`object` أو كـinterface بينفّذه؛ والـunboxing بيرجّع القيمة ويتأكد من النوع بالظبط. بيحصل ضمنيًا في كود يومي: إسناد قيمة لمتغير `object`، تمرير struct لباراميتر `object`، حط قيم في collections غير generic زي `ArrayList`، جمع النصوص و`string.Format` بباراميترات قيمة، `params object[]`، ونداءات interface على struct مش منفّذها كـconstraint generic."
+                  },
+                  "probe": {
+                    "en": "هل يعرفوا الأماكن الضمنية مش التعريف بس؟",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "boxing.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why does boxing inside a hot loop matter, and how do you spot it in review?",
+                    "ar": "ليه الـboxing جوه loop ساخنة مهم، وإزاي تلاحظه في المراجعة؟"
+                  },
+                  "a": {
+                    "en": "Every box is a heap allocation, so a loop over a million items creates a million objects that the GC then has to trace and collect — the cost is allocation rate and gen0 pressure, not just the copy. In review, look for value types flowing into `object`, non-generic collections, `params object[]` methods like `string.Format` and logging helpers, and struct types used through an interface reference; the fixes are generic collections, `IEquatable<T>`, and `Span`/`StringBuilder` style APIs that avoid the box.",
+                    "ar": "كل box تخصيص على الـheap، فـloop على مليون عنصر بتنشئ مليون كائن والـGC لازم يتتبعهم ويجمعهم — التكلفة معدل تخصيص وضغط gen0، مش النسخ بس. في المراجعة دوّر على أنواع قيمة بتدخل `object`، collections غير generic، ميثودز `params object[]` زي `string.Format` ومساعدات الـlog، وأنواع struct مستخدمة عبر مرجع interface؛ والحلول collections generic و`IEquatable<T>` وAPIs زي `Span`/`StringBuilder` اللي بتتجنب الـbox."
+                  },
+                  "probe": {
+                    "en": "هل بيربطوا الـboxing بمعدل التخصيص مش بالنسخ.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "boxing.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "A `Dictionary<MyStruct, string>` lookup allocates on every call even though nothing is added. Why?",
+                    "ar": "`Dictionary<MyStruct, string>` بيعمل تخصيص في كل بحث رغم إن مفيش حاجة بتتضاف. ليه؟"
+                  },
+                  "a": {
+                    "en": "Because the default `EqualityComparer<MyStruct>` falls back to `object.Equals(object)` and `GetHashCode()` on the boxed value when the struct does not implement `IEquatable<MyStruct>`, so every hash and every equality check boxes the key. Implement `IEquatable<T>` and override `Equals`/`GetHashCode` on the struct, ideally with `readonly struct`, and the comparer uses the strongly typed path with no allocation.",
+                    "ar": "لأن `EqualityComparer<MyStruct>` الافتراضي بيرجع لـ`object.Equals(object)` و`GetHashCode()` على القيمة المعمولها box لما الـstruct مش منفّذ `IEquatable<MyStruct>`، فكل hash وكل مقارنة بتعمل box للمفتاح. نفّذ `IEquatable<T>` واعمل override لـ`Equals`/`GetHashCode` على الـstruct، والأفضل `readonly struct`، فالكومبارر هيستخدم المسار المحدد النوع بدون تخصيص."
+                  },
+                  "probe": {
+                    "en": "هل بيربطوا المشكلة بالكومبارر الافتراضي.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "boxing.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Unboxing to the wrong type throws `InvalidCastException`. Show the safe patterns and one trap.",
+                    "ar": "الـunboxing لنوع غلط بيرمي `InvalidCastException`. اعرض الأنماط الآمنة وفخ واحد."
+                  },
+                  "a": {
+                    "en": "Unboxing requires the exact original type, so `(int)obj` works only if the box holds an `int` — a boxed `long` or a boxed `byte` throws, and a boxed struct cannot be unboxed to an interface-free parent type. Safe patterns are `obj is int i`, `obj as SomeClass` for reference types, and `Convert.ToInt32` when you want numeric conversion rather than unboxing. The trap is assuming `as` works for value types — it does not, because `as` cannot produce a non-nullable value type.",
+                    "ar": "الـunboxing بيحتاج النوع الأصلي بالظبط، فـ`(int)obj` بيشتغل بس لو الـbox فيه `int` — `long` أو `byte` معمولهم box بيرموا، والـstruct المعمول box مش بيتحول لنوع أب. الأنماط الآمنة: `obj is int i`، و`obj as SomeClass` للمراجع، و`Convert.ToInt32` لما تكون عايز تحويل رقمي مش unboxing. والفخ هو افتراض إن `as` بيشتغل مع أنواع القيمة — مش بيشتغل، لأن `as` مش بينتج نوع قيمة غير nullable."
+                  },
+                  "probe": {
+                    "en": "هل يعرفوا إن as مش لأنواع القيمة وإن النوع لازم يكون مطابق.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "boxing.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "When is boxing acceptable?",
+                    "ar": "إمتى الـboxing مقبول؟"
+                  },
+                  "a": {
+                    "en": "It is acceptable when it is rare and outside hot paths: a one-off log argument, a configuration value in a dictionary read at startup, a small number of items in a UI list. The judgement is volume and frequency — boxing a few times per request is noise, boxing inside a loop over thousands of rows is a performance bug. Say that explicitly instead of banning boxing outright.",
+                    "ar": "مقبول لما يكون نادر وبره المسارات الساخنة: باراميتر log مرة واحدة، قيمة إعدادات في dictionary بتتقرأ عند البدء، عدد صغير في ليست UI. الحكم على الحجم والتكرار — كام box في الـrequest ضجة، أما box جوه loop على آلاف الصفوف فده باج أداء. قول ده صريح بدل منع الـboxing نهائيًا."
+                  },
+                  "probe": {
+                    "en": "هل عندهم معيار حجم/تكرار مش حكم مطلق.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "boxing.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "Generics versus `object`/`ArrayList` — beyond boxing, what is the real trade-off?",
+                    "ar": "الـGenerics مقابل `object`/`ArrayList` — بعيدًا عن الـboxing، إيه المقايضة الحقيقية؟"
+                  },
+                  "a": {
+                    "en": "Generics give compile-time type safety, no boxing, and better performance, and the compiler can specialise for value types; the cost is code size (each value-type instantiation can produce its own code), constraints that restrict what you can do with `T`, and less flexibility for genuinely heterogeneous collections. `object`-based collections give runtime flexibility and one implementation for everything, at the cost of casts, boxing, and errors that only appear at runtime. Choose generics by default, and use `object` only where heterogeneity is the actual requirement.",
+                    "ar": "الـGenerics بتدي أمان نوع وقت الترجمة، وبدون boxing، وأداء أحسن، والكومبايلر يقدر يخصص لأنواع القيمة؛ والتكلفة حجم الكود (كل instantiation لنوع قيمة ممكن يطلع كود خاص)، وقيود constraints بتحدد اللي تقدر تعمله بـ`T`، ومرونة أقل لمجموعات غير متجانسة فعلًا. مجموعات `object` بتدي مرونة وقت التشغيل وتنفيذ واحد للكل، بثمن casts وboxing وأخطاء بتظهر وقت التشغيل بس. اختار generics افتراضيًا، واستخدم `object` بس لما عدم التجانس هو المطلوب فعلًا."
+                  },
+                  "probe": {
+                    "en": "هل عندهم مقايضة واضحة مش «generics أحسن» فقط.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "boxing.a2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "csharp.oop",
+          "title_en": "Object-Oriented Programming (OOP)",
+          "title_ar": "البرمجة كائنية التوجه",
+          "concepts": [
+            {
+              "id": "classes-objects",
+              "title_en": "Classes & Objects",
+              "title_ar": "الكلاسات والكائنات",
+              "read_min": 3,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "What is the difference between a class and an object, and what actually gets allocated when you call `new`?",
+                    "ar": "إيه الفرق بين الكلاس والكائن، وبيتخصّص إيه فعلًا لما تنادي `new`؟"
+                  },
+                  "a": {
+                    "en": "A class is a type — the blueprint that defines fields, methods and layout; an object is an instance of that type, created on the managed heap. `new` allocates the object, zeroes its fields, runs the constructor chain from base to derived, and hands you a reference. Static members are not part of any instance: they live once per type, which is why a class can be used without ever creating an object.",
+                    "ar": "الكلاس نوع — المخطط اللي بيحدد الحقول والميثودز والتخطيط؛ والكائن نسخة من النوع ده، بتتعمل على الـmanaged heap. `new` بتخصّص الكائن، بتصفّر حقوله، بتشغّل سلسلة الـconstructors من الأب للابن، وترجّعلك مرجع. الأعضاء الساكنة مش جزء من أي نسخة: بتعيش مرة واحدة للنوع، وعلشان كده تقدر تستخدم كلاس من غير ما تعمل كائن."
+                  },
+                  "probe": {
+                    "en": "Listening for a precise definition tied to a concrete consequence, not a memorized sentence.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "classes-objects.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 3,
+                  "q": {
+                    "en": "Two variables end up pointing at the same object, so changing through one changes the other. Where does this cause real bugs?",
+                    "ar": "متغيرين بيشاوروا على نفس الكائن، فالتغيير من واحد بيبان في التاني. ده بيعمل باجات حقيقية فين؟"
+                  },
+                  "a": {
+                    "en": "It causes bugs wherever you assumed you had a copy: passing an entity to a method that mutates it, returning an internal collection, keeping a reference to a DTO after handing it to a consumer, or sharing an object between two features that each think they own it. The fixes are immutability (records, init-only setters), defensive copies at boundaries, and treating ownership as an explicit design decision rather than an accident.",
+                    "ar": "بيعمل باجات في أي مكان افترضت فيه إنك عندك نسخة: تمرير كيان لميثود بتعدّله، إرجاع collection داخلية، الاحتفاظ بمرجع DTO بعد ما سلّمته لمستهلك، أو مشاركة كائن بين ميزتين كل واحدة فاكرة إنها بتملكه. الحلول: عدم التغيير (records وinit-only)، ونسخ دفاعية عند الحدود، ومعاملة الملكية كقرار تصميم صريح مش صدفة."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "classes-objects.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "In an ASP.NET Core service you almost never write `new` for your own services. Who creates them, and what happens if you pick the wrong lifetime?",
+                    "ar": "في خدمة ASP.NET Core تقريبًا ما بتكتبش `new` لخدماتك. مين بينشئها، وبيحصل إيه لو اخترت عمر غلط؟"
+                  },
+                  "a": {
+                    "en": "The DI container creates and owns them, resolving constructor dependencies and disposing what it created at the end of the scope. Lifetimes matter: a singleton that depends on a scoped service becomes a captive dependency — it keeps the first scoped instance alive forever, which silently leaks state (and a `DbContext`) across requests. Choose the shortest lifetime that works, and let the container validate the graph instead of capturing scoped things in singletons.",
+                    "ar": "حاوية الـDI هي اللي بتنشئهم وتملكهم، بتحل تبعيات الـconstructor وبتتخلص من اللي أنشأته في آخر النطاق. الأعمار مهمة: singleton بيعتمد على خدمة scoped بيبقى captive dependency — بيمسك أول نسخة scoped حيّة للأبد، وده بيسرّب حالة (و`DbContext`) بين الطلبات بصمت. اختار أقصر عمر يشتغل، وسيب الحاوية تتحقق من الجراف بدل ما تمسك حاجات scoped في singleton."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "classes-objects.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Why is a public field worse than a property, even when the property does nothing but get and set?",
+                    "ar": "ليه حقل عام أسوأ من property حتى لو الـproperty مجرد get وset؟"
+                  },
+                  "a": {
+                    "en": "Because a field is a hard binary contract: you can never add validation, lazy loading, logging or a different backing store without breaking callers, and interfaces, data binding and serializers all work through members, not fields. A property compiles to methods, so it can gain behaviour later without a breaking change, and it can be part of an interface. The cost of an auto-property over a field is essentially zero.",
+                    "ar": "لأن الحقل عقد ثنائي جامد: مش هتقدر تضيف تحقق ولا lazy loading ولا log ولا مخزن مختلف من غير ما تكسر المستدعين، والواجهات وdata binding والـserializers كلهم بيشتغلوا على أعضاء مش حقول. الـproperty بتتحول لميثودز، فتقدر تكتسب سلوك بعدين بدون كسر، وتقدر تكون جزء من interface. وتكلفة الـauto-property مقارنة بالحقل تقريبًا صفر."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "classes-objects.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Static class, DI singleton, or a plain instance — how do you choose?",
+                    "ar": "كلاس ساكن ولا singleton في الـDI ولا نسخة عادية — إزاي تختار؟"
+                  },
+                  "a": {
+                    "en": "A static class fits pure, stateless helpers where there is nothing to substitute — but it cannot be mocked, cannot hold per-request state, and its dependencies become invisible. A DI singleton gives one instance with an explicit lifetime, an interface, and testability; use it for shared state such as caches or configuration. A plain instance is right for everything that holds state per request or per operation. The rule: static for pure functions, DI for anything with dependencies or shared state.",
+                    "ar": "الكلاس الساكن مناسب للمساعدات النقية اللي مفيش فيها حالة ومفيش حاجة تتبدل — لكنه مش ممكن يتم عمله mock، ومش بيشيل حالة لكل request، وتبعياته بتبقى مستخبية. الـDI singleton بيدي نسخة واحدة بعمر واضح وinterface وقابلية اختبار؛ استخدمه للحالة المشتركة زي الكاش والإعدادات. والنسخة العادية صح لأي حاجة شايلة حالة لكل request أو عملية. القاعدة: static للدوال النقية، وDI لأي حاجة لها تبعيات أو حالة مشتركة."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "classes-objects.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 3,
+                  "q": {
+                    "en": "When do you override `Equals` and `GetHashCode`, and what breaks if you override one without the other?",
+                    "ar": "إمتى تعمل override لـ`Equals` و`GetHashCode`، وإيه اللي بيتكسر لو عملت واحد بس؟"
+                  },
+                  "a": {
+                    "en": "Override both when the type has value semantics — money, identifiers, value objects used as dictionary keys — because equality is then about content, not identity. Overriding `Equals` without `GetHashCode` breaks every hash-based collection: two \"equal\" objects land in different buckets, so lookups miss, `Distinct` keeps duplicates, and `HashSet` grows. Also decide `==` deliberately: for classes it is reference equality unless you overload it, which is why two equal entities compare false by default.",
+                    "ar": "اعمل override للاتنين لما النوع له دلالة قيمة — فلوس، معرّفات، value objects بتُستخدم كمفاتيح dictionary — لأن المساواة ساعتها بالمحتوى مش بالهوية.override لـ`Equals` بدون `GetHashCode` بيكسر كل مجموعة هاش: كائنين «متساويين» بيروحوا bucket مختلف، فالبحث بيغيب و`Distinct` بيسيب تكرار و`HashSet` بيكبر. وقرر `==` بوعي: للكلاسات هي مساواة مرجع افتراضيًا إلا لو عملت overload، علشان كده كيانين متساويين بيرجعوا false افتراضيًا."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "classes-objects.a2"
+                }
+              ]
+            },
+            {
+              "id": "constructors",
+              "title_en": "Constructors",
+              "title_ar": "الـConstructors",
+              "read_min": 3,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 4,
+                  "q": {
+                    "en": "What does a constructor guarantee, and what does it not do?",
+                    "ar": "الـconstructor بيضمن إيه، ومش بيعمل إيه؟"
+                  },
+                  "a": {
+                    "en": "It guarantees that an instance is fully initialized before any other code can use it, and it runs the base constructor first so the parent's invariants hold too. It does not allocate the object (the runtime does), it does not run when a serializer materializes an object without calling it, and it does not run again for reused or pooled instances. Constructor chaining with `this(...)` and `base(...)` is how you keep one real initialization path.",
+                    "ar": "بيضمن إن النسخة متهيّئة بالكامل قبل أي كود تاني يستخدمها، وبيشغّل constructor الأب الأول فتبقى ثوابت الأب سليمة. مش هو اللي بيخصّص الكائن (الـruntime بيعمل كده)، ومش بيشتغل لما serializer يبني كائن بدون نداءه، ومش بيشتغل تاني لنسخ معاد استخدامها أو مجمّعة. سلسلة `this(...)` و`base(...)` هي اللي بتخليك تحافظ على مسار تهيئة واحد."
+                  },
+                  "probe": {
+                    "en": "Listening for a precise definition tied to a concrete consequence, not a memorized sentence.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "constructors.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why is calling a virtual method from a constructor dangerous?",
+                    "ar": "ليه نداء virtual method من constructor خطر؟"
+                  },
+                  "a": {
+                    "en": "Because the override runs before the derived class's own fields are initialized, so the derived implementation sees default values — nulls, zeros, empty collections — and can throw or store corrupt state. The base constructor has no way to know what the derived type needs. Keep constructors to assigning fields, and move anything that depends on overridable behaviour into an explicit initialization step or a factory method.",
+                    "ar": "لأن الـoverride بيشتغل قبل ما حقول الكلاس الابن تتهيّأ، فالتنفيذ الابن بيشوف قيم افتراضية — nulls وأصفار ومجموعات فاضية — وممكن يرمي أو يخزن حالة فاسدة. constructor الأب مش عنده طريقة يعرف الابن محتاج إيه. خلّي الـconstructors لإسناد الحقول، وانقل أي حاجة بتعتمد على سلوك قابل للـoverride لخطوة تهيئة صريحة أو factory method."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "constructors.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "ASP.NET Core has to pick a constructor when a class defines several. What are the rules, and what goes wrong?",
+                    "ar": "ASP.NET Core لازم يختار constructor لما الكلاس يعرّف كذا واحد. إيه القواعد، وبيحصل إيه غلط؟"
+                  },
+                  "a": {
+                    "en": "The container picks the constructor it can satisfy with the most parameters; if two candidates tie or a dependency cannot be resolved, resolution throws at runtime — often only when that service is first requested. Multiple constructors also make the design ambiguous for readers and for tests. Prefer a single constructor that states the real dependencies, and if you must keep a second one for tests or backwards compatibility, mark the intended one explicitly.",
+                    "ar": "الحاوية بتختار الـconstructor اللي تقدر توفّر أكبر عدد باراميترات له؛ ولو اتنين تعادلوا أو تبعية مش قابلة للحل، بيرمي وقت التشغيل — غالبًا أول مرة الخدمة تتطلب. تعدد الـconstructors كمان بيخلي التصميم غامض للقارئ وللتستات. فضّل constructor واحد يقول التبعيات الحقيقية، ولو لازم تسيب تاني للتستات أو التوافق، علّم المقصود صريح."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "constructors.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "What is a static constructor, when does it run, and what is its failure mode?",
+                    "ar": "إيه هو الـstatic constructor، بيشتغل إمتى، وإيه نمط فشله؟"
+                  },
+                  "a": {
+                    "en": "It runs once per type, before the first static member access or first instance creation, and the runtime guarantees it runs only once even under concurrent access. Its failure mode is severe: if it throws, the exception is wrapped in `TypeInitializationException` and the type stays permanently unusable for the rest of the process — every later access fails with the same wrapped error. That is why static constructors should not do I/O or anything that can fail conditionally.",
+                    "ar": "بيشتغل مرة واحدة للنوع، قبل أول وصول لعضو ساكن أو أول إنشاء نسخة، والـruntime بيضمن إنه بيشتغل مرة واحدة حتى مع الوصول المتزامن. نمط فشله شديد: لو رمى، الاستثناء بيتلف في `TypeInitializationException` والنوع بيفضل غير قابل للاستخدام لبقية عمر العملية — كل وصول بعده بيفشل بنفس الخطأ الملفوف. علشان كده الـstatic constructors ما تعملش I/O ولا أي حاجة ممكن تفشل بشكل مشروط."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "constructors.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Constructor injection, property injection, or a factory — how do you decide?",
+                    "ar": "Constructor injection ولا property injection ولا factory — إزاي تقرر؟"
+                  },
+                  "a": {
+                    "en": "Constructor injection is for required dependencies: it makes them explicit, keeps the object immutable and impossible to construct half-wired. Property injection is for genuinely optional collaborators and is hard to make safe — a missing dependency becomes a null at runtime. A factory is for cases where construction needs runtime data the container cannot know, such as a tenant id or a connection chosen per request. Most codebases need constructor injection and factories for the rest.",
+                    "ar": "الـconstructor injection للتبعيات المطلوبة: بيخليها صريحة، وبيخلي الكائن غير قابل للتغيير ومستحيل يتنشأ نصف مربوط. والـproperty injection للمتعاونين الاختياريين فعلًا وصعب تأمينه — التبعية الناقصة بتبقى null وقت التشغيل. والـfactory للحالات اللي الإنشاء محتاج بيانات وقت تشغيل الحاوية مش تعرفها، زي tenant id أو اتصال بيتختار لكل request. معظم الكود محتاج constructor injection وfactories للباقي."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "constructors.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "Should validation live in the constructor or at the API boundary?",
+                    "ar": "التحقق (validation) يكون في الـconstructor ولا عند حدود الـAPI؟"
+                  },
+                  "a": {
+                    "en": "Both, with different jobs. The constructor enforces domain invariants — an order cannot exist with no lines, an amount cannot be negative — and throws because a violation is a programming error. The boundary validates user input and returns a helpful result (400 with field errors) because a violation there is expected. Mixing them gives either an API that throws 500s for bad input or a domain that accepts impossible states; the usual shape is validate at the edge, then construct and let the constructor assert the invariant.",
+                    "ar": "الاتنين، بشرط اختلاف الشغل. الـconstructor بيفرض ثوابت الدومين — مفيش order من غير بنود، ومفيش مبلغ سالب — ويرمي لأن المخالفة خطأ برمجي. والحدود بتتحقق من إدخال المستخدم وبترجّع نتيجة مفيدة (400 بأخطاء الحقول) لأن المخالفة متوقعة. خلطهم بيطلع يا API بيرمي 500 على إدخال غلط، يا دومين بيقبل حالات مستحيلة؛ والشكل المعتاد: تحقق عند الحد، وبعدها أنشئ وسيب الـconstructor يؤكد الثابت."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "constructors.a2"
+                }
+              ]
+            },
+            {
+              "id": "encapsulation",
+              "title_en": "Encapsulation",
+              "title_ar": "التغليف",
+              "read_min": 3,
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 4,
+                  "q": {
+                    "en": "What is encapsulation beyond getters and setters?",
+                    "ar": "إيه هو التغليف أبعد من getters وsetters؟"
+                  },
+                  "a": {
+                    "en": "It is protecting invariants and hiding representation, so the object can never be observed or left in an invalid state, and its internals can change without breaking callers. A class full of public auto-properties has syntax for encapsulation but none of its benefit: callers can set any field to anything at any time. The test is whether you can change the internal data structure and keep every caller compiling and behaving.",
+                    "ar": "هو حماية الثوابت وإخفاء التمثيل الداخلي، فالكائن ما يتشافش ولا يتساب في حالة غير صحيحة، وتقدر تغيّر تركيبته الداخلية من غير ما تكسر المستدعين. الكلاس المليان auto-properties عامة عنده شكل التغليف من غير فايدته: المستدعي بيسند أي حقل لأي قيمة في أي وقت. الاختبار الحقيقي: تقدر تغيّر البنية الداخلية وكل المستدعين يفضلوا بيترجموا وبيتصرفوا صح؟"
+                  },
+                  "probe": {
+                    "en": "هل بيربطوا التغليف بالثوابت مش بالـgetters؟",
+                    "ar": "Is the candidate talking about invariants and change safety rather than syntax?"
+                  },
+                  "id": "encapsulation.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why can exposing `public List<Order> Orders { get; set; }` be worse than exposing nothing?",
+                    "ar": "ليه تعريف `public List<Order> Orders { get; set; }` ممكن يكون أسوأ من مفيش حاجة؟"
+                  },
+                  "a": {
+                    "en": "Because the caller can add, remove and clear items without the owning object ever knowing, so any rule the object enforces can be bypassed — and the object cannot react (recalculate a total, raise an event, validate). It also makes the collection replaceable, so two parts of the system can hold different lists. Expose `IReadOnlyList<Order>` and mutation methods that enforce the rule, or return a copy when the collection is expensive to expose safely.",
+                    "ar": "لأن المستدعي يقدر يضيف ويشيل ويفضّي عناصر من غير ما الكائن المالك يعرف، فأي قاعدة بيفرضها الكائن بتتخطى — والكائن مش قادر يتفاعل (يحسب إجمالي، يرفع event، يتحقق). وكمان بيخلي المجموعة قابلة للاستبدال، فجزئين في النظام بيمسكوا ليستين مختلفتين. اعرض `IReadOnlyList<Order>` وميثودز تعديل بتفرض القاعدة، أو ارجّع نسخة لما العرض الآمن يكون مكلف."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "encapsulation.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "A `BankAccount` exposes `public decimal Balance { get; set; }` and balances go negative. Redesign it.",
+                    "ar": "`BankAccount` بيعرض `public decimal Balance { get; set; }` والأرصدة بتبقى سالبة. أعد تصميمه."
+                  },
+                  "a": {
+                    "en": "Make the setter private and expose operations instead: `Deposit(amount)` and `Withdraw(amount)`, where `Withdraw` checks the available balance (including any overdraft rule) and throws a domain exception when it cannot proceed. Balance becomes a read-only projection of the internal state. Any caller that used to assign a balance now has to express a business operation, which is exactly where the rule belongs — and the invariant is enforced in one place.",
+                    "ar": "خلي الـsetter خاص واعرض عمليات بدالها: `Deposit(amount)` و`Withdraw(amount)`، والـ`Withdraw` بيتحقق من الرصيد المتاح (بما فيه قاعدة السحب على المكشوف) ويرمي استثناء دومين لما مش ممكن يكمل. الرصيد يبقى عرض للقراءة فقط من الحالة الداخلية. أي مستدعي كان بيسند رصيد بقى لازم يعبّر عن عملية تجارية، وده بالظبط مكان القاعدة — والثابت بيتفرض في مكان واحد."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "encapsulation.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "How does encapsulation interact with ORMs and serializers that need to set your properties?",
+                    "ar": "إزاي التغليف بيتعامل مع الـORM والـserializers اللي محتاجين يسندوا خصائصك؟"
+                  },
+                  "a": {
+                    "en": "EF Core can materialize through a parameterized constructor and set private setters or backing fields, so you do not need public setters for persistence. Serializers are a different contract: an API DTO should be separate from the domain entity, because the shape clients need is not the shape of your invariants. The mistake is exposing the entity directly and then opening setters so JSON binding works, which gives up encapsulation to satisfy a transport format.",
+                    "ar": "EF Core يقدر يبني الكائن من constructor بباراميترات ويسند private setters أو backing fields، فمش محتاج setters عامة للحفظ. والـserializers عقد مختلف: DTO للـAPI لازم يكون منفصل عن كيان الدومين، لأن الشكل اللي العملاء محتاجينه مش شكل ثوابتك. الغلط إنك تعرض الكيان مباشرة وبعدها تفتح الـsetters علشان JSON يشتغل، فبتتنازل عن التغليف لإرضاء صيغة نقل."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "encapsulation.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Anemic domain model or rich domain model — when is each right?",
+                    "ar": "نموذج دومين فقير ولا غني — إمتى كل واحد صح؟"
+                  },
+                  "a": {
+                    "en": "For CRUD with little behaviour — a settings screen, a lookup table, a simple admin form — an anemic model with a service layer is honest and cheap, and forcing behaviour into entities adds ceremony with no benefit. A rich model pays off when rules are many, interrelated, and must hold across every entry point: money movement, scheduling, state machines. The judgement is whether invariants would otherwise be duplicated across services, which is where bugs live.",
+                    "ar": "في الـCRUD بقليل من السلوك — شاشة إعدادات، جدول مرجعي، فورم إدارة بسيط — النموذج الفقير مع طبقة خدمة صادق ورخيص، وحشر السلوك في الكيانات بيضيف طقوس بلا فايدة. النموذج الغني بيستحق لما القواعد كتير ومترابطة ولازم تتحقق من كل مدخل: حركة فلوس، جدولة، state machines. الحكم: هل الثوابت هتتكرر في أكتر من خدمة؟ هناك بيبقى الباج."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "encapsulation.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you decide between `private`, `internal` and `protected internal` for a member?",
+                    "ar": "إزاي تقرر بين `private` و`internal` و`protected internal` لعضو؟"
+                  },
+                  "a": {
+                    "en": "Start from the smallest surface that works and widen only with a reason: `private` unless another type in the same assembly genuinely needs it, `internal` for collaboration inside the assembly (and tests, via `InternalsVisibleTo`), `protected` only when a subclass is a designed extension point. `protected internal` is the widest of the three and rarely justified, because it means \"assembly or subclass\", which is hard to reason about. Public is a promise you cannot take back.",
+                    "ar": "ابدأ بأصغر سطح يشتغل ووسّعه بس لسبب: `private` إلا لو نوع تاني في نفس الـassembly محتاجها فعلًا، و`internal` للتعاون داخل الـassembly (وللتستات بـ`InternalsVisibleTo`)، و`protected` بس لما الوراثة تكون نقطة امتداد مصممة. و`protected internal` أوسعهم ونادر ما يتبرر، لأن معناها «الـassembly أو الابن»، وده صعب التحليل. و`public` وعد مش هتقدر ترجع فيه."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "encapsulation.a2"
+                }
+              ]
+            },
+            {
+              "id": "inheritance",
+              "title_en": "Inheritance",
+              "title_ar": "الوراثة",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "polymorphism",
+              "title_en": "Polymorphism",
+              "title_ar": "تعدد الأشكال",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "abstraction",
+              "title_en": "Abstraction",
+              "title_ar": "التجريد",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "abstract-vs-interface",
+              "title_en": "Abstract Classes vs Interfaces",
+              "title_ar": "الكلاس المجرد مقابل الـInterface",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "structs-records",
+              "title_en": "Structs vs Records",
+              "title_ar": "الـStructs والـRecords",
+              "read_min": 3,
+              "questions": []
+            }
+          ]
+        },
+        {
+          "id": "csharp.advanced",
+          "title_en": "C# Advanced Concepts",
+          "title_ar": "مفاهيم C# المتقدمة",
+          "concepts": [
+            {
+              "id": "collections",
+              "title_en": "Collections",
+              "title_ar": "الـCollections",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "list-t",
+              "title_en": "List<T>",
+              "title_ar": "List<T>",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "generics",
+              "title_en": "Generics",
+              "title_ar": "الـGenerics",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "exception-handling",
+              "title_en": "Exception Handling",
+              "title_ar": "التعامل مع الاستثناءات",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "try-catch-finally",
+              "title_en": "try / catch / finally",
+              "title_ar": "try / catch / finally",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "delegates",
+              "title_en": "Delegates",
+              "title_ar": "الـDelegates",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "events",
+              "title_en": "Events",
+              "title_ar": "الـEvents",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "lambda",
+              "title_en": "Lambda Expressions",
+              "title_ar": "تعبيرات Lambda",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "linq",
+              "title_en": "LINQ",
+              "title_ar": "LINQ",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "ienumerable-vs-iqueryable",
+              "title_en": "IEnumerable vs IQueryable",
+              "title_ar": "IEnumerable مقابل IQueryable",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "deferred-vs-immediate",
+              "title_en": "Deferred Execution vs Immediate Execution",
+              "title_ar": "التنفيذ المؤجل مقابل الفوري",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "extension-methods",
+              "title_en": "Extension Methods",
+              "title_ar": "الـExtension Methods",
+              "read_min": 3,
+              "questions": []
+            }
+          ]
+        },
+        {
+          "id": "csharp.async",
+          "title_en": "Asynchronous Programming",
+          "title_ar": "البرمجة غير المتزامنة",
+          "concepts": [
+            {
+              "id": "async-await",
+              "title_en": "Async & Await",
+              "title_ar": "Async و Await",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "task",
+              "title_en": "Task",
+              "title_ar": "Task",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "when-all",
+              "title_en": "Task.WhenAll()",
+              "title_ar": "Task.WhenAll()",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "when-any",
+              "title_en": "Task.WhenAny()",
+              "title_ar": "Task.WhenAny()",
+              "read_min": 3,
+              "questions": []
+            },
+            {
+              "id": "sync-vs-async",
+              "title_en": "Synchronous vs Asynchronous Programming",
+              "title_ar": "البرمجة المتزامنة وغير المتزامنة",
+              "read_min": 3,
+              "questions": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
