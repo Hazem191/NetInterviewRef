@@ -25,6 +25,11 @@ const Screens = {
   add: (a, p) => ({ title: Lang.t('add.title'), html: Screens2.addForm(p), nav: 'home', back: true }),
   generate: () => ({ title: Lang.t('gen.title'), html: Screens2.generate(), nav: 'home', back: true }),
   review: () => ({ title: Lang.t('review.title'), html: SRS.screenReview(), nav: 'review' }),
+  plan: (a, p) => {
+    if (p && p.section && (!Plan.get() || p.reset === '1')) Plan.create(p.section, p.days || 2, p.hours || 4);
+    return { title: Lang.t('plan.title'), html: Plan.screenPlan(), nav: 'plan' };
+  },
+  skim: () => ({ title: Lang.t('skim.title'), html: Plan.screenSkim(), nav: 'plan', back: true }),
   session: (a, p) => { if (!SRS.session) SRS.start({ oral: p && p.oral === '1' }); if (p && p.show === '1') SRS.reveal(); return { title: Lang.t('review.session'), html: SRS.screenSession(), nav: 'review', back: true }; },
 };
 const Store = { searchFilters: {} };
@@ -32,6 +37,7 @@ const Store = { searchFilters: {} };
 const NAV = [
   { id: 'home', href: '#/home', key: 'nav.home' },
   { id: 'review', href: '#/review', key: 'nav.review' },
+  { id: 'plan', href: '#/plan', key: 'nav.plan' },
   { id: 'sections', href: '#/sections', key: 'nav.sections' },
   { id: 'search', href: '#/search', key: 'nav.search' },
   { id: 'cards', href: '#/cards', key: 'nav.cards' },
@@ -64,6 +70,7 @@ function applyTheme() {
 function render() {
   applyTheme();
   const r = Router.parse();
+  Screens._params = r.params;
   const fn = Screens[r.name] || Screens.home;
   const out = fn(r.arg, r.params) || Screens.home();
   document.getElementById('topbar-title').textContent = out.title || '';
@@ -98,6 +105,7 @@ document.addEventListener('click', e => {
     if (act === 'resetprogress') { if (confirm(Lang.t('progress.resetAsk'))) { State.progress = {}; State.saveProgress(); render(); } return; }
     if (act === 'edittime') { Actions.editTime(id); return; }
     if (SRS.action(act, t, e)) return;
+    if (Plan.action(act, t, e)) return;
     Screens2.action(act, t, e);
     return;
   }
@@ -144,7 +152,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 /* ---------- actions ---------- */
 const Actions = {
   exportBackup() {
-    const data = { app: 'muqabla', version: 1, exported: new Date().toISOString(), settings: State.settings, progress: State.progress, userq: State.userq, time: State.time, mock: State.mock, srs: State.srs, srsLog: State.srsLog };
+    const data = { app: 'muqabla', version: 1, exported: new Date().toISOString(), settings: State.settings, progress: State.progress, userq: State.userq, time: State.time, mock: State.mock, srs: State.srs, srsLog: State.srsLog, plan: State.plan };
     saveFile('muqabla-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 2), 'application/json');
     toast(Lang.t('settings.exported'));
   },
@@ -161,6 +169,7 @@ const Actions = {
         if (d.mock) State.mock = d.mock;
         if (d.srs) State.srs = d.srs;
         if (d.srsLog) State.srsLog = d.srsLog;
+        if (d.plan) State.plan = d.plan;
         State.save(); render(); toast(Lang.t('settings.imported'));
       } catch (e) { toast(Lang.t('settings.importErr')); }
     };

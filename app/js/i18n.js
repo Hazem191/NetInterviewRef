@@ -1,6 +1,15 @@
 /* i18n — UI strings. Content itself is bilingual in content.js */
 const T = {
   ar: {
+    'nav.plan': 'الخطة', 'est.skim': 'مراجعة سريعة', 'est.full': 'مذاكرة كاملة',
+    'plan.title': 'خطة المراجعة', 'plan.make': 'اعمل خطة مراجعة', 'plan.section': 'القسم', 'plan.days': 'عدد الأيام',
+    'plan.hours': 'ساعات في اليوم', 'plan.create': 'ابنِ الخطة', 'plan.note': 'الخطة محسوبة على وقت المراجعة السريعة (تعريفي 20 ثانية، فهم 40، تطبيق/مقايضات 60) + قراءة المفهوم.',
+    'plan.day': 'يوم', 'plan.today': 'النهاردة', 'plan.daysTitle': 'أيام الخطة', 'plan.setToday': 'النهاردة',
+    'plan.makeToday': 'خليه النهاردة', 'plan.daysUnit': 'يوم', 'plan.hoursUnit': 'س/يوم', 'plan.must': 'نجوم 4-5',
+    'plan.skimTime': 'وقت المراجعة', 'plan.mustOnly': 'الأساسي بس', 'plan.clear': 'امسح الخطة', 'plan.clearAsk': 'تمسح الخطة الحالية؟',
+    'skim.title': 'مراجعة سريعة', 'skim.start': 'ابدأ المراجعة السريعة', 'skim.startToday': 'ابدأ مراجعة النهاردة',
+    'skim.core': 'الإجابة الأساسية', 'skim.more': 'أكتر', 'skim.less': 'أقل', 'skim.known': 'عرفتها',
+    'skim.done': 'خلصت', 'skim.empty': 'مفيش أسئلة في الاختيار ده', 'skim.section': 'مراجعة سريعة للقسم', 'skim.concept': 'مراجعة سريعة',
     'nav.review': 'مراجعة',
     'review.title': 'المراجعة', 'review.session': 'جلسة مراجعة', 'review.dueToday': 'مستحق النهاردة',
     'review.newLeft': 'أسئلة جديدة متاحة', 'review.start': 'ابدأ المراجعة', 'review.startOral': 'تدريب شفوي',
@@ -71,6 +80,15 @@ const T = {
     'about.text': 'مُقابلة — مرجع مقابلات .NET لحازم. الأسئلة بثلاث مستويات وأنواع (فهم/تطبيق/trade-offs)، مع إجابة نموذجية ونقاط المُقابل. المحتوى والإعدادات محفوظة على جهازك.',
   },
   en: {
+    'nav.plan': 'Plan', 'est.skim': 'Skim', 'est.full': 'Full study',
+    'plan.title': 'Study plan', 'plan.make': 'Make a study plan', 'plan.section': 'Section', 'plan.days': 'Days',
+    'plan.hours': 'Hours per day', 'plan.create': 'Build the plan', 'plan.note': 'The plan uses skim time (definition 20s, understanding 40s, application/trade-off 60s) plus the concept read time.',
+    'plan.day': 'Day', 'plan.today': 'Today', 'plan.daysTitle': 'Plan days', 'plan.setToday': 'Today',
+    'plan.makeToday': 'Make it today', 'plan.daysUnit': 'days', 'plan.hoursUnit': 'h/day', 'plan.must': '4-5 star',
+    'plan.skimTime': 'skim time', 'plan.mustOnly': 'Must-know only', 'plan.clear': 'Clear plan', 'plan.clearAsk': 'Clear the current plan?',
+    'skim.title': 'Skim', 'skim.start': 'Start skimming', 'skim.startToday': "Skim today's plan",
+    'skim.core': 'Core answer', 'skim.more': 'More', 'skim.less': 'Less', 'skim.known': 'Got it',
+    'skim.done': 'Finish', 'skim.empty': 'No questions in this selection', 'skim.section': 'Skim this section', 'skim.concept': 'Skim',
     'nav.review': 'Review',
     'review.title': 'Review', 'review.session': 'Review session', 'review.dueToday': 'Due today',
     'review.newLeft': 'new questions left', 'review.start': 'Start review', 'review.startOral': 'Oral practice',

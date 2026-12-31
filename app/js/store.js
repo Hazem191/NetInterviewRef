@@ -1,7 +1,7 @@
 /* store.js — state, persistence, model helpers, time estimates */
 const K = {
   settings: 'dni.settings.v1', progress: 'dni.progress.v1', userq: 'dni.userq.v1',
-  time: 'dni.time.v1', mock: 'dni.mock.v1', sync: 'dni.sync.v1', srs: 'dni.srs.v1', srsLog: 'dni.srslog.v1'
+  time: 'dni.time.v1', mock: 'dni.mock.v1', sync: 'dni.sync.v1', srs: 'dni.srs.v1', srsLog: 'dni.srslog.v1', plan: 'dni.plan.v1'
 };
 const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -16,12 +16,13 @@ const State = {
   mock: ls.get(K.mock, []),
   srs: ls.get(K.srs, {}),
   srsLog: ls.get(K.srsLog, {}),
+  plan: ls.get(K.plan, null),
   qlang: {},      // in-memory per-question language override
   open: {},       // in-memory expanded state
   save() {
     ls.set(K.settings, this.settings); ls.set(K.progress, this.progress);
     ls.set(K.userq, this.userq); ls.set(K.time, this.time); ls.set(K.mock, this.mock);
-    ls.set(K.srs, this.srs); ls.set(K.srsLog, this.srsLog);
+    ls.set(K.srs, this.srs); ls.set(K.srsLog, this.srsLog); ls.set(K.plan, this.plan);
   },
   saveProgress() { ls.set(K.progress, this.progress); },
   saveUser() { ls.set(K.userq, this.userq); },

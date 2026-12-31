@@ -51,7 +51,7 @@ UI.sectionCard = function (s) {
       <div class="meta">
         <span>${st.concepts} ${Lang.t('section.concepts')}</span>
         <span>${st.questions} ${Lang.t('section.questions')}</span>
-        <span>${soon ? Lang.t('section.soon') : Lang.t('section.remaining') + ' ' + fmtMin(st.remaining)}</span>
+        <span>${soon ? Lang.t('section.soon') : Lang.t('est.skim') + ' ' + fmtMin(Plan.sectionSkim(s)) + ' · ' + Lang.t('est.full') + ' ' + fmtMin(st.minutes)}</span>
       </div>
       ${UI.bar(st.pct)}
     </div>
@@ -88,6 +88,8 @@ UI.home = function () {
 
   <div class="section-title"><h2>${Lang.t('home.quick')}</h2></div>
   <div class="row">
+    <a class="btn secondary small" href="#/plan">${Lang.t('plan.make')}</a>
+    <a class="btn secondary small" href="#/skim?must=1">${Lang.t('plan.mustOnly')}</a>
     <a class="btn secondary small" href="#/cards">${Lang.t('home.quickCards')}</a>
     <a class="btn secondary small" href="#/mock">${Lang.t('home.quickMock')}</a>
     <a class="btn secondary small" href="#/freq">${Lang.t('home.quickFreq')}</a>
@@ -124,12 +126,15 @@ UI.section = function (id) {
   return `<div class="card">
     <div class="spread">
       <div><h2 style="font-size:1.05rem">${esc(Model.title(s))}</h2>
-      <div class="tiny muted" style="margin-top:3px">${st.concepts} ${Lang.t('section.concepts')} · ${st.questions} ${Lang.t('section.questions')} · ${Lang.t('home.remaining')} ${fmtMin(st.remaining)}</div></div>
+      <div class="tiny muted" style="margin-top:3px">${st.concepts} ${Lang.t('section.concepts')} · ${st.questions} ${Lang.t('section.questions')} · ${Lang.t('est.skim')} ${fmtMin(Plan.sectionSkim(s))} · ${Lang.t('est.full')} ${fmtMin(st.minutes)}</div></div>
       <div class="ring" style="--p:${st.pct}"><div>${st.pct}%</div></div>
     </div>
     <div style="margin-top:12px">${UI.bar(st.pct, st.pct === 100)}</div>
     <div class="row" style="margin-top:12px">
-      <a class="btn small" href="#/mock?section=${s.id}">${Lang.t('home.quickMock')}</a>
+      <a class="btn small" href="#/plan">${Lang.t('plan.make')}</a>
+      <a class="btn secondary small" href="#/skim?section=${s.id}">${Lang.t('skim.section')}</a>
+      <a class="btn secondary small" href="#/skim?section=${s.id}&must=1">${Lang.t('plan.mustOnly')}</a>
+      <a class="btn secondary small" href="#/mock?section=${s.id}">${Lang.t('home.quickMock')}</a>
       <button class="btn secondary small" data-act="pdf" data-scope="section" data-id="${s.id}">PDF</button>
     </div>
   </div>
@@ -152,7 +157,7 @@ UI.concept = function (id) {
     <div class="spread"><div style="min-width:0">
       <div class="tiny muted">${esc(Model.title(sec))} · ${esc(Model.title({ title_en: c.groupTitle_en, title_ar: c.groupTitle_ar }))}</div>
       <h2 style="font-size:1.08rem;margin-top:4px">${esc(Model.title(c))}</h2>
-      <div class="tiny muted" style="margin-top:4px">${qs.length} ${Lang.t('section.questions')} · ${Lang.t('concept.estimate')} ${fmtMin(Model.conceptMinutes(c))} · ${Lang.t('section.remaining')} ${fmtMin(Model.conceptRemaining(c))}</div>
+      <div class="tiny muted" style="margin-top:4px">${qs.length} ${Lang.t('section.questions')} · ${Lang.t('est.skim')} ${fmtMin(Plan.conceptSkimMinutes(c))} · ${Lang.t('est.full')} ${fmtMin(Model.conceptMinutes(c))}</div>
     </div><div class="ring" style="--p:${pct}"><div>${pct}%</div></div></div>
     <div style="margin-top:12px">${UI.bar(pct, pct === 100)}</div>
     <div class="row" style="margin-top:12px">
@@ -160,6 +165,7 @@ UI.concept = function (id) {
       <button class="btn secondary small" data-act="pdf" data-scope="concept" data-id="${c.id}">PDF</button>
       <a class="btn secondary small" href="#/add?concept=${c.id}">${Lang.t('home.quickAdd')}</a>
       <button class="btn secondary small" data-act="srsConcept" data-id="${c.id}">${Lang.t('review.oralThis')}</button>
+      <a class="btn secondary small" href="#/skim?concept=${c.id}">${Lang.t('skim.concept')}</a>
     </div>
   </div>
   ${qs.length ? byLevel : `<div class="empty"><div class="big">•••</div>${Lang.t('concept.noQ')}</div>`}`;
@@ -185,6 +191,7 @@ UI.search = function (q, filters) {
   if (filters.status === 'bookmark') rows = rows.filter(r => Model.bookmark(r.id));
   if (filters.status === 'mine') rows = rows.filter(r => r.source === 'user');
   if (filters.status === 'weak') rows = rows.filter(r => SRS.isWeak(r.id));
+  if (filters.status === 'must') rows = rows.filter(r => Plan.isMust(r));
   const list = rows.slice(0, 120).map(r => `<a class="list-row" href="#/concept/${r.conceptId}" style="color:inherit">
       <div style="flex:1;min-width:0">
         <div class="q-meta">${UI.levelTag(r.level)}${UI.kindTag(r.kind)}<span class="tiny muted">${esc(Model.title({ title_en: r.conceptTitle_en, title_ar: r.conceptTitle_ar }))}</span></div>
@@ -199,7 +206,7 @@ UI.search = function (q, filters) {
       ${['', 'definition', 'understanding', 'application', 'tradeoff'].map(k => `<button class="pill-filter ${filters.kind === k ? 'on' : ''}" data-act="sfilter" data-k="kind" data-v="${k}">${k ? Lang.t('kind.' + k) : Lang.t('common.all')}</button>`).join('')}
     </div>
     <div class="chips" style="margin-top:6px">
-      ${['', 'review', 'memorized', 'bookmark', 'mine', 'weak'].map(s => `<button class="pill-filter ${filters.status === s ? 'on' : ''}" data-act="sfilter" data-k="status" data-v="${s}">${s ? (s === 'mine' ? Lang.t('q.mine') : s === 'weak' ? Lang.t('review.weak') : Lang.t('st.' + s)) : Lang.t('common.all')}</button>`).join('')}
+      ${['', 'review', 'memorized', 'bookmark', 'mine', 'weak', 'must'].map(s => `<button class="pill-filter ${filters.status === s ? 'on' : ''}" data-act="sfilter" data-k="status" data-v="${s}">${s ? (s === 'mine' ? Lang.t('q.mine') : s === 'weak' ? Lang.t('review.weak') : s === 'must' ? Lang.t('plan.mustOnly') : Lang.t('st.' + s)) : Lang.t('common.all')}</button>`).join('')}
     </div>
   </div>
   <div class="section-title"><h2>${query ? rows.length + ' ' + Lang.t('search.results') : Lang.t('nav.search')}</h2></div>
