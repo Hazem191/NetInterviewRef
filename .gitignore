@@ -1,7 +1,5 @@
-node_modules/
-dist/
-*.apk
+android/keystore/
 *.jks
 *.keystore
-*.zip
-.DS_Store
+.keys/
+build/
