@@ -57,11 +57,13 @@ def parse(path):
 
 
 def main(files):
-    data = json.load(open(TARGET, encoding='utf-8'))
+    targets = sorted(glob.glob(os.path.join(ROOT, 'content', '*.json')))
+    loaded = {t: json.load(open(t, encoding='utf-8')) for t in targets}
     total = 0
     for path in files or sorted(glob.glob(os.path.join(SRC, '*.txt'))):
         parsed = parse(path)
-        for sec in data['sections']:
+        for path, data in loaded.items():
+          for sec in data['sections']:
             for g in sec['groups']:
                 for c in g['concepts']:
                     if c['id'] in parsed:
@@ -81,7 +83,8 @@ def main(files):
                         total += len(qs)
         if parsed:
             print('WARN unknown concept ids:', ', '.join(parsed))
-    json.dump(data, open(TARGET, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    for path, data in loaded.items():
+        json.dump(data, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print(f'patched {total} questions into {os.path.relpath(TARGET, ROOT)}')
 
 

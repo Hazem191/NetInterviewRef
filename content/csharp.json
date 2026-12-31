@@ -223,8 +223,8 @@
                     "ar": "الـstack overflow مش بيتعمله catch في .NET Core: مفيش stack فاضل علشان يشغّل الـhandler، فالـruntime بيقتل العملية فورًا. الحل إنك تشيل الـrecursion غير المحدود: استخدم `Stack<T>` أو queue صريحة وكرّر بـloop، أو حط حد أقصى للعمق مع مسار بديل. نفس القاعدة لأي recursion عمقه بيعتمد على بيانات مش تحت سيطرتك، وخد بالك إن الـstack في production ممكن يكون أصغر من جهاز التطوير."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Stack vs Heap in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـStack مقابل الـHeap في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Stack vs Heap in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـStack مقابل الـHeap في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "stack-vs-heap.i1"
                 },
@@ -353,8 +353,8 @@
                     "ar": "ده المنشار الطبيعي: الـheap بيكبر والكائنات حيّة وبينزل لما الجمع يرجّعها، فطلوع القمة مش دليل تسريب. التسريب بيبان في خط الأساس: الحجم بعد جمع كامل بيفضل يزيد إصدار ورا إصدار. فبتقيس حجم gen2 بعد الجمع مع الوقت، وتاخد dump مرتين بينهم ساعات وتقارن، وتبص على المشتبهين المعتادين — كاش ساكن بدون إخلاء، event handlers مش بتتشال، `DbContext` أو `HttpClient` بيتعملوا لكل نداء وبيتمسكوا، timers، وchannels أو queues بدون حد."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Garbage Collection (GC) in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـجامع القمامة (GC) في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Garbage Collection (GC) in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـجامع القمامة (GC) في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "garbage-collection.i1"
                 },
@@ -372,8 +372,8 @@
                     "ar": "الكائنات اللي 85,000 بايت أو أكتر بتروح للـLOH، وبيتجمع مع gen2، وافتراضيًا مش بيتعمله compact — تحريك مصفوفات ضخمة مكلف جدًا. الثمن هو التفتيت: فيه مساحة فاضية لكن مش متصلة، فالذاكرة تفضل عالية وممكن تزيد والـGC بيقول فيه مساحة فاضية كتير. الحلول العملية: ما تخصّصش مصفوفات كبيرة لكل request، وأعد استخدام الـbuffers بـ`ArrayPool<T>`، وخلّي مجموعات الكائنات الكبيرة محدودة الحجم."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Garbage Collection (GC) in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـجامع القمامة (GC) في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Garbage Collection (GC) in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـجامع القمامة (GC) في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "garbage-collection.i2"
                 },
@@ -480,7 +480,7 @@
                   },
                   "probe": {
                     "en": "هل بيربطوا السبب بالجذر (static) ولا بيقولوا «الـGC مش شغال»؟",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـجذور الـGC ووصول الكائنات في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـجذور الـGC ووصول الكائنات في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "gc-roots.i1"
                 },
@@ -499,7 +499,7 @@
                   },
                   "probe": {
                     "en": "هل بيفرّقوا بين تحرير المقبض وتحرير الذاكرة؟",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـجذور الـGC ووصول الكائنات في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـجذور الـGC ووصول الكائنات في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "gc-roots.i2"
                 },
@@ -602,7 +602,7 @@
                   },
                   "probe": {
                     "en": "هل بيربطوا الترقية بنمط العمر (mid-life objects)؟",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـأجيال الـGC في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـأجيال الـGC في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "gc-generations.i1"
                 },
@@ -621,7 +621,7 @@
                   },
                   "probe": {
                     "en": "هل بيدوّروا على مصدر التخصيص مش على «زيادة الـGC».",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـأجيال الـGC في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـأجيال الـGC في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "gc-generations.i2"
                 },
@@ -724,7 +724,7 @@
                   },
                   "probe": {
                     "en": "هل يعرفوا إن السبب sockets مش ذاكرة؟ وهل هيجيبوا factory؟",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـIDisposable وDispose() في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـIDisposable وDispose() في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "idisposable.i1"
                 },
@@ -743,7 +743,7 @@
                   },
                   "probe": {
                     "en": "هل عارفين إن SafeHandle بيغني عن finalizer وإن المنطق المُدار مش بيتلمس في مسار الـfinalizer؟",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـIDisposable وDispose() في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـIDisposable وDispose() في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "idisposable.i2"
                 },
@@ -846,7 +846,7 @@
                   },
                   "probe": {
                     "en": "هل عارفين إن Dispose اللي بيرمي بيدفن الخطأ الأصلي؟",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـجملة using في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـجملة using في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "using-statement.i1"
                 },
@@ -865,7 +865,7 @@
                   },
                   "probe": {
                     "en": "هل بيفكروا في النطاق الزمني مش المكاني بس؟",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـجملة using في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـجملة using في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "using-statement.i2"
                 },
@@ -968,7 +968,7 @@
                   },
                   "probe": {
                     "en": "هل بيربطوا المشكلة بالكومبارر الافتراضي.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـBoxing والـUnboxing في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـBoxing والـUnboxing في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "boxing.i1"
                 },
@@ -987,7 +987,7 @@
                   },
                   "probe": {
                     "en": "هل يعرفوا إن as مش لأنواع القيمة وإن النوع لازم يكون مطابق.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـBoxing والـUnboxing في كود حقيقي، والدليل اللي هيثق فيه."
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـBoxing والـUnboxing في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "boxing.i2"
                 },
@@ -1096,8 +1096,8 @@
                     "ar": "حاوية الـDI هي اللي بتنشئهم وتملكهم، بتحل تبعيات الـconstructor وبتتخلص من اللي أنشأته في آخر النطاق. الأعمار مهمة: singleton بيعتمد على خدمة scoped بيبقى captive dependency — بيمسك أول نسخة scoped حيّة للأبد، وده بيسرّب حالة (و`DbContext`) بين الطلبات بصمت. اختار أقصر عمر يشتغل، وسيب الحاوية تتحقق من الجراف بدل ما تمسك حاجات scoped في singleton."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Classes & Objects in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالكلاسات والكائنات في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Classes & Objects in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالكلاسات والكائنات في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "classes-objects.i1"
                 },
@@ -1115,8 +1115,8 @@
                     "ar": "لأن الحقل عقد ثنائي جامد: مش هتقدر تضيف تحقق ولا lazy loading ولا log ولا مخزن مختلف من غير ما تكسر المستدعين، والواجهات وdata binding والـserializers كلهم بيشتغلوا على أعضاء مش حقول. الـproperty بتتحول لميثودز، فتقدر تكتسب سلوك بعدين بدون كسر، وتقدر تكون جزء من interface. وتكلفة الـauto-property مقارنة بالحقل تقريبًا صفر."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Classes & Objects in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالكلاسات والكائنات في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Classes & Objects in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالكلاسات والكائنات في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "classes-objects.i2"
                 },
@@ -1218,8 +1218,8 @@
                     "ar": "الحاوية بتختار الـconstructor اللي تقدر توفّر أكبر عدد باراميترات له؛ ولو اتنين تعادلوا أو تبعية مش قابلة للحل، بيرمي وقت التشغيل — غالبًا أول مرة الخدمة تتطلب. تعدد الـconstructors كمان بيخلي التصميم غامض للقارئ وللتستات. فضّل constructor واحد يقول التبعيات الحقيقية، ولو لازم تسيب تاني للتستات أو التوافق، علّم المقصود صريح."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Constructors in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـConstructors في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Constructors in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـConstructors في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "constructors.i1"
                 },
@@ -1237,8 +1237,8 @@
                     "ar": "بيشتغل مرة واحدة للنوع، قبل أول وصول لعضو ساكن أو أول إنشاء نسخة، والـruntime بيضمن إنه بيشتغل مرة واحدة حتى مع الوصول المتزامن. نمط فشله شديد: لو رمى، الاستثناء بيتلف في `TypeInitializationException` والنوع بيفضل غير قابل للاستخدام لبقية عمر العملية — كل وصول بعده بيفشل بنفس الخطأ الملفوف. علشان كده الـstatic constructors ما تعملش I/O ولا أي حاجة ممكن تفشل بشكل مشروط."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Constructors in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـConstructors في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Constructors in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـConstructors في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "constructors.i2"
                 },
@@ -1340,8 +1340,8 @@
                     "ar": "خلي الـsetter خاص واعرض عمليات بدالها: `Deposit(amount)` و`Withdraw(amount)`، والـ`Withdraw` بيتحقق من الرصيد المتاح (بما فيه قاعدة السحب على المكشوف) ويرمي استثناء دومين لما مش ممكن يكمل. الرصيد يبقى عرض للقراءة فقط من الحالة الداخلية. أي مستدعي كان بيسند رصيد بقى لازم يعبّر عن عملية تجارية، وده بالظبط مكان القاعدة — والثابت بيتفرض في مكان واحد."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Encapsulation in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالتغليف في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Encapsulation in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالتغليف في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "encapsulation.i1"
                 },
@@ -1359,8 +1359,8 @@
                     "ar": "EF Core يقدر يبني الكائن من constructor بباراميترات ويسند private setters أو backing fields، فمش محتاج setters عامة للحفظ. والـserializers عقد مختلف: DTO للـAPI لازم يكون منفصل عن كيان الدومين، لأن الشكل اللي العملاء محتاجينه مش شكل ثوابتك. الغلط إنك تعرض الكيان مباشرة وبعدها تفتح الـsetters علشان JSON يشتغل، فبتتنازل عن التغليف لإرضاء صيغة نقل."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Encapsulation in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالتغليف في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Encapsulation in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالتغليف في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "encapsulation.i2"
                 },
@@ -1462,8 +1462,8 @@
                     "ar": "ده خرق لمبدأ استبدال ليسكوف: النوع الفرعي بيدّعي عقد مش قادر ينفذه، فأي كود بياخد نوع الأب بقى غير آمن. الحل تضييق التجريد — قسّم الأب للقدرات المشتركة فعلًا، وسيب النوع الفرعي ينفّذ الـinterfaces اللي بيدعمها بس، فالكومبايلر يمنع النداء الغلط بدل ما الـruntime يرمي. اعتبر `NotSupportedException` في override باج تصميم مش إجراء دفاعي."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Inheritance in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالوراثة في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Inheritance in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالوراثة في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "inheritance.i1"
                 },
@@ -1481,8 +1481,8 @@
                     "ar": "`override` بتحل محل تنفيذ الأب في الـvirtual slot، فنداء عبر مرجع من نوع الأب بيوصل للنسخة الابن — تعدد أشكال حقيقي. أما `new` فبتعلن ميثود مستقلة بتخفي ميثود الأب، فالنداء عبر مرجع الأب بينفّذ نسخة الأب، والنداء عبر نوع الابن بينفّذ الجديدة: نفس الكائن بيتصرف مختلف حسب النوع الساكن للمتغير. وده بيخلي «الإصلاح» شغال في مسار وساكت في مسار تاني، والكومبايلر بيحذّر بس لما تستخدم `new` من غير حاجة."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Inheritance in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالوراثة في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Inheritance in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالوراثة في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "inheritance.i2"
                 },
@@ -1584,8 +1584,8 @@
                     "ar": "بدّله لما مجموعة الحالات مفتوحة — أنواع جديدة بتيجي من فرق تانية أو plugins — لأن كل نوع جديد هيحتاج تعديل كل switch، والكومبايلر مش هيقولك فين. وسيب الـswitch لما المجموعة مقفولة وصغيرة: pattern matching على هرمية sealed بيكون شامل وواضح وبيخلي منطق القرار الواحد في مكان واحد. المشكلة مش في `switch`، بل في `switch` بيكبر في كذا ملف كل ما يتضاف نوع."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Polymorphism in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـتعدد الأشكال في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Polymorphism in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـتعدد الأشكال في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "polymorphism.i1"
                 },
@@ -1603,8 +1603,8 @@
                     "ar": "تمرير `null` لميثود عندها overloads لـ`string` و`object` بيختار `string`، لأن الكومبايلر بيختار النوع الأكثر تخصصًا القابل للتطبيق مش «الأأمن» — ولو الاتنين مراجع غير مرتبطين بيرمي ambiguous. و`params` فخ تاني: نداء بباراميتر واحد من نوع array ممكن يروح للـ`params` أو للـarray حسب التوقيع المعلن، والأسماء المسماة والتحويلات الضمنية بتغيّر الفايز. الدرس إن الـoverloads بتتحل وقت الترجمة على الأنواع الساكنة، فأي overload يتضاف بعدين ممكن يمسك نداءات موجودة بصمت."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Polymorphism in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـتعدد الأشكال في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Polymorphism in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـتعدد الأشكال في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "polymorphism.i2"
                 },
@@ -1706,8 +1706,8 @@
                     "ar": "دوّر على تلات أعراض: المستدعين لازم يعرفوا تفاصيل التنفيذ علشان يستخدموه صح (الترتيب، الدفعات، حدود المعاملات)، واستثناءات خاصة بالتنفيذ بتفلت من الحدود (`SqlException` من ميثود خدمة)، وأنواع من التنفيذ بتبان في العقد (`IQueryable<T>` و`DbSet<T>` وكيانات EF في API). كل واحدة معناها إن التجريد فشل يخفي حاجة والارتباط لسه موجود بس أقل وضوحًا. والحل عادةً ترفع مستوى العقد مش تضيف غلاف تاني."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Abstraction in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالتجريد في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Abstraction in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالتجريد في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "abstraction.i1"
                 },
@@ -1725,8 +1725,8 @@
                     "ar": "ضيفه لما يكون فيه تنفيذ تاني النهارده، أو لما تحتاج نقطة اختبار لحاجة بطيئة أو غير حتمية (ساعة، شبكة، ملفات)، أو لما النوع على حدّ ناوي تنشره. والتجريد المبكر هو `IFoo` بتفيذ واحد «للمستقبل»: بيضيف indirection، وبيشتت التنقل، وغالبًا بيشفّر عقد غلط هتضطر تدعمه. أرخص لحظة لتصميم interface هي لما التنفيذ التاني يظهر — مش قبلها."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Abstraction in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالتجريد في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Abstraction in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالتجريد في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "abstraction.i2"
                 },
@@ -1828,8 +1828,8 @@
                     "ar": "إضافة عضو مجرد بتكسر كل منفّذ وقت الترجمة، وده واضح لكن مكلف. وdefault interface method (C# 8+) بتخلي الموجودين يفضلوا بيترجموا، لكن الافتراضي بيشتغل بس لما النداء يمر بالـinterface، فالسلوك بيختلف حسب النوع الساكن — فخ خفي. والخيار التالت interface جديد أصغر ينفذه بس الأنواع اللي محتاجة القدرة، فالعقد القديم يفضل ثابت والمستدعين يطلبوا اللي محتاجينه بالظبط. وللمكتبات المنشورة، الخيار التالت غالبًا الوحيد الآمن."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Abstract Classes vs Interfaces in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالكلاس المجرد مقابل الـInterface في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Abstract Classes vs Interfaces in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالكلاس المجرد مقابل الـInterface في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "abstract-vs-interface.i1"
                 },
@@ -1847,8 +1847,8 @@
                     "ar": "ده interface بتوصف كذا قدرة مع بعض — interface سمينة — والرمي هو الدليل إن المنفذين مضغوطين في عقود مش بيدعموها. قسّمها بالقدرة لـinterfaces صغيرة (`IReadable` و`IWritable` و`IArchivable`) وخلّي كل نوع ينفّذ اللي بيعمله فعلًا، وبعدها اعتمد على أصغر interface المستهلك محتاجه. لو قدرتين دايمًا بيمشوا مع بعض فده تجميع مشروع؛ ولو عمرهم ما عملوا، فالتقسيم هو التصميم."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Abstract Classes vs Interfaces in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالكلاس المجرد مقابل الـInterface في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Abstract Classes vs Interfaces in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالكلاس المجرد مقابل الـInterface في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "abstract-vs-interface.i2"
                 },
@@ -1950,8 +1950,8 @@
                     "ar": "EF Core محتاج يبني الكيانات ويتتبعها، وخصائص الـrecord الـinit-only بتعارض الاتنين: EF يقدر يربط عبر constructor، لكن مساواة القيمة بتخلي صفين مختلفين بنفس البيانات يبانوا نفس الكيان للتتبع ولأي مجموعة هاش. والـrecords كمان بتشجع استبدال النسخة كلها عند التغيير، وده مناسب للـDTOs ومحرج لتتبع التغييرات. الممارسة الشائعة: الكيانات كلاسات بـprivate setters، والـrecords للـDTOs وvalue objects والرسائل."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Structs vs Records in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـStructs والـRecords في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Structs vs Records in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـStructs والـRecords في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "structs-records.i1"
                 },
@@ -1969,8 +1969,8 @@
                     "ar": "لما تكون عايز دلالة قيمة *وتخزين* نوع قيمة: قيمة صغيرة غير متغيرة زي إحداثي أو مبلغ أو معرّف هيظهر في مجموعات كبيرة، وrecord class هتضيف كائن heap لكل نسخة والـstruct العادي هيفرض عليك تكتب المساواة بنفسك. `record struct` بتديك المساواة المولّدة و`ToString` و`with` على نوع قيمة، فمثالية للقيم الصغيرة الساخنة غير المتغيرة. خليها صغيرة، و`readonly record struct`، وافتكر إنها لسه بتتنسخ في كل إسناد."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Structs vs Records in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـStructs والـRecords في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Structs vs Records in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـStructs والـRecords في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "structs-records.i2"
                 },
@@ -2079,8 +2079,8 @@
                     "ar": "`HashSet<T>` بتدي تفرد بدون ترتيب، و`List<T>` بتدي ترتيب بدون تفرد، فالإجابة الصادقة زوج: `List<T>` للترتيب و`HashSet<T>` لفحص العضوية، وتضيف بس لما المجموعة مش محتوية العنصر. و`Dictionary<TKey,int>` ينفع كمان لما تحتاج الفهرس للحذف السريع. و`SortedSet<T>` مش الحل إلا لو عايز ترتيب مفروز فعلًا، وده مطلب مختلف عن ترتيب الإدخال."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Collections in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـCollections في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Collections in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـCollections في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "collections.i1"
                 },
@@ -2098,8 +2098,8 @@
                     "ar": "التعداد بيحتفظ بـversion؛ أي تغيير هيكلي جوه الـloop — إضافة أو حذف أو تفريغ — بيبطل الـenumerator ويرمي، لأن الـenumerator مش قادر يضمن مرور متسق. الحلول حسب النية: اجمع العناصر اللي هتحذفها واحذف بعد الـloop، أو عدّد على نسخة (`ToList()`) لما تكون النسخة هي المطلوبة، أو عدّد بالعكس بالفهرس للحذف، أو استخدم `RemoveAll` اللي بيفلتر في مرور واحد."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Collections in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـCollections في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Collections in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـCollections في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "collections.i2"
                 },
@@ -2201,8 +2201,8 @@
                     "ar": "مرّر السعة للـconstructor (`new List<Order>(count)`)، أو اضبط `Capacity` قبل الملء. بتوفّر كل إعادة تخصيص ونسخ للعناصر، وبتتجنب الذاكرة المزدوجة المؤقتة عند كل نمو، وبتاخد تأخيرًا متوقعًا — وده يهم أكتر في الـloops على عشرات الآلاف أو في مسار ساخن. ولو الليست صغرت كتير وهتفضل صغيرة، `TrimExcess()` بترجّع الذاكرة."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on List<T> in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـList<T> في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on List<T> in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـList<T> في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "list-t.i1"
                 },
@@ -2220,8 +2220,8 @@
                     "ar": "نوع الباراميتر وعد: `List<T>` بتقول للمستدعين «ممكن أعدّل ليستك»، فإما تكون صريح في كده أو تغيّر التوقيع. فضّل `IReadOnlyList<T>`/`IEnumerable<T>` للمدخل وارجّع مجموعة جديدة، فمسار البيانات يبقى واضح والمستدعين يقدروا يمرروا مصفوفات أو ليستات أو نتائج استعلام. ولو التعديل هو الهدف فعلًا — buffer الميثود بتملأه — قول ده في الاسم وخد النوع الملموس بوعي."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on List<T> in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـList<T> في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on List<T> in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـList<T> في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "list-t.i2"
                 },
@@ -2323,8 +2323,8 @@
                     "ar": "الـconstraints هي اللي بتخلي الكومبايلر يسمح بعمليات على `T`: `where T : class` بتسمح بمقارنات null ودلالة المرجع، و`where T : struct` بتدي نوع قيمة غير nullable ودلالة `default`، و`where T : new()` بتسمح بـ`new T()`، و`where T : IComparable<T>` بتخليك تنادي `CompareTo`. وبدون constraint، `T` معروف إنه `object` بس، فالجسم مش قادر يعمل حاجة تقريبًا. وهي وقت الترجمة بس — مش بتعمل تعدد أشكال وقت التشغيل، ومش بتقدر تقيّد على operators (إلا بـstatic abstract في C# 11+)."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Generics in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـGenerics في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Generics in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـGenerics في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "generics.i1"
                 },
@@ -2342,8 +2342,8 @@
                     "ar": "لأن `T` مقيّد بـ`object` بس، و`==` operator ساكن لازم الكومبايلر يحله وقت الترجمة — ومفيش ضمان إن `T` معرّفه. الأداة الصح `EqualityComparer<T>.Default.Equals(a, b)`، اللي بتحل لـ`IEquatable<T>` لما تكون منفذة وبتتجنب الـboxing لأنواع القيمة، و`Comparer<T>.Default` للترتيب. وكتابة `a.Equals(b)` بتترجم لكن بتعمل boxing لأنواع القيمة ومش آمنة مع null."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Generics in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـGenerics في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Generics in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـGenerics في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "generics.i2"
                 },
@@ -2445,8 +2445,8 @@
                     "ar": "تحقق عند الحدود وارجّع problem response بأخطاء الحقول (400) — دي نتيجة متوقعة مش استثناء. وجوه الدومين ارمِ لخرق الثوابت وسيب middleware واحدة لمعالجة الاستثناءات تترجمها لأكواد حالة (`NotFound` → 404، تعارض دومين → 409)، فمفيش كنترولر بيكرر try/catch. والاستثناءات غير المتوقعة تبقى 500 مع correlation id في الـlog، وممنوع رسالة الاستثناء تروح للعميل. القاعدة: مكان واحد بيحوّل الفشل لـHTTP، ومفيش نوع استثناء بيسرّب في عقد الـAPI."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Exception Handling in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالتعامل مع الاستثناءات في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Exception Handling in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالتعامل مع الاستثناءات في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "exception-handling.i1"
                 },
@@ -2464,8 +2464,8 @@
                     "ar": "`throw;` بترمي نفس كائن الاستثناء وتحتفظ بالـstack trace الأصلي، فالـlog لسه بيوريك الفشل بدأ فين. و`throw ex;` بتصفّر الـstack trace للسطر الحالي، فبتدمّر الدليل اللي محتاجه — الفشل هيبان كأنه حصل في الـcatch. ولو محتاج تضيف سياق، لُفّه: `throw new OrderException(\"...\", ex);` بيحتفظ بالأصلي كـinner exception، وده اللي logger محترم بيطبعه."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Exception Handling in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالتعامل مع الاستثناءات في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Exception Handling in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالتعامل مع الاستثناءات في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "exception-handling.i2"
                 },
@@ -2567,8 +2567,8 @@
                     "ar": "الفلتر بيتقيّم قبل فك الـstack، فلو رجّع false الاستثناء بيكمل كأنك ما مسكتهوش — والـstack trace الأصلي بيفضل سليم وبتتجنب حكاية الـcatch والرمي. علشان كده مثالية لـ«امسك بس لما يكون بتاعي»: افحص كود خطأ أو tenant أو HTTP status أو flag، وسيب الباقي يعدي زي ما هو. وتقدر كمان تعمل log في فلتر من غير ما تمسك، وده الطريقة الوحيدة تسجّل استثناء وتسيبه يكمل من غير تغيير."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on try / catch / finally in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـtry / catch / finally في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on try / catch / finally in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـtry / catch / finally في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "try-catch-finally.i1"
                 },
@@ -2586,8 +2586,8 @@
                     "ar": "قبل. الـ`using` بتتحول لـ`try/finally` متداخلة، فالـ`finally` الداخلية (اللي بتنادي `Dispose`) بتشتغل والاستثناء بيخرج من بلوك الـusing، وبعدها بس الـ`catch` الخارجي بيشوفه. وده يهم لما الـhandler يفحص حالة كان الكائن المتحرر بيملكها، أو لما التحرير نفسه يفشل — هتشوف استثناء التحرير مش الأصلي لو `Dispose` رمى."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on try / catch / finally in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـtry / catch / finally في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on try / catch / finally in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـtry / catch / finally في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "try-catch-finally.i2"
                 },
@@ -2689,8 +2689,8 @@
                     "ar": "الناشر بيمسك مرجع لكل مشترك عبر قائمة النداء، فالمشترك اللي انتهت فايدته بيفضل حيّ بقدر عمر الناشر — وناشر طويل العمر (singleton أو خدمة ساكنة) بيمسك مشتركين قصيري العمر (صفحة، scope طلب) للأبد. امنعه بإلغاء الاشتراك في `Dispose`، أو weak events لسيناريوهات المراقبة، أو ربط الاشتراك بنفس عمر الناشر. والباج مش بيبان غير لما الذاكرة تزيد أو الـcallbacks تتكرر."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Delegates in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـDelegates في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Delegates in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـDelegates في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "delegates.i1"
                 },
@@ -2708,8 +2708,8 @@
                     "ar": "`Func` بترجّع قيمة، و`Action` بترجّع void، و`Predicate` مجرد `Func<T,bool>` باسم — التلاتة كود مترجم تناديه مباشرة. و`Expression<Func<T,bool>>` وصف للكود كشجرة بيانات: مش قابل للتنفيذ، لكنه قابل للفحص، وده بالظبط اللي الـORM محتاجه ليترجم اللامبدا لـSQL. علشان كده `IQueryable.Where` بتاخد expression و`IEnumerable.Where` بتاخد `Func` — نفس نص اللامبدا، ميكانيزمين مختلفين تمامًا."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Delegates in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـDelegates في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Delegates in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـDelegates في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "delegates.i2"
                 },
@@ -2811,8 +2811,8 @@
                     "ar": "ده توقيع الـevent الكلاسيكي في .NET: الناشر بيبعت نفسه علشان الـhandlers تعرف المصدر، وsubclass من `EventArgs` بيحمل البيانات. النهارده تستخدم `EventHandler<TEventArgs>` لبيانات محددة النوع أو delegate مخصص (`Action<OrderPlaced>`)، لأن `object sender` بيجبرك على casts ومش بيقول حاجة عن الـevent. ولاتجاه أحداث الدومين، payload من نوع record واضح أكتر من `EventArgs` وبيشتغل مع pattern matching."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Events in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـEvents في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Events in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـEvents في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "events.i1"
                 },
@@ -2830,8 +2830,8 @@
                     "ar": "السباق الكلاسيكي: تفحص `MyEvent != null` وبعدها تنادي، لكن بين الفحص والنداء thread تاني بيشيل آخر handler فيبقى الحقل null وترمي `NullReferenceException`. الحل تنسخ لمتغير محلي (`var handler = MyEvent; handler?.Invoke(...)`)، فالقراءة ذرية والنداء مستقر. وخد بالك إن `?.Invoke` لوحده بيقرأ الحقل مرة واحدة فهو آمن كمان — الخطر بس في نمط الفحص ثم النداء المنفصلين."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Events in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـEvents في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Events in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـEvents في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "events.i2"
                 },
@@ -2933,8 +2933,8 @@
                     "ar": "لو اللامبدا بتأسر أي حاجة من الـloop، كل دورة بتخصّص كائن closure + delegate — 100 ألف تخصيص الـGC لازم ينضفهم، وده بيظهر كضغط gen0 وCPU. الحلول: ارفع اللامبدا بره الـloop لو مش بتأسر متغير الـloop، أو علّمها `static` فالكومبايلر يرفض الأسر وميخصّصش حاجة، أو شيل اللامبدا واكتب جسم الـloop مباشرة في أسخن مسار. ولو بتأسر متغير الـloop بس، مرّر القيمة كباراميتر لـstatic local function."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Lambda Expressions in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـتعبيرات Lambda في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Lambda Expressions in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـتعبيرات Lambda في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "lambda.i1"
                 },
@@ -2952,8 +2952,8 @@
                     "ar": "EF Core محتاج شجرة تعبير ليترجم الشرط لـSQL؛ والـ`Func` كود مترجم أصلًا، فالاستعلام مش قادر يترجمه وإما يرمي أو بيسحب الجدول كله للذاكرة ويفلتر في العميل بصمت — باج «ليه الاستعلام ده بطيء» الشهير. خلّي نوع الباراميتر `Expression<Func<T,bool>>` في واجهات الـrepository والـspecification، ومتعملش تحويل expression لـ`Func` (`.Compile()` أو `.AsEnumerable()`) قبل الفلترة."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Lambda Expressions in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـتعبيرات Lambda في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Lambda Expressions in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـتعبيرات Lambda في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "lambda.i2"
                 },
@@ -3055,8 +3055,8 @@
                     "ar": "نفّذها مرة واحدة عند النقطة اللي تعرف فيها إنك محتاج البيانات — `ToList()` أو `ToArray()` — ومرّر الليست دي، خصوصًا عبر حدود الميثودز حيث باراميتر `IEnumerable<T>` بيدعي كل مستهلك يعدّد تاني. خُد بالك من `Any()` وبعده `Count()` وبعده loop على نفس الاستعلام، ومن إرجاع `IEnumerable<T>` من repository والمستدعي هيكرر التعداد. التكلفة snapshot؛ والفايدة رحلة واحدة ونتائج مستقرة."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on LINQ in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـLINQ في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on LINQ in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـLINQ في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "linq.i1"
                 },
@@ -3074,8 +3074,8 @@
                     "ar": "كل operator بيضيف نداء delegate وأغلبها بتخصّص كائن iterator، فسلسلة على مليون عنصر بتعمل تخصيص وضغط indirection حقيقي؛ والclosures والـboxing بيزيدوا. في مسار ساخن مقيس، بدّل السلسلة بـ`for` عادي على array أو `List<T>` (أو `Span<T>`/`CollectionsMarshal` لما يهم)، أو على الأقل اجمع كذا operator في مرور واحد. وما تعملش ده استباقيًا: قيس الأول، لأن LINQ عادةً سريع كفاية والنسخة بالـloop أقل قابلية للقراءة."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on LINQ in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـLINQ في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on LINQ in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـLINQ في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "linq.i2"
                 },
@@ -3177,8 +3177,8 @@
                     "ar": "التركيب قوي، لكنك بتسرّب مزود الحفظ لكل مستدعي: يستخدموا operators مش قابلة للترجمة (بترمي وقت التشغيل)، أو فلتر بيمنع استخدام الفهرس، أو صفحة بدون ترتيب (نتائج غير حتمية)، أو تحميل الجدول كله. وكمان مش قادر تبدّل التنفيذ بكاش أو نداء HTTP، لأن العقد «استعلام الـORM بيفهمه». لو لازم تركيب، ارجّع `IQueryable` من طبقة specification ضيقة مش من repository عام، وخلّي عدد الأماكن اللي بتلمسه صغير."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on IEnumerable vs IQueryable in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـIEnumerable مقابل IQueryable في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on IEnumerable vs IQueryable in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـIEnumerable مقابل IQueryable في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "ienumerable-vs-iqueryable.i1"
                 },
@@ -3196,8 +3196,8 @@
                     "ar": "لأن المزود بيترجم اللي بيفهمه بس: operators معروفة، وخصائص، وتعبيرات بسيطة. نداء لميثود بتاعتك مفيش له مقابل في SQL، فـEF Core بيرمي «could not be translated» (أو في إصدارات أقدم كان بيفلتر في العميل بصمت). مع `IEnumerable` اللامبدا كود مترجم وبتشتغل في الذاكرة، فأي C# بيشتغل. الحل: إما تعبّر عن المنطق بشكل قابل للترجمة (ضمّن الشرط، استخدم دالة مدعومة)، أو تجيب مجموعة أضيق الأول وبعدين تفلتر في الذاكرة بوعي."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on IEnumerable vs IQueryable in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـIEnumerable مقابل IQueryable في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on IEnumerable vs IQueryable in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـIEnumerable مقابل IQueryable في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "ienumerable-vs-iqueryable.i2"
                 },
@@ -3299,8 +3299,8 @@
                     "ar": "دوّر على باراميتر `IEnumerable<T>` أو متغير استعلام مستخدم أكتر من مرة في نفس الميثود — `if (items.Any())` وبعده `foreach`، أو `Count()` وبعده loop، أو نفس الاستعلام بيتمرر لمساعدين. كل استخدام بيعيد التنفيذ: رحلتين لقاعدة البيانات، أو مسح كامل تاني، والمرورين ممكن يشوفوا بيانات مختلفة. أصلحه بتحميله مرة واحدة في `List<T>` في أول الميثود واستخدامها، وتغيير توقيعات الميثودز لـ`IReadOnlyList<T>` حيث المستدعي متوقع يعدّد أكتر من مرة."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Deferred vs Immediate Execution in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالتنفيذ المؤجل مقابل الفوري في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Deferred vs Immediate Execution in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالتنفيذ المؤجل مقابل الفوري في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "deferred-vs-immediate.i1"
                 },
@@ -3318,8 +3318,8 @@
                     "ar": "لأن الاستعلام محتاج الـcontext علشان يتنفذ، والـcontext اتحرر قبل التعداد — الشكل الكلاسيكي ميثود repository بترجّع `IQueryable` أو `IEnumerable` بإسقاط مؤجل من جوه `using (var db = ...)` والمستدعي بيعدده بعدين. كائن الاستعلام عاش، لكن تبعيته ماتت. أصلحه بالتحميل جوه النطاق اللي بيملك الـcontext، وده كمان سبب إن إرجاع `IQueryable` عبر حدود خدمة خطر."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Deferred vs Immediate Execution in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالتنفيذ المؤجل مقابل الفوري في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Deferred vs Immediate Execution in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالتنفيذ المؤجل مقابل الفوري في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "deferred-vs-immediate.i2"
                 },
@@ -3421,8 +3421,8 @@
                     "ar": "ميثود الـinstance بتكسب بصمت: كل نداء بيتربط بنسخة المكتبة، واللي ممكن تتصرف مختلف (null handling مختلف، تحقق مختلف، رجوع مختلف). مفيش خطأ ترجمة، فالتغيير بيطلع بهدوء — والامتداد بتاعك بيبقى كود ميت محدش بيشيله. اكتشفه بمراقبة اختفاء الميثود من التغطية، وبمراجعة ملاحظات الإصدارات المحدّثة، وبكتابة تست يفرض سلوكك بدل افتراض الربط؛ والعادة الأأمن إنك تسمّي الامتدادات بأسماء مميزة وتتعامل معاها كإضافة مش تصحيح."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Extension Methods in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـExtension Methods في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Extension Methods in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـExtension Methods في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "extension-methods.i1"
                 },
@@ -3440,8 +3440,8 @@
                     "ar": "لما السلوك مشتق من أعضاء الـinterface نفسها بالكامل: LINQ هو المثال الكلاسيكي (`Where` محتاجة `IEnumerable<T>` بس)، والـpagination (`Page(IReadOnlyList<T>, int, int)`) ومساعدات الـmapping بتشتغل بنفس الطريقة. ده بيخلي العقد صغير وكل تنفيذ ياخد المساعد ببلاش. وبيبقى نمط سيئ لما الامتداد يحتاج تفاصيل تنفيذ، أو يخفي تبعية (امتداد بيفتح قاعدة بيانات أو يقرا إعدادات غير مرئي للمستدعي)، أو يبقى المكان اللي فيه قواعد العمل."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Extension Methods in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالـExtension Methods في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Extension Methods in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالـExtension Methods في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "extension-methods.i2"
                 },
@@ -3550,8 +3550,8 @@
                     "ar": "فشلين. في كود فيه synchronization context (سطح مكتب أو ASP.NET قديم)، الـthread اللي بيعمل block بيمسك الـcontext والـcontinuation مستني نفس الـcontext، فبيحصل deadlock. وفي كود سيرفر بدون context، كل thread محجوز هو thread من الـpool مش بيعمل حاجة، فتحت الحمل الـpool بيستنزف والطلبات تتصف والإنتاجية تنهار — «شغال عندي وبيتوقف تحت الحمل» الكلاسيكية. الحل async من الأول للآخر: خلي سلسلة النداء كلها async بدل ما تعمل block عند الحد."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Async & Await in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـAsync و Await في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Async & Await in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـAsync و Await في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "async-await.i1"
                 },
@@ -3569,8 +3569,8 @@
                     "ar": "استخدم `async Task` في كل مكان تقدر، لأن المستدعي يقدر ينتظرها ويمسك استثناءاتها ويعرف امتى خلصت. و`async void` لمعالجات الأحداث اللي توقيعها ثابت بس: الميثود مش بترجّع حاجة فمحدش يقدر ينتظرها، والاستثناءات بتترمى على الـsynchronization context (وغالبًا بتوقع العملية) بدل ما تتخزن في task، والتستات مش قادرة تنتظرها. لو محتاج تنادي كود async من سياق void، لُفّه في task تحتفظ بيه وتلاحظه."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Async & Await in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـAsync و Await في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Async & Await in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـAsync و Await في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "async-await.i2"
                 },
@@ -3672,8 +3672,8 @@
                     "ar": "نادي الميثود الـasync مباشرة وانتظرها: ده الافتراضي والوحيد اللي مش بيضيف نطة thread. و`Task.Run` لنقل شغل CPU-bound عن الـthread الحالي (تخلي UI مستجيب، أو حالات سيرفر نادرة لازم فيها عزل عملية blocking). و`Task.Factory.StartNew` غلط تقريبًا دايمًا لشغل async — أقدم من async/await، وافتراضياته مختلفة في الجدولة والـunwrapping، وبيعمل تداخل tasks بصمت لو مررت delegate async؛ ولو محتاج خياراته، استخدم `Task.Run` مع scheduler صريح."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Task in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـTask في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Task in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـTask في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "task.i1"
                 },
@@ -3691,8 +3691,8 @@
                     "ar": "الـtask مش منتظرة، فاستثناءاتها غير ملاحظة (بتظهر بعدين أو بتوقع العملية)، و`DbContext` أو الـscope بتاعها ممكن يتحرر قبل ما تخلص، وعند الإغلاق ممكن تتقتل في نص الشغل بدون أثر. في ASP.NET Core الأنماط الآمنة: queue خلفية بيستهلكها `IHostedService`، أو `Channel<T>` للمنتج/المستهلك، أو نظام jobs حقيقي لما الشغل لازم يعيش بعد إعادة التشغيل. ولو لازم fire-and-forget، لُف الجسم في try/catch بيسجّل، ومرّر cancellation token من عمر الـhost."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Task in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـTask في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Task in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـTask في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "task.i2"
                 },
@@ -3794,8 +3794,8 @@
                     "ar": "إنشاء 50 task وانتظار `WhenAll` صح للتأخير لكنه بيتجاهل حدود التزامن — بتفتح 50 اتصال مرة واحدة والطرف التاني ممكن يعملك throttle أو يفشلك. استخدم `Parallel.ForEachAsync` بـ`MaxDegreeOfParallelism`، أو `SemaphoreSlim` لتحديد النداءات المتزامنة، أو `Channel<T>` مع N مستهلكين. وتعامل مع الفشل الجزئي بوعي: `WhenAll` بترمي عند أول فشل والباقي ممكن يكون نجح، فاجمع نتائج كل task بدل ما تضيعها."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Task.WhenAll() in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـTask.WhenAll() في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Task.WhenAll() in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـTask.WhenAll() في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "when-all.i1"
                 },
@@ -3813,8 +3813,8 @@
                     "ar": "لأن `WhenAll` بتنسّق مش بتوازي: الـtasks لسه محتاجة threads تشتغل عليها، والنواة الواحدة بتنفذ واحد في المرة. على جهاز متعدد الأنوية شغل CPU-bound ممكن يتداخل فعلًا، لكن ساعتها محدود بعدد الأنوية مش بـ`WhenAll`. وفي شغل I/O العكس: الـtasks بتقضي وقتها مستنية، فمئات تتداخل على نواة واحدة — وده بالظبط سبب إن `WhenAll` أداة صح لـI/O وتوقع غلط لـCPU."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Task.WhenAll() in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـTask.WhenAll() في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Task.WhenAll() in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـTask.WhenAll() في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "when-all.i2"
                 },
@@ -3916,8 +3916,8 @@
                     "ar": "لازم تلغي الخاسر، وإلا بتضاعف الحمل على تبعيتك في كل طلب وبتسيّب الشغل معلق. ولازم تتعامل مع إن أول اكتمال ممكن يكون فشل — «الأول» مش «أول نجاح»، فخطأ سريع بيكسب على نجاح بطيء؛ عادةً عايز أول نجاح، مع بديل لما الاتنين يفشلوا. ولازم تجمع الأخطاء فالفشل المزدوج يطلع خطأ واحد معبّر مش استثناءين غير ملاحظين."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Task.WhenAny() in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـTask.WhenAny() في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Task.WhenAny() in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـTask.WhenAny() في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "when-any.i1"
                 },
@@ -3935,8 +3935,8 @@
                     "ar": "لو الـloop بيعيد انتظار نفس المجموعة بدون ما يشيل الـtask المكتملة، `WhenAny` بترجّع المكتملة فورًا كل دورة، فالـloop بيلف بأقصى سرعة بدون فايدة. الحل تشيل الـtask المكتملة من المجموعة كل دورة (أو تنتظرها وتشيلها)، وده النمط القياسي لمعالجة الـtasks وهي بتخلص. و`Task.Delay` جوه الـloop بيخفي الباج ويضيف تأخير بدل ما يصلّحه."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Task.WhenAny() in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـTask.WhenAny() في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Task.WhenAny() in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـTask.WhenAny() في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "when-any.i2"
                 },
@@ -4038,8 +4038,8 @@
                     "ar": "ابدأ عند الحد واتحرك للداخل: خلي الكنترولر async فعلًا، وبعدها ضيف overloads async في طبقة البيانات ميثود ورا ميثود، وسيب النسخة المتزامنة للمستدعين اللي ما هاجرتهمش بس. متلفّش النداءات المتزامنة في `Task.Run` علشان «تخليها async» — ده بينقل الحجب لـthread تاني ويضيف تكلفة بدون ما يحرر حاجة. هاجر أسخن المسارات الأول، وقيس، وامسح الـoverloads المتزامنة أول ما مفيش مستدعي."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Synchronous vs Asynchronous Programming in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالبرمجة المتزامنة وغير المتزامنة في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Synchronous vs Asynchronous Programming in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالبرمجة المتزامنة وغير المتزامنة في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "sync-vs-async.i1"
                 },
@@ -4057,8 +4057,8 @@
                     "ar": "قيس كل واحد لوحده: استخدام الـCPU (لو الأنوية مشبعة فالشغل CPU)، ومقاييس الـthread pool (`dotnet-counters` بيوري طول الطابور وعدد الـthreads — طابور بيكبر مع CPU منخفض معناه استنزاف)، وتوقيتات كل تبعية (لو نداء واحد بطيء فالسبب هو). استنزاف الـthread pool بيبان من بره بالظبط زي تبعية بطيئة، علشان كده العرض الكلاسيكي «كل حاجة بقت بطيئة مرة واحدة» بعد ما حد ضاف نداء blocking."
                   },
                   "probe": {
-                    "en": "Listening for their first diagnostic step on Synchronous vs Asynchronous Programming in a real codebase, and the evidence they would trust.",
-                    "ar": "بيراقبوا أول خطوة تشخيص لـالبرمجة المتزامنة وغير المتزامنة في كود حقيقي، والدليل اللي هيثق فيه."
+                    "en": "Listening for their first diagnostic step on Synchronous vs Asynchronous Programming in a real system, and the evidence they would trust.",
+                    "ar": "بيراقبوا أول خطوة تشخيص لـالبرمجة المتزامنة وغير المتزامنة في نظام حقيقي، والدليل اللي هيثق فيه."
                   },
                   "id": "sync-vs-async.i2"
                 },
