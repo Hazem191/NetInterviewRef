@@ -75,6 +75,17 @@ UI.home = function () {
     </div>` : ''}
   </div>
 
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="align-items:center;justify-content:space-between">
+      <div>
+        <div class="tiny muted">${Lang.t('review.dueToday')}</div>
+        <div style="font-size:30px;font-weight:700;line-height:1.1">${SRS.dueCount()}</div>
+      </div>
+      <a class="btn" href="#/review">${Lang.t('review.start')}</a>
+    </div>
+    <div class="tiny muted" style="margin-top:8px">${SRS.weakCount()} ${Lang.t('review.weakCount')} · ${SRS.newCount()} ${Lang.t('review.newLeft')}</div>
+  </div>
+
   <div class="section-title"><h2>${Lang.t('home.quick')}</h2></div>
   <div class="row">
     <a class="btn secondary small" href="#/cards">${Lang.t('home.quickCards')}</a>
@@ -148,6 +159,7 @@ UI.concept = function (id) {
       <button class="btn secondary small" data-act="edittime" data-id="${c.id}">${Lang.t('concept.editTime')}${overridden ? ' · ' + Lang.t('concept.overrideNote') : ''}</button>
       <button class="btn secondary small" data-act="pdf" data-scope="concept" data-id="${c.id}">PDF</button>
       <a class="btn secondary small" href="#/add?concept=${c.id}">${Lang.t('home.quickAdd')}</a>
+      <button class="btn secondary small" data-act="srsConcept" data-id="${c.id}">${Lang.t('review.oralThis')}</button>
     </div>
   </div>
   ${qs.length ? byLevel : `<div class="empty"><div class="big">•••</div>${Lang.t('concept.noQ')}</div>`}`;
@@ -172,6 +184,7 @@ UI.search = function (q, filters) {
   if (filters.status === 'memorized') rows = rows.filter(r => Model.status(r.id) === 'memorized');
   if (filters.status === 'bookmark') rows = rows.filter(r => Model.bookmark(r.id));
   if (filters.status === 'mine') rows = rows.filter(r => r.source === 'user');
+  if (filters.status === 'weak') rows = rows.filter(r => SRS.isWeak(r.id));
   const list = rows.slice(0, 120).map(r => `<a class="list-row" href="#/concept/${r.conceptId}" style="color:inherit">
       <div style="flex:1;min-width:0">
         <div class="q-meta">${UI.levelTag(r.level)}${UI.kindTag(r.kind)}<span class="tiny muted">${esc(Model.title({ title_en: r.conceptTitle_en, title_ar: r.conceptTitle_ar }))}</span></div>
@@ -186,7 +199,7 @@ UI.search = function (q, filters) {
       ${['', 'definition', 'understanding', 'application', 'tradeoff'].map(k => `<button class="pill-filter ${filters.kind === k ? 'on' : ''}" data-act="sfilter" data-k="kind" data-v="${k}">${k ? Lang.t('kind.' + k) : Lang.t('common.all')}</button>`).join('')}
     </div>
     <div class="chips" style="margin-top:6px">
-      ${['', 'review', 'memorized', 'bookmark', 'mine'].map(s => `<button class="pill-filter ${filters.status === s ? 'on' : ''}" data-act="sfilter" data-k="status" data-v="${s}">${s ? (s === 'mine' ? Lang.t('q.mine') : Lang.t('st.' + s)) : Lang.t('common.all')}</button>`).join('')}
+      ${['', 'review', 'memorized', 'bookmark', 'mine', 'weak'].map(s => `<button class="pill-filter ${filters.status === s ? 'on' : ''}" data-act="sfilter" data-k="status" data-v="${s}">${s ? (s === 'mine' ? Lang.t('q.mine') : s === 'weak' ? Lang.t('review.weak') : Lang.t('st.' + s)) : Lang.t('common.all')}</button>`).join('')}
     </div>
   </div>
   <div class="section-title"><h2>${query ? rows.length + ' ' + Lang.t('search.results') : Lang.t('nav.search')}</h2></div>

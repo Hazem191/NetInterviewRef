@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # Builds a signed APK without Gradle. Needs JDK 17, Android build-tools 34, platform android-34.
+#
 # Signing key: a permanent keystore kept OUTSIDE the repo (default /workspace/.keys/release.jks),
 # so every build carries the same signature and updates install over the previous version.
 # Password comes from KS_PASS, or from KS_PASS_FILE (default /workspace/.keys/pass.txt).
+#
+# Packaging note: classes.dex is added to the aapt2-produced APK in place. Re-zipping the whole
+# APK would deflate resources.arsc, and Android 11+ (targetSdk 30+) refuses to install an APK
+# whose resources.arsc is compressed ("App not installed").
 set -euo pipefail
 
 BT=${BT:-$ANDROID_HOME/build-tools/34.0.0}
@@ -11,6 +16,8 @@ OUT=${OUT:-build}
 KS=${KS:-/workspace/.keys/release.jks}
 KS_PASS_FILE=${KS_PASS_FILE:-/workspace/.keys/pass.txt}
 ALIAS=${ALIAS:-muqabla}
+MANIFEST=${MANIFEST:-AndroidManifest.xml}
+MIN_SDK=${MIN_SDK:-24}
 
 if [ -n "${KS_PASS:-}" ]; then
   PASSARG="env:KS_PASS"
@@ -22,7 +29,7 @@ else
 fi
 
 rm -rf "$OUT/assets" "$OUT/apk"
-mkdir -p "$OUT/assets/www" "$OUT/apk" "$OUT/classes" "$OUT/dex"
+mkdir -p "$OUT/assets/www" "$OUT/classes" "$OUT/dex"
 cp -r ../app/* "$OUT/assets/www/"
 
 RESARG=()
@@ -31,12 +38,16 @@ if [ -d res ]; then
   RESARG=("$OUT/res.zip")
 fi
 
-"$BT/aapt2" link -o "$OUT/base.apk" -I "$PLAT" --manifest AndroidManifest.xml -A "$OUT/assets" \
-  "${RESARG[@]}" --min-sdk-version 24 --target-sdk-version 34
+"$BT/aapt2" link -o "$OUT/base.apk" -I "$PLAT" --manifest "$MANIFEST" -A "$OUT/assets" \
+  "${RESARG[@]}" --min-sdk-version "$MIN_SDK" --target-sdk-version 34
 javac -encoding UTF-8 -classpath "$PLAT" -d "$OUT/classes" $(find java -name '*.java')
-"$BT/d8" --lib "$PLAT" --min-api 24 --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
-(cd "$OUT/apk" && unzip -oq ../base.apk && cp ../dex/classes.dex . && zip -q -r ../app-unsigned.apk .)
-"$BT/zipalign" -f 4 "$OUT/app-unsigned.apk" "$OUT/app-aligned.apk"
+"$BT/d8" --lib "$PLAT" --min-api "$MIN_SDK" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
+
+# add the dex to the aapt2 APK without repackaging (keeps resources.arsc stored)
+cp "$OUT/base.apk" "$OUT/app-unsigned.apk"
+OUT_ABS=$(cd "$OUT" && pwd)
+( cd "$OUT/dex" && zip -q -X "$OUT_ABS/app-unsigned.apk" classes.dex )
+"$BT/zipalign" -f -p 4 "$OUT/app-unsigned.apk" "$OUT/app-aligned.apk"
 
 if [ ! -f "$KS" ]; then
   mkdir -p "$(dirname "$KS")"
@@ -51,6 +62,7 @@ if [ ! -f "$KS" ]; then
 fi
 
 "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass "$PASSARG" \
+  --min-sdk-version 21 \
   --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
   --out "$OUT/muqabla.apk" "$OUT/app-aligned.apk"
 echo "built $OUT/muqabla.apk"

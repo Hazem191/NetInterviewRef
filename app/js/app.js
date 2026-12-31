@@ -24,11 +24,14 @@ const Screens = {
   mock: (a, p) => ({ title: Lang.t('mock.title'), html: Screens2.mock(p), nav: 'mock' }),
   add: (a, p) => ({ title: Lang.t('add.title'), html: Screens2.addForm(p), nav: 'home', back: true }),
   generate: () => ({ title: Lang.t('gen.title'), html: Screens2.generate(), nav: 'home', back: true }),
+  review: () => ({ title: Lang.t('review.title'), html: SRS.screenReview(), nav: 'review' }),
+  session: (a, p) => { if (!SRS.session) SRS.start({ oral: p && p.oral === '1' }); if (p && p.show === '1') SRS.reveal(); return { title: Lang.t('review.session'), html: SRS.screenSession(), nav: 'review', back: true }; },
 };
 const Store = { searchFilters: {} };
 
 const NAV = [
   { id: 'home', href: '#/home', key: 'nav.home' },
+  { id: 'review', href: '#/review', key: 'nav.review' },
   { id: 'sections', href: '#/sections', key: 'nav.sections' },
   { id: 'search', href: '#/search', key: 'nav.search' },
   { id: 'cards', href: '#/cards', key: 'nav.cards' },
@@ -94,6 +97,7 @@ document.addEventListener('click', e => {
     if (act === 'pdf') { Actions.exportPdf(t.dataset.scope, id); return; }
     if (act === 'resetprogress') { if (confirm(Lang.t('progress.resetAsk'))) { State.progress = {}; State.saveProgress(); render(); } return; }
     if (act === 'edittime') { Actions.editTime(id); return; }
+    if (SRS.action(act, t, e)) return;
     Screens2.action(act, t, e);
     return;
   }
@@ -108,6 +112,10 @@ document.addEventListener('input', e => {
     window._st = setTimeout(() => { const v = el.value; Screens2.keepFocus = true; location.hash = '#/search?q=' + encodeURIComponent(v); }, 220);
   }
   if (el.dataset.set === 'fs') { State.settings.fs = Number(el.value) / 100; State.save(); applyTheme(); }
+  if (el.dataset.set === 'dailyCap' || el.dataset.set === 'oralSecs') {
+    State.settings[el.dataset.set] = Number(el.value); State.save();
+    const lab = el.previousElementSibling; if (lab) lab.textContent = (el.dataset.set === 'dailyCap' ? Lang.t('review.cap') : Lang.t('review.oralSecs')) + ' — ' + el.value + (el.dataset.set === 'oralSecs' ? 's' : '');
+  }
 });
 
 document.addEventListener('change', e => {
@@ -136,7 +144,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if
 /* ---------- actions ---------- */
 const Actions = {
   exportBackup() {
-    const data = { app: 'muqabla', version: 1, exported: new Date().toISOString(), settings: State.settings, progress: State.progress, userq: State.userq, time: State.time, mock: State.mock };
+    const data = { app: 'muqabla', version: 1, exported: new Date().toISOString(), settings: State.settings, progress: State.progress, userq: State.userq, time: State.time, mock: State.mock, srs: State.srs, srsLog: State.srsLog };
     saveFile('muqabla-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 2), 'application/json');
     toast(Lang.t('settings.exported'));
   },
@@ -151,6 +159,8 @@ const Actions = {
         if (d.userq) State.userq = d.userq;
         if (d.time) State.time = d.time;
         if (d.mock) State.mock = d.mock;
+        if (d.srs) State.srs = d.srs;
+        if (d.srsLog) State.srsLog = d.srsLog;
         State.save(); render(); toast(Lang.t('settings.imported'));
       } catch (e) { toast(Lang.t('settings.importErr')); }
     };
@@ -220,6 +230,7 @@ function boot() {
     document.getElementById('view').innerHTML = '<div class="empty">content.js missing</div>';
     return;
   }
+  SRS.migrate();
   if (!location.hash) location.hash = '#/home';
   render();
 }
