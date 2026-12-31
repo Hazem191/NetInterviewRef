@@ -10928,63 +10928,1098 @@
               "title_en": "Code First Approach",
               "title_ar": "منهج Code First",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "In your WorkFlow.RelationshipsPractice project, why did you choose Code First?"
+                  },
+                  "a": {
+                    "en": "Because the domain classes were the thing I was practising: I wrote the entities and relationships in C#, and EF Core generated the schema from them through migrations. Code First keeps the model, the configuration and the migration history in one place in source control, which is what a small learning project needs — I could change a relationship and see the schema change with a reviewable migration."
+                  },
+                  "probe": {
+                    "en": "Listening for a reason tied to the project's purpose, not \"Code First is modern\"."
+                  },
+                  "explain": {
+                    "ar": "لأن الكلاسات كانت موضوع التمرين: كتبت الكيانات والعلاقات بالـC#، وEF ولّد المخطط منها بالـmigrations. Code First بيخلي الموديل والإعداد وتاريخ التغييرات في مكان واحد تحت السورس كنترول، وده اللي مشروع صغير محتاجه."
+                  },
+                  "id": "wf-code-first.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Walk me through what happens from writing the classes to a working database."
+                  },
+                  "a": {
+                    "en": "I define the entities with their navigation properties and keys, configure anything the conventions cannot infer in `OnModelCreating` or `IEntityTypeConfiguration` classes, add a migration (`dotnet ef migrations add InitialCreate`) which produces the `Up`/`Down` code and a model snapshot, then `dotnet ef database update` applies it and records it in `__EFMigrationsHistory`. After that the app runs against a real schema that matches the model."
+                  },
+                  "probe": {
+                    "en": "Listening for the ordered pipeline and the snapshot/history table, which shows they actually did it."
+                  },
+                  "explain": {
+                    "ar": "بعرّف الكيانات والـnavigations والمفاتيح، وأظبط اللي الـconventions مش قادرة تستنتجه في `OnModelCreating` أو كلاسات إعداد، وأضيف migration (بتولّد `Up`/`Down` وsnapshot)، وبعدها `database update` بيطبقها ويسجلها في `__EFMigrationsHistory`. وبعد كده التطبيق بيشتغل على مخطط مطابق للموديل."
+                  },
+                  "id": "wf-code-first.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "What did you have to configure explicitly because the conventions got it wrong?"
+                  },
+                  "a": {
+                    "en": "Two things usually: the join entity for the many-to-many (`EmployeeProject`) needed an explicit composite key and two `HasOne/WithMany` configurations, otherwise EF would have created a different shape or inferred the wrong principal; and relationships with a nullable foreign key needed the delete behaviour decided explicitly instead of inheriting the default cascade."
+                  },
+                  "probe": {
+                    "en": "Listening for a concrete case, not a generic list of Fluent API methods."
+                  },
+                  "explain": {
+                    "ar": "حاجتين عادةً: كيان الربط `EmployeeProject` احتاج مفتاح مركّب صريح وعلاقتين `HasOne/WithMany`، وإلا EF كان هيعمل شكل مختلف أو يستنتج الطرف الغلط؛ والعلاقات بمفتاح nullable احتاجت قرار حذف صريح بدل الـcascade الموروث."
+                  },
+                  "id": "wf-code-first.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "How would you add a new entity to the project without breaking existing data?"
+                  },
+                  "a": {
+                    "en": "Add the class and its configuration, add a migration, and read the generated `Up`: if it only creates a new table or adds nullable columns, existing rows are safe; if it adds a non-nullable column to an existing table, I add a default value or make it nullable first, backfill, then tighten it in a second migration. Then test `database update` against a copy of the existing data, not only against an empty database."
+                  },
+                  "probe": {
+                    "en": "Listening for the non-nullable-column problem, which is the real risk."
+                  },
+                  "explain": {
+                    "ar": "أضيف الكلاس وإعداده، وأضيف migration، وأقرأ الـ`Up`: لو بيعمل جدول جديد أو أعمدة nullable فالبيانات آمنة؛ ولو بيضيف عمود غير nullable لجدول موجود، أحط قيمة افتراضية أو أسيبه nullable الأول وأعبّي البيانات وأضيّقه في migration تانية. وبعدين أجرّب على نسخة من البيانات مش على قاعدة فاضية."
+                  },
+                  "id": "wf-code-first.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "What did Code First cost you in this project?"
+                  },
+                  "a": {
+                    "en": "Control over the exact schema: EF decides index names, constraint names and column types unless I configure them, so when I wanted a specific index or a computed column I had to write it in Fluent API or a raw SQL migration. And the migrations became a history I had to keep clean — deleting and regenerating them after a model change is only safe before anything is deployed."
+                  },
+                  "probe": {
+                    "en": "Listening for the loss of DDL control and migration hygiene."
+                  },
+                  "explain": {
+                    "ar": "التحكم في المخطط بالظبط: EF بيقرر أسماء الفهارس والقيود وأنواع الأعمدة إلا لو ظبطتها، فلما عايز فهرس معين أو عمود محسوب بكتبه في Fluent API أو migration بـSQL. والـmigrations بقت تاريخ لازم يفضل نظيف — الحذف وإعادة التوليد آمن بس قبل النشر."
+                  },
+                  "id": "wf-code-first.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "When would Code First be the wrong choice for a real project?"
+                  },
+                  "a": {
+                    "en": "When the database is owned by another team or a DBA and shared with applications that do not use EF — then migrations would be fighting an owner, and Database First (or hand-written DDL plus a matching model) is right. Also when the schema uses features EF cannot model well (heavy use of triggers, partitioning, vendor-specific types), because you end up writing the important parts as raw SQL anyway."
+                  },
+                  "probe": {
+                    "en": "Listening for schema ownership as the deciding factor."
+                  },
+                  "explain": {
+                    "ar": "لما القاعدة مملوكة لفريق تاني أو DBA ومشتركة مع تطبيقات مش بتستخدم EF — ساعتها الـmigrations هتتصارع مع المالك، وDatabase First أصح. وكذلك لو المخطط بيستخدم حاجات EF مش بي-modellingها كويس (triggers كتير، partitioning، أنواع خاصة بالمزوّد)، لأن الأجزاء المهمة هتتكتب SQL خام على أي حال."
+                  },
+                  "id": "wf-code-first.a2"
+                }
+              ]
             },
             {
               "id": "wf-dbcontext-config",
               "title_en": "DbContext Configuration",
               "title_ar": "إعداد الـDbContext",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "What is in your `AppDbContext` in WorkFlow.RelationshipsPractice?"
+                  },
+                  "a": {
+                    "en": "The `DbSet` properties for each aggregate root (`Employees`, `Departments`, `Projects`, `EmployeeProjects`), the `OnModelCreating` override where the relationships and keys are configured, and the constructor that takes `DbContextOptions<AppDbContext>` so the provider and connection come from configuration instead of being hard-coded."
+                  },
+                  "probe": {
+                    "en": "Listening for DbSets, OnModelCreating, and options injection."
+                  },
+                  "explain": {
+                    "ar": "خصائص `DbSet` لكل جذر، وتجاوز `OnModelCreating` حيث العلاقات والمفاتيح، والمُنشئ اللي بياخد `DbContextOptions` علشان المزوّد والاتصال ييجوا من الإعدادات مش مكتوبين في الكود."
+                  },
+                  "id": "wf-dbcontext-config.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why does the `DbContext` take `DbContextOptions` instead of building its own connection string?"
+                  },
+                  "a": {
+                    "en": "So the same context works with different providers and connection strings per environment, and so tests can pass a different provider (SQLite in-memory) or a configured options object. Hard-coding the connection string would tie the class to one database and make it untestable without that database."
+                  },
+                  "probe": {
+                    "en": "Listening for testability and environment configuration."
+                  },
+                  "explain": {
+                    "ar": "علشان نفس الـcontext يشتغل بمزوّد واتصال مختلف لكل بيئة، والتست يقدر يمرر مزوّد تاني (SQLite في الذاكرة). الكتابة الثابتة بتربط الكلاس بقاعدة واحدة وتمنع التست بدونها."
+                  },
+                  "id": "wf-dbcontext-config.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How did you configure the relationships in `OnModelCreating`?"
+                  },
+                  "a": {
+                    "en": "For each relationship I made the intent explicit: `HasOne(d => d.Manager).WithMany(e => e.Subordinates).HasForeignKey(e => e.ManagerId).OnDelete(DeleteBehavior.Restrict)` for the self-referencing employee hierarchy, `HasOne(e => e.Address).WithOne(a => a.Employee).HasForeignKey<Address>(a => a.EmployeeId)` for the one-to-one, and for the many-to-many I configured `EmployeeProject` with `HasKey(ep => new { ep.EmployeeId, ep.ProjectId })` plus the two one-to-many relationships."
+                  },
+                  "probe": {
+                    "en": "Listening for the specific shapes, especially the self-reference and the join entity key."
+                  },
+                  "explain": {
+                    "ar": "خليت النية صريحة لكل علاقة: self-reference للمدير بـ`OnDelete(Restrict)`، وone-to-one للعنوان بمفتاح أجنبي على `Address`، وللـmany-to-many ظبطت `EmployeeProject` بمفتاح مركّب وعلاقتين one-to-many."
+                  },
+                  "id": "wf-dbcontext-config.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "What is the difference between `AddDbContext` and `AddDbContextPool`, and which did you use?"
+                  },
+                  "a": {
+                    "en": "`AddDbContext` registers a scoped context created per request; `AddDbContextPool` reuses instances from a pool to cut allocations in high-throughput services. I used `AddDbContext` — a practice project does not have the throughput to justify pooling, and pooling requires the context to be stateless beyond its options (no per-instance fields), which is an extra constraint to remember."
+                  },
+                  "probe": {
+                    "en": "Listening for the throughput reason and the pooling constraint."
+                  },
+                  "explain": {
+                    "ar": "`AddDbContext` بيسجل context scoped لكل طلب، و`AddDbContextPool` بيعيد استخدام نسخ من pool لتقليل التخصيص. استخدمت `AddDbContext` — مشروع تمرين مش محتاج pooling، والـpooling بيفرض إن الـcontext بلا حالة إضافية، وده قيد زيادة."
+                  },
+                  "id": "wf-dbcontext-config.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Should `OnModelCreating` be one method or split into configuration classes?"
+                  },
+                  "a": {
+                    "en": "Split, once there is more than a handful of entities: one `IEntityTypeConfiguration<T>` per entity applied with `ApplyConfigurationsFromAssembly`. In this project `OnModelCreating` was small enough to read in one screen, so keeping it together was fine — but the moment the join entity and the self-reference went in, separate classes would have been clearer."
+                  },
+                  "probe": {
+                    "en": "Listening for \"size decides\", with a real threshold."
+                  },
+                  "explain": {
+                    "ar": "منفصل لما يبقى فيه أكتر من كام كيان: كلاس إعداد لكل كيان. في المشروع ده `OnModelCreating` كان صغير فكان مقروء، لكن أول ما دخل كيان الربط والـself-reference كان الفصل هيبقى أوضح."
+                  },
+                  "id": "wf-dbcontext-config.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "What are the risks of putting query logic inside the `DbContext`?"
+                  },
+                  "a": {
+                    "en": "It turns the context into a service locator: every caller gets any query, the context grows without limit, and unit testing business logic means constructing a database context. The practical split is a thin context (sets, configuration, no queries) and query methods in a repository or query handler that take the context as a dependency."
+                  },
+                  "probe": {
+                    "en": "Listening for the fat-context problem."
+                  },
+                  "explain": {
+                    "ar": "بيحوّل الـcontext لـservice locator: أي مستدعي ياخد أي استعلام، والكلاس بيكبر بلا حد، وتست منطق الأعمال معناه بناء context قاعدة بيانات. التقسيم العملي: context رفيع (مجموعات وإعداد، بلا استعلامات) وميثودات الاستعلام في repository أو query handler."
+                  },
+                  "id": "wf-dbcontext-config.a2"
+                }
+              ]
             },
             {
               "id": "wf-relationships",
               "title_en": "Entity Relationships",
               "title_ar": "علاقات الكيانات",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "List the relationships you modelled in WorkFlow.RelationshipsPractice and their cardinality."
+                  },
+                  "a": {
+                    "en": "One-to-many: `Department` has many `Employee`; one-to-one: `Employee` has one `Address`; many-to-many: `Employee` to `Project` through `EmployeeProject`; and a self-referencing one-to-many: an `Employee` has one `Manager` and many `Subordinates`. Each one was chosen because the domain needed that shape, not for variety."
+                  },
+                  "probe": {
+                    "en": "Listening for four distinct shapes and why each exists."
+                  },
+                  "explain": {
+                    "ar": "one-to-many: قسم فيه موظفين؛ one-to-one: موظف وعنوانه؛ many-to-many: موظف ومشروع عبر `EmployeeProject`؛ وself-referencing: موظف له مدير ومرؤوسين. كل واحدة لأن الدومين محتاجها."
+                  },
+                  "id": "wf-relationships.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "How does EF know that `Employee.ManagerId` is a self-reference and not a second relationship to `Department`?"
+                  },
+                  "a": {
+                    "en": "Because the navigation type and the configured principal are both `Employee`: `HasOne(e => e.Manager).WithMany(e => e.Subordinates).HasForeignKey(e => e.ManagerId)`. Without explicit configuration, two `Employee` references with no clear inverse would leave EF guessing and it can create an extra shadow foreign key — which is exactly the kind of surprise that shows up as an unexpected column in the migration."
+                  },
+                  "probe": {
+                    "en": "Listening for the explicit configuration and the shadow-FK risk."
+                  },
+                  "explain": {
+                    "ar": "لأن نوع الـnavigation والطرف الأساسي الاتنين `Employee`: `HasOne(e => e.Manager).WithMany(e => e.Subordinates)`. من غير إعداد صريح، مرجعين من نفس النوع بدون inverse واضح بيسيبوا EF يخمّن وممكن يعمل مفتاح أجنبي shadow — وده اللي يظهر كعمود غريب في الـmigration."
+                  },
+                  "id": "wf-relationships.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 5,
+                  "q": {
+                    "en": "A department is deleted. What happens to its employees, and how did you decide?"
+                  },
+                  "a": {
+                    "en": "By default a required one-to-many cascades, so deleting the department would delete its employees — which is wrong for this domain: an employee is not owned by a department. I configured `OnDelete(DeleteBehavior.Restrict)` and handled reassignment in the application, so the database refuses to delete a department that still has employees and the UI must move them first."
+                  },
+                  "probe": {
+                    "en": "Listening for \"the default would have deleted people\" and the explicit fix."
+                  },
+                  "explain": {
+                    "ar": "الافتراضي في one-to-many الإلزامية cascade، فحذف القسم كان هيمسح موظفينه — وده غلط في الدومين ده: الموظف مش مملوك للقسم. ظبطت `Restrict` وعملت إعادة التعيين في التطبيق، فالقاعدة ترفض حذف قسم فيه موظفين والواجهة تنقلهم الأول."
+                  },
+                  "id": "wf-relationships.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How did you model the one-to-one with `Address`?"
+                  },
+                  "a": {
+                    "en": "`Address` holds the foreign key (`EmployeeId`) and it is unique, so one employee cannot have two addresses: `HasOne(e => e.Address).WithOne(a => a.Employee).HasForeignKey<Address>(a => a.EmployeeId)`. I put the FK on `Address` because an address cannot exist without its employee — that decides which row is the dependent and which side gets the unique constraint."
+                  },
+                  "probe": {
+                    "en": "Listening for where the FK lives and why."
+                  },
+                  "explain": {
+                    "ar": "`Address` شايل المفتاح الأجنبي وهو unique، فمستحيل موظف يبقى له عنوانين: `HasForeignKey<Address>(a => a.EmployeeId)`. حطيت المفتاح على `Address` لأن العنوان مش موجود بدون موظفه — وده اللي يحدد الطرف التابع ومين عليه الـunique."
+                  },
+                  "id": "wf-relationships.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Could you have avoided the join entity and used a plain many-to-many?"
+                  },
+                  "a": {
+                    "en": "Yes — `HasMany(e => e.Projects).WithMany(p => p.Employees)` would create an implicit `EmployeeProject` table. I used the explicit entity because the assignment was about modelling relationships and because a real assignment table usually carries data (role on the project, start date, allocation percentage). Once the link has a column, the implicit form cannot express it."
+                  },
+                  "probe": {
+                    "en": "Listening for \"the link carries data\" as the reason."
+                  },
+                  "explain": {
+                    "ar": "أيوه، `HasMany().WithMany()` كانت هتعمل جدول ضمني. استخدمت الكيان الصريح لأن التمرين عن نمذجة العلاقات، ولأن جدول إسناد حقيقي عادةً شايل بيانات (الدور في المشروع، تاريخ البداية، نسبة التخصيص). وأول ما الرابط ياخد عمود، الشكل الضمني مش بيعبّر عنه."
+                  },
+                  "id": "wf-relationships.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "What is the cost of modelling the employee hierarchy as a self-reference?"
+                  },
+                  "a": {
+                    "en": "Queries for a whole tree need recursive CTEs (raw SQL) because EF cannot express recursion; deleting a manager requires deciding what happens to subordinates (`Restrict` avoids orphans, but then you must reassign); and deep hierarchies make \"all subordinates of X\" expensive without a closure table or a path column. It is the simplest model for one level of management, and it does not scale to arbitrary depth without extra work."
+                  },
+                  "probe": {
+                    "en": "Listening for recursion and delete semantics."
+                  },
+                  "explain": {
+                    "ar": "استعلامات الشجرة الكاملة محتاجة CTE تكراري (SQL خام) لأن EF مش بيعبّر عن التكرار؛ وحذف مدير محتاج قرار للمرؤوسين؛ والهياكل العميقة بتخلي \"كل مرؤوسي X\" غالي بدون جدول إغلاق أو عمود مسار. أبسط موديل لمستوى إدارة واحد، ومش بيتوسّع لأي عمق بدون شغل زيادة."
+                  },
+                  "id": "wf-relationships.a2"
+                }
+              ]
             },
             {
               "id": "wf-migrations",
               "title_en": "Database Migrations",
               "title_ar": "الـMigrations",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "What migrations exist in your project, and what did the first one create?"
+                  },
+                  "a": {
+                    "en": "The initial migration created every table from the model: `Departments`, `Employees`, `Addresses`, `Projects`, `EmployeeProjects`, with their keys, foreign keys and indexes, plus the `__EFMigrationsHistory` table EF uses to track what has been applied. Later migrations added the changes I made while practising — each one is a reviewable step in the schema's history."
+                  },
+                  "probe": {
+                    "en": "Listening for the initial-create content and the history table."
+                  },
+                  "explain": {
+                    "ar": "الـmigration الأولى عملت كل الجداول من الموديل: الأقسام والموظفين والعناوين والمشاريع وجدول الربط، بمفاتيحها وعلاقاتها وفهارسها، بالإضافة لجدول `__EFMigrationsHistory`. واللي بعدها سجّلت التغييرات اللي عملتها وأنا بتدرب."
+                  },
+                  "id": "wf-migrations.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "What is the model snapshot, and why must it be committed with the migration?"
+                  },
+                  "a": {
+                    "en": "It is a C# representation of the model as of that migration, and EF diffs the current model against it to generate the next migration. If the snapshot is not committed (or is edited by hand), the next migration is computed from a wrong baseline and can generate changes that were already applied — or miss changes entirely."
+                  },
+                  "probe": {
+                    "en": "Listening for \"the snapshot is the diff baseline\"."
+                  },
+                  "explain": {
+                    "ar": "تمثيل C# للموديل وقت الـmigration، وEF بيقارن الموديل الحالي بيه لتوليد اللي بعده. لو الـsnapshot مش متحوّل (أو اتعدّل بإيد)، الـmigration الجاية بتتحسب من أساس غلط وبتولّد تغييرات مطبقة أصلًا أو تفوّت تغييرات."
+                  },
+                  "id": "wf-migrations.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "You renamed a property. What does EF generate, and what should you do instead?"
+                  },
+                  "a": {
+                    "en": "It generates a `DropColumn` plus an `AddColumn`, which loses the data — EF cannot tell a rename from a delete-and-add. Instead I edit the generated migration to use `migrationBuilder.RenameColumn(...)`, or generate it and replace the two operations by hand, then verify the data survived on a copy of the database."
+                  },
+                  "probe": {
+                    "en": "Listening for the rename-versus-drop problem and the manual fix."
+                  },
+                  "explain": {
+                    "ar": "بيولّد `DropColumn` و`AddColumn`، والبيانات بتضيع — EF مش بيفرّق بين إعادة التسمية والحذف والإضافة. بعدّل الـmigration لتستخدم `RenameColumn`، أو أستبدل العمليتين بإيدي، وأتأكد إن البيانات فضلت على نسخة من القاعدة."
+                  },
+                  "id": "wf-migrations.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "How do you take the project from a fresh clone to a working database?"
+                  },
+                  "a": {
+                    "en": "`dotnet ef database update` from the project folder with the connection string configured — EF applies every pending migration in order. For a team I would rather run `dotnet ef migrations script --idempotent` and apply that script in the deployment step, so the schema change is reviewed and not silently applied at startup."
+                  },
+                  "probe": {
+                    "en": "Listening for `database update` versus a reviewed script."
+                  },
+                  "explain": {
+                    "ar": "`dotnet ef database update` بتطبق كل الـmigrations المعلقة بالترتيب. وللفريق أفضل أولّد سكربت `--idempotent` وأطبقه في خطوة النشر، فالتغيير يتراجع ويتطبق بوعي مش تلقائي عند البدء."
+                  },
+                  "id": "wf-migrations.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Should the app apply migrations at startup in this project?"
+                  },
+                  "a": {
+                    "en": "For a local practice project it is convenient and harmless. For anything shared it is wrong: two instances starting at once race to apply the same migration, and a failure leaves the app running against a half-updated schema. Even locally I prefer an explicit `database update` so I see what changed instead of it happening as a side effect of `dotnet run`."
+                  },
+                  "probe": {
+                    "en": "Listening for the multi-instance race."
+                  },
+                  "explain": {
+                    "ar": "محليًا مريح وغير ضار. ولأي حاجة مشتركة غلط: نسختين بيبدأوا مع بعض بيتسابقوا على نفس الـmigration، وفشل بيسيب التطبيق على مخطط نص مطبق. حتى محليًا أفضل `database update` صريحة علشان أشوف اللي اتغير."
+                  },
+                  "id": "wf-migrations.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "How would you handle a migration that must transform existing data?"
+                  },
+                  "a": {
+                    "en": "Write the data change inside the migration with `migrationBuilder.Sql(...)`, ordered after the structural change and written idempotently so re-running the script is safe; keep it in batches for large tables so it does not lock everything; and test it on a realistic copy first. I would also add a `Down` that reverses it where possible, and know that some data migrations cannot be reversed."
+                  },
+                  "probe": {
+                    "en": "Listening for SQL inside migrations, ordering, and batching."
+                  },
+                  "explain": {
+                    "ar": "أكتب تغيير البيانات جوّه الـmigration بـ`migrationBuilder.Sql`، بعد التغيير الهيكلي، وبشكل idempotent علشان إعادة التشغيل آمنة؛ وب دفعات للجداول الكبيرة علشان مايقفلش كله؛ وأجرّبه على نسخة واقعية. وكمان `Down` بيعكسه لو ممكن، مع العلم إن بعض تغييرات البيانات مش قابلة للعكس."
+                  },
+                  "id": "wf-migrations.a2"
+                }
+              ]
             },
             {
               "id": "wf-seeding",
               "title_en": "Data Seeding",
               "title_ar": "تغذية البيانات",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "How did you seed data in the project, and why seed at all?"
+                  },
+                  "a": {
+                    "en": "I used `modelBuilder.Entity<T>().HasData(...)` inside `OnModelCreating` with fixed primary keys, which EF turns into insert statements in the migration. Seeding gives every developer and every test run the same starting data — departments, a couple of employees, projects — so the app is usable immediately after `database update` instead of showing empty screens."
+                  },
+                  "probe": {
+                    "en": "Listening for `HasData` with fixed keys and the \"same data everywhere\" reason."
+                  },
+                  "explain": {
+                    "ar": "استخدمت `HasData` بمفاتيح ثابتة، وEF بيحوّلها لأوامر إدراج في الـmigration. التغذية بتدي كل مطور وكل تشغيل نفس البيانات الابتدائية، فالتطبيق يبقى قابل للاستخدام بعد `database update` مش شاشات فاضية."
+                  },
+                  "id": "wf-seeding.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "What are the limits of `HasData`?"
+                  },
+                  "a": {
+                    "en": "It only works for static reference data: keys must be fixed values (no identity-generated keys), and every change to the seed produces a new migration with inserts, updates or deletes. It cannot call a service, hash a password properly, or generate realistic random data — for that you need a seeder that runs in code after the schema exists."
+                  },
+                  "probe": {
+                    "en": "Listening for fixed keys and the migration churn."
+                  },
+                  "explain": {
+                    "ar": "بيشتغل للبيانات المرجعية الثابتة بس: المفاتيح لازم تكون قيم ثابتة، وكل تعديل في الـseed بيولّد migration جديدة بإدراج أو تحديث أو حذف. ومش قادر يستدعي خدمة أو يعمل hash لكلمة سر أو يولّد بيانات عشوائية واقعية — وده محتاج seeder بيشتغل بالكود بعد وجود المخطط."
+                  },
+                  "id": "wf-seeding.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you seed data that cannot be expressed with `HasData`, for example hashed passwords?"
+                  },
+                  "a": {
+                    "en": "A separate seeder that runs after `database update`: a method or a small console step that checks whether the data exists (`Any()`), then inserts it through the context using the real services (a password hasher, a slug generator). It must be idempotent, so running it twice does not duplicate rows."
+                  },
+                  "probe": {
+                    "en": "Listening for idempotency and the check-before-insert."
+                  },
+                  "explain": {
+                    "ar": "seeder منفصل بعد `database update`: بيتحقق إن البيانات موجودة (`Any()`) وبعدين يدخلها من خلال الـcontext بالخدمات الحقيقية. ولازم يكون idempotent فتشغيله مرتين مايكررش الصفوف."
+                  },
+                  "id": "wf-seeding.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "What goes wrong if seed data references rows with identity keys?"
+                  },
+                  "a": {
+                    "en": "`HasData` cannot rely on database-generated keys: if you insert a `Department` without an explicit key and then seed employees pointing at it, the key is unknown at migration time and the foreign key value is wrong or the migration fails. The fix is explicit fixed keys for seeded rows, or seeding parents and children in code where you can read the generated key."
+                  },
+                  "probe": {
+                    "en": "Listening for \"generated keys are unknown at migration time\"."
+                  },
+                  "explain": {
+                    "ar": "`HasData` مش بيعتمد على مفاتيح مولّدة: لو أدخلت قسم بدون مفتاح صريح وبعدين موظفين بيشاوروا عليه، المفتاح مش معروف وقت الـmigration فالقيمة غلط أو الترحيل بيفشل. الحل مفاتيح ثابتة للصفوف المزروعة، أو التغذية بالكود حيث تقرا المفتاح المولّد."
+                  },
+                  "id": "wf-seeding.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Seed in migrations or in a startup seeder?"
+                  },
+                  "a": {
+                    "en": "In migrations (`HasData`): the data is versioned with the schema, always applied, and identical everywhere. In a startup seeder: you can use services, generate realistic data, and seed differently per environment — at the cost of a code path that must be idempotent and can drift from the migrations. Reference data (countries, statuses) belongs in migrations; demo or test data belongs in a seeder."
+                  },
+                  "probe": {
+                    "en": "Listening for \"reference data versus demo data\"."
+                  },
+                  "explain": {
+                    "ar": "في الـmigrations: البيانات متسجلة مع المخطط وبتتطبق دايماً ومتطابقة في كل مكان. وفي seeder بالكود: تقدر تستخدم خدمات وتولّد بيانات واقعية وتختلف لكل بيئة — بتكلفة مسار لازم يكون idempotent وممكن يبعد عن الـmigrations. البيانات المرجعية في الـmigrations، وبيانات العرض في seeder."
+                  },
+                  "id": "wf-seeding.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "What is the danger of seeding production data through migrations?"
+                  },
+                  "a": {
+                    "en": "Every environment gets the rows whether it wants them or not, updates to seeded rows become schema migrations (so a business edit needs a deploy), and deleting a seeded row in production causes the next migration to re-insert it or fail on a key conflict. That is why teams keep migrations for structural reference data and use a controlled, environment-aware seeder for anything that looks like business data."
+                  },
+                  "probe": {
+                    "en": "Listening for the re-insert/conflict problem and the deploy coupling."
+                  },
+                  "explain": {
+                    "ar": "كل بيئة بتاخد الصفوف شاءت أم أبت، وتعديل صف مزروع بيبقى migration (فتعديل أعمال محتاج نشر)، وحذف صف في الإنتاج بيخلي الـmigration الجاية تعيد إدراجه أو تفشل بتعارض مفتاح. علشان كده الفرق بتحصر الـmigrations في البيانات المرجعية الهيكلية."
+                  },
+                  "id": "wf-seeding.a2"
+                }
+              ]
             },
             {
               "id": "wf-linq",
               "title_en": "LINQ Queries",
               "title_ar": "استعلامات LINQ",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "Give an example of a LINQ query you wrote in WorkFlow.RelationshipsPractice and what it returns."
+                  },
+                  "a": {
+                    "en": "For the employee list screen: `context.Employees.Where(e => e.DepartmentId == id).OrderBy(e => e.LastName).Select(e => new { e.Id, e.FirstName, e.LastName, e.Department.Name }).ToListAsync()`. It returns a projection, not entities, because the screen only needs those four fields and no tracking."
+                  },
+                  "probe": {
+                    "en": "Listening for a real query with a projection and a reason."
+                  },
+                  "explain": {
+                    "ar": "لقائمة الموظفين: `Where` على القسم مع `OrderBy` و`Select` لأربع حقول بس، وبترجع projection مش كيانات لأن الشاشة مش محتاجة أكتر من كده ولا تتبع."
+                  },
+                  "id": "wf-linq.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you know a LINQ query you wrote actually ran in the database?"
+                  },
+                  "a": {
+                    "en": "`ToQueryString()` shows the SQL before execution; the log at `Information` shows the same SQL with parameters when it runs. If the query contains a method EF cannot translate, EF throws (`InvalidOperationException` about translation) or splits it, which shows up in the SQL as a simpler query plus in-memory work."
+                  },
+                  "probe": {
+                    "en": "Listening for `ToQueryString` as the habit."
+                  },
+                  "explain": {
+                    "ar": "`ToQueryString()` بتعرض الـSQL قبل التنفيذ، والـlog بيعرضه بالمعاملات وقت التشغيل. ولو فيه ميثود مش قابلة للترجمة، EF بيرمي أو بيقسم، وده يظهر في الـSQL كاستعلام أبسط مع شغل في الذاكرة."
+                  },
+                  "id": "wf-linq.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "Write the query for \"employees with their project count, highest first\"."
+                  },
+                  "a": {
+                    "en": "`context.Employees.Select(e => new { e.FirstName, e.LastName, Projects = e.EmployeeProjects.Count() }).OrderByDescending(x => x.Projects)`. EF translates the `Count()` into a correlated subquery or a grouped join, and the ordering happens in SQL. Doing it with `Include(e => e.EmployeeProjects)` then counting in memory would transfer every join row just to produce a number."
+                  },
+                  "probe": {
+                    "en": "Listening for the aggregate inside `Select`, not Include plus client-side count."
+                  },
+                  "explain": {
+                    "ar": "`Select` فيه `Count()` على `EmployeeProjects` مع `OrderByDescending` — EF بيترجمها لاستعلام فرعي مترابط والترتيب في SQL. أما Include ثم العد في الذاكرة فبينقل كل صفوف الوصل علشان رقم واحد."
+                  },
+                  "id": "wf-linq.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you search employees by name with a partial match, and what do you check about performance?"
+                  },
+                  "a": {
+                    "en": "`context.Employees.Where(e => e.LastName.Contains(term))` translates to `LIKE '%term%'`, which cannot use a normal index — a leading wildcard means a scan. For a small table it is fine; for a large one I would check the execution plan and consider a full-text index or a prefix search (`StartsWith`, which can use the index)."
+                  },
+                  "probe": {
+                    "en": "Listening for the leading-wildcard scan and the prefix alternative."
+                  },
+                  "explain": {
+                    "ar": "`Contains` بتتحول لـ`LIKE '%term%'` ومش بتستخدم فهرس عادي — البدء بحرف حر يعني مسح. للجداول الصغيرة عادي، وللكبيرة أراجع الخطة وأفكر في full-text أو بحث بالبداية (`StartsWith`) اللي بيستخدم الفهرس."
+                  },
+                  "id": "wf-linq.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "When did you drop to raw SQL, and why?"
+                  },
+                  "a": {
+                    "en": "Not in this project — every query I needed translated cleanly. In general I would drop to `FromSql` or `ExecuteSqlRaw` for recursive queries (the employee hierarchy), window functions, or a report where the generated SQL has a bad plan. The rule I use: if I cannot read the generated SQL and predict its plan, I write it myself."
+                  },
+                  "probe": {
+                    "en": "Listening for a concrete trigger (recursion, windows, bad plan) rather than \"when LINQ is slow\"."
+                  },
+                  "explain": {
+                    "ar": "مش في المشروع ده — كل الاستعلامات اللي احتجتها اترجمت. عمومًا أنزل لـSQL خام في الاستعلامات التكرارية (هيكل الموظفين)، ودوال النافذة، أو تقرير خطة الـSQL المولّد فيه سيئة. القاعدة: لو مش قادر أقرا الـSQL وأتوقع خطته، أكتبه بإيدي."
+                  },
+                  "id": "wf-linq.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "What makes a LINQ query hard to review?"
+                  },
+                  "a": {
+                    "en": "Nested `Select` with several collection projections (hard to see the row multiplication), `Include` chains mixed with `Where` that filters the root instead of the collection, and any query where the developer cannot say how many SQL statements it produces. A reviewable query is short, projects explicitly, and has a `ToQueryString` output someone has actually looked at."
+                  },
+                  "probe": {
+                    "en": "Listening for \"can you say how many statements this produces\"."
+                  },
+                  "explain": {
+                    "ar": "`Select` متداخل بعدة مجموعات (بيخفي مضاعفة الصفوف)، وسلاسل Include مخلوطة بـ`Where` بتفلتر الجذر مش المجموعة، وأي استعلام صاحبه مش عارف بيعمل كام جملة. الاستعلام القابل للمراجعة قصير وبعمل projection صريح وحد شاف الـSQL بتاعه."
+                  },
+                  "id": "wf-linq.a2"
+                }
+              ]
             },
             {
               "id": "wf-eager-loading",
               "title_en": "Eager Loading",
               "title_ar": "التحميل المتلهف",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "Where did you need eager loading in the project?"
+                  },
+                  "a": {
+                    "en": "The employee details screen: it shows the department, the address and the projects, so one query loads them together — `context.Employees.Include(e => e.Department).Include(e => e.Address).Include(e => e.EmployeeProjects).ThenInclude(ep => ep.Project)` — instead of letting the screen trigger a query per section."
+                  },
+                  "probe": {
+                    "en": "Listening for a concrete screen and the specific navigations."
+                  },
+                  "explain": {
+                    "ar": "شاشة تفاصيل الموظف: بتعرض القسم والعنوان والمشاريع، فاستعلام واحد بيحمّلهم مع بعض بـ`Include` و`ThenInclude` بدل ما كل جزء يعمل استعلام."
+                  },
+                  "id": "wf-eager-loading.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "What does that query do to the number of rows returned?"
+                  },
+                  "a": {
+                    "en": "`Department` and `Address` are references so they add columns, not rows; `EmployeeProjects` is a collection so it multiplies the result by the number of projects for that employee. For one employee that is small; if I loaded a list of 100 employees with that include, I would get 100 × projects rows and EF would de-duplicate in memory."
+                  },
+                  "probe": {
+                    "en": "Listening for \"collections multiply rows, references do not\"."
+                  },
+                  "explain": {
+                    "ar": "المراجع بتضيف أعمدة مش صفوف، والمجموعة بتضاعف النتيجة بعدد المشاريع. لموظف واحد ده صغير؛ ولو حمّلت ١٠٠ موظف بالـinclude ده، هجيب ١٠٠ × عدد المشاريع وEF هيشيل التكرار في الذاكرة."
+                  },
+                  "id": "wf-eager-loading.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 5,
+                  "q": {
+                    "en": "The employee list screen is slow. What do you change about its loading?"
+                  },
+                  "a": {
+                    "en": "The list does not need addresses or projects, so I remove those includes and project only the columns the row shows (name, department name, project count). If the screen really needs two collections, I use `AsSplitQuery()` so the row count does not multiply, and `AsNoTracking()` because the list is read-only."
+                  },
+                  "probe": {
+                    "en": "Listening for \"remove unnecessary includes plus projection\" as the first move."
+                  },
+                  "explain": {
+                    "ar": "القائمة مش محتاجة عناوين ولا مشاريع، فشيل الـincludes وأعمل projection للأعمدة اللي الصف بيعرضها (الاسم، القسم، عدد المشاريع). ولو محتاجة مجموعتين فعلًا، `AsSplitQuery` علشان الصفوف ماتتضاعفش، و`AsNoTracking` لأن القائمة للقراءة."
+                  },
+                  "id": "wf-eager-loading.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you load only the projects of a given year for one employee?"
+                  },
+                  "a": {
+                    "en": "Filtered include: `Include(e => e.EmployeeProjects.Where(ep => ep.Year == year)).ThenInclude(ep => ep.Project)` — EF applies the filter inside the include, so the collection contains only matching rows. If I also needed an aggregate over all projects (a total), I would project it separately, because a filtered include changes what \"the collection\" means."
+                  },
+                  "probe": {
+                    "en": "Listening for filtered Include and awareness that it changes the collection's meaning."
+                  },
+                  "explain": {
+                    "ar": "filtered include: `Include(e => e.EmployeeProjects.Where(...)).ThenInclude(...)` — EF بيطبق الفلتر جوّه الـinclude فالمجموعة فيها المطابق بس. ولو محتاج تجميع على كل المشاريع (إجمالي)، أعمله في projection منفصل، لأن الـfiltered include بيغيّر معنى \"المجموعة\"."
+                  },
+                  "id": "wf-eager-loading.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Eager loading or projection for the details screen?"
+                  },
+                  "a": {
+                    "en": "Projection if the screen is read-only, which most details screens are: `Select` into a view model with exactly the fields shown, one query, no tracking, no row multiplication. Eager loading when the same data is then modified (edit form), because you need tracked entities to save. Mixing both in one screen means loading more than needed for the read path."
+                  },
+                  "probe": {
+                    "en": "Listening for \"read screen projects, edit form loads entities\"."
+                  },
+                  "explain": {
+                    "ar": "الـprojection لو الشاشة للقراءة، وده معظم شاشات التفاصيل: `Select` لـview model بالحقول المعروضة، استعلام واحد، بلا تتبع، بلا مضاعفة. والتحميل المسبق لما البيانات هتتعدّل (فورم تعديل) لأنك محتاج كيانات متتبعة. وخلط الاتنين في شاشة واحدة بيحمّل أكتر من اللازم للقراءة."
+                  },
+                  "id": "wf-eager-loading.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "What did you learn about eager loading from this project that a book would not teach?"
+                  },
+                  "a": {
+                    "en": "That the cost is invisible in code: the query looked like one line and the screen was fast with three employees, then slow with realistic data. Measuring the SQL and the row count is what turned \"it works\" into \"I know why it works\". A book gives you the API; the surprise is how quickly a collection include changes the shape of the result."
+                  },
+                  "probe": {
+                    "en": "Listening for a lesson about measurement, which is what practical experience means."
+                  },
+                  "explain": {
+                    "ar": "إن التكلفة مستخبية في الكود: الاستعلام سطر واحد والشاشة سريعة بتلات موظفين وبطيئة ببيانات واقعية. قياس الـSQL وعدد الصفوف هو اللي حوّل \"شغال\" لـ\"عارف ليه شغال\". الكتاب بيديك الـAPI؛ المفاجأة إن include لمجموعة بيغيّر شكل النتيجة بسرعة."
+                  },
+                  "id": "wf-eager-loading.a2"
+                }
+              ]
             },
             {
               "id": "wf-employeeproject",
               "title_en": "Explicit Join Entity: EmployeeProject",
               "title_ar": "كيان الربط: EmployeeProject",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "Why is `EmployeeProject` a separate entity instead of an implicit join table?"
+                  },
+                  "a": {
+                    "en": "Because the assignment itself carries data: which role the employee has on the project, when they joined it, and their allocation. An implicit join table holds only the two foreign keys, so it cannot store those. The explicit entity also let me query assignments directly, for example \"all employees who joined a project this year\"."
+                  },
+                  "probe": {
+                    "en": "Listening for \"the relationship has attributes\"."
+                  },
+                  "explain": {
+                    "ar": "لأن الإسناد نفسه شايل بيانات: الدور على المشروع، تاريخ الانضمام، ونسبة التخصيص. الجدول الضمني فيه المفتاحين بس، فمش قادر يخزنهم. والكيان الصريح خلاني أستعلم عن الإسنادات مباشرة، زي \"كل من انضم لمشروع السنة دي\"."
+                  },
+                  "id": "wf-employeeproject.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "How is `EmployeeProject` configured, and what makes it a proper join entity?"
+                  },
+                  "a": {
+                    "en": "Composite key over both foreign keys: `HasKey(ep => new { ep.EmployeeId, ep.ProjectId })`, which prevents the same employee being added to the same project twice; two `HasOne(...).WithMany(ep => ep.Employees/Projects)` configurations; and the navigation collections on `Employee` and `Project` typed as `ICollection<EmployeeProject>`, not `ICollection<Project>`."
+                  },
+                  "probe": {
+                    "en": "Listening for the composite key and the navigation typing."
+                  },
+                  "explain": {
+                    "ar": "مفتاح مركّب على المفتاحين (`HasKey(ep => new { ep.EmployeeId, ep.ProjectId })`) بيمنع تكرار نفس الموظف في نفس المشروع؛ وعلاقتين `HasOne/WithMany`؛ والمجموعات على `Employee` و`Project` نوعها `ICollection<EmployeeProject>` مش `ICollection<Project>`."
+                  },
+                  "id": "wf-employeeproject.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 5,
+                  "q": {
+                    "en": "How do you get the projects of an employee with their role, in one query?"
+                  },
+                  "a": {
+                    "en": "Project through the join: `context.EmployeeProjects.Where(ep => ep.EmployeeId == id).Select(ep => new { ep.Project.Name, ep.Role, ep.StartDate }).ToListAsync()`. It is one statement with a join, and it returns only the three fields the screen needs. The version that includes `Employee.Projects` cannot give the role, because the role is not on `Project`."
+                  },
+                  "probe": {
+                    "en": "Listening for projection through the join entity."
+                  },
+                  "explain": {
+                    "ar": "`Where(ep => ep.EmployeeId == id).Select(ep => new { ep.Project.Name, ep.Role, ep.StartDate })` — جملة واحدة بجوين وبترجع التلات حقول بس. أما نسخة الـinclude فمش هتجيب الدور لأنه مش على `Project`."
+                  },
+                  "id": "wf-employeeproject.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you assign an employee to a project without loading either side?"
+                  },
+                  "a": {
+                    "en": "Set both foreign keys and add the join row: `context.EmployeeProjects.Add(new EmployeeProject { EmployeeId = employeeId, ProjectId = projectId, Role = role }); await context.SaveChangesAsync();` — one insert, no reads. Before that I check the assignment does not already exist, otherwise the composite key throws a unique violation on save."
+                  },
+                  "probe": {
+                    "en": "Listening for \"set the FKs, check duplicates first\"."
+                  },
+                  "explain": {
+                    "ar": "أحدد المفتاحين وأضيف صف الوصل — إدخال واحد بلا قراءات. وقبلها أتأكد إن الإسناد مش موجود، وإلا المفتاح المركّب هيرمي خطأ تكرار عند الحفظ."
+                  },
+                  "id": "wf-employeeproject.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "What does the composite key cost you?"
+                  },
+                  "a": {
+                    "en": "You cannot have the same employee on the same project twice, which is usually right but blocks a legitimate case (two separate assignments over time with different roles). Adding a surrogate key (`Id`) plus a unique constraint on the pair, or including a start date in the key, is how you keep the guarantee while allowing history. The composite key also makes updates and deletes address both columns."
+                  },
+                  "probe": {
+                    "en": "Listening for the \"history needs a wider key\" insight."
+                  },
+                  "explain": {
+                    "ar": "مش ممكن نفس الموظف على نفس المشروع مرتين، وده عادةً صح بس بيمنع حالة مشروعة (إسنادين مختلفين في أوقات مختلفة بأدوار مختلفة). الحل مفتاح بديل مع قيد unique على الزوج، أو إدخال تاريخ البداية في المفتاح. والمفتاح المركّب كمان بيخلي التحديث والحذف بعمودين."
+                  },
+                  "id": "wf-employeeproject.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "What happens to the assignments when an employee or a project is deleted?"
+                  },
+                  "a": {
+                    "en": "Both foreign keys in `EmployeeProject` are required, so the default cascade would delete the assignment rows when either side is deleted — which is the right behaviour here: an assignment with no employee is meaningless. The risk is the chain: deleting a project also deletes every assignment, so if assignments carry billing or history, I would switch to `Restrict` and archive them instead."
+                  },
+                  "probe": {
+                    "en": "Listening for the cascade being right here and the history risk."
+                  },
+                  "explain": {
+                    "ar": "المفتاحين إلزاميين، فالـcascade الافتراضي بيمسح صفوف الإسناد عند حذف أي طرف — وده الصح هنا: إسناد بلا موظف بلا معنى. الخطر في السلسلة: حذف مشروع بيمسح كل الإسنادات، فلو الإسنادات فيها فواتير أو تاريخ، أحولها `Restrict` وأرشفها."
+                  },
+                  "id": "wf-employeeproject.a2"
+                }
+              ]
             },
             {
               "id": "wf-related-data",
               "title_en": "Querying Related Data",
               "title_ar": "الاستعلام عن البيانات المرتبطة",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "What are the three ways to get related data in EF Core, and which did you use most?"
+                  },
+                  "a": {
+                    "en": "Eager (`Include`), lazy (proxies or `ILazyLoader`) and explicit (`Entry().Load()`). I used eager loading and projection most, and I deliberately did not enable lazy loading: with it, a screen that loops over employees would silently fire a query per row and I would not see it in the code."
+                  },
+                  "probe": {
+                    "en": "Listening for the three names plus a reason for avoiding lazy loading."
+                  },
+                  "explain": {
+                    "ar": "ثلاث طرق: eager وlazy وexplicit. استخدمت eager وprojection أكتر، وماشغّلتش lazy عن قصد: معاها أي شاشة بتلف على موظفين بتضرب استعلام لكل صف من غير ما يبان في الكود."
+                  },
+                  "id": "wf-related-data.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you query \"departments with their employees' names\" without loading the whole graph?"
+                  },
+                  "a": {
+                    "en": "Projection: `context.Departments.Select(d => new { d.Name, Employees = d.Employees.Select(e => e.FirstName + \" \" + e.LastName) })`. EF translates it to a join and materializes nested lists, which is the exact shape the screen needs, with no tracked entities and no second query."
+                  },
+                  "probe": {
+                    "en": "Listening for nested projection instead of Include."
+                  },
+                  "explain": {
+                    "ar": "projection: `Select(d => new { d.Name, Employees = d.Employees.Select(...) })` — EF بيترجمها لجوين ويرجّع قوائم متداخلة، وده الشكل المطلوب بالظبط، بلا كيانات متتبعة ولا استعلام تاني."
+                  },
+                  "id": "wf-related-data.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you find employees who are on no project at all?"
+                  },
+                  "a": {
+                    "en": "`context.Employees.Where(e => !e.EmployeeProjects.Any())`, which translates to `NOT EXISTS` on the join table. The trap is doing it in memory (`ToList()` then `Where(e => !e.EmployeeProjects.Any())`), which either loads everything or silently returns the wrong answer when the collection was not loaded."
+                  },
+                  "probe": {
+                    "en": "Listening for `NOT EXISTS` versus an in-memory check on an unloaded collection."
+                  },
+                  "explain": {
+                    "ar": "`Where(e => !e.EmployeeProjects.Any())` بتتحول لـ`NOT EXISTS`. الفخ إنك تعملها في الذاكرة، فإما تحمّل كل حاجة أو ترجع نتيجة غلط بصمت لأن المجموعة مش محمّلة."
+                  },
+                  "id": "wf-related-data.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you get each department's employee count including departments with zero employees?"
+                  },
+                  "a": {
+                    "en": "`context.Departments.Select(d => new { d.Name, Count = d.Employees.Count() })` — because it starts from departments and counts a collection, zero comes out as 0. If I grouped from the employee side instead (`Employees.GroupBy(e => e.DepartmentId)`), departments with no employees would be missing and I would need a left join or a subquery."
+                  },
+                  "probe": {
+                    "en": "Listening for \"start from the side that must appear\"."
+                  },
+                  "explain": {
+                    "ar": "`Select` من جهة الأقسام مع `Count()` على المجموعة، فالصفر بيطلع صفر. ولو جمّعت من جهة الموظفين، الأقسام الفاضية هتغيب وتحتاج left join أو استعلام فرعي."
+                  },
+                  "id": "wf-related-data.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "When is a separate query better than one query with joins?"
+                  },
+                  "a": {
+                    "en": "When the related data is a large collection and the parent set is small: two simple queries (parents, then children by `Contains` on the parent ids) transfer less than one query that repeats the parent row per child. Also when the two reads serve different parts of the screen and one may not be needed at all."
+                  },
+                  "probe": {
+                    "en": "Listening for \"row repetition versus an extra round trip\"."
+                  },
+                  "explain": {
+                    "ar": "لما البيانات المرتبطة مجموعة كبيرة والأب عددهم صغير: استعلامين بسيطين بينقلوا أقل من استعلام بيكرر صف الأب لكل ابن. وكمان لما القراءتين لخدمة أجزاء مختلفة من الشاشة وواحدة ممكن ماتحتاجش."
+                  },
+                  "id": "wf-related-data.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "What is the practical difference between `Include` and a projection for related data, in review terms?"
+                  },
+                  "a": {
+                    "en": "`Include` says \"load the entity graph\" and its cost depends on the data; a projection says \"this is the shape the screen needs\" and its cost is visible in the code. In review I can check a projection against the screen; with `Include` I have to reason about collections and row counts. That is why I moved most of the read paths in the project to projections."
+                  },
+                  "probe": {
+                    "en": "Listening for \"visible shape versus hidden graph cost\"."
+                  },
+                  "explain": {
+                    "ar": "الـ`Include` بتقول \"حمّل الجراف\" وتكلفتها بتعتمد على البيانات؛ والـprojection بتقول \"ده شكل الشاشة\" وتكلفتها ظاهرة في الكود. في المراجعة أقدر أقارن الـprojection بالشاشة؛ ومع Include لازم أفكر في المجموعات وعدد الصفوف. علشان كده نقلت معظم مسارات القراءة في المشروع لـprojections."
+                  },
+                  "id": "wf-related-data.a2"
+                }
+              ]
             }
           ]
         }
