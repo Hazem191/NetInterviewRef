@@ -185,10 +185,10 @@
                   "probe": {
                     "en": "بيراقبوا هل بتصحّح الشعار ولا بتكرّره، وهل تعرف إن الـstruct ممكن يعيش على الـheap."
                   },
-                  "id": "stack-vs-heap.b1",
                   "explain": {
                     "ar": "المتغيرات المحلية من أنواع القيمة والمراجع نفسها بتعيش على stack الـthread، والكائنات (instances وarrays والقيم المعمولة boxed) بتعيش على الـmanaged heap. لكن «أنواع القيمة على الـstack» شعار مش قاعدة: الـstruct اللي جوه كائن بيعيش جوه الكائن على الـheap، والـstruct بيتعمله boxing للـheap أول ما تستخدمه كـobject أو interface غير generic. أهميته عملية في حاجتين: إطار الـstack بيتحرر فورًا لما الميثود تخلص، بينما كائنات الـheap بتستنى الـGC؛ والـstack صغير (حوالي 1 ميجا للـthread)، فالـrecursion العميق أو stackalloc كبير بيعمل overflow."
-                  }
+                  },
+                  "id": "stack-vs-heap.b1"
                 },
                 {
                   "level": "beginner",
@@ -204,10 +204,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Stack vs Heap: can they predict what changes when it is used differently?"
                   },
-                  "id": "stack-vs-heap.b2",
                   "explain": {
                     "ar": "الـarray كائن واحد على الـheap بحجم ~40 كيلو، فلازم الـGC يتتبعه ويجمعه، والنداءات المتكررة بتنتج قمامة؛ أما الـstruct المحلي فهو مساحة stack بتختفي مع الإطار، فمفيش شغل للـGC خالص. الـstruct يبدأ يكلّفك لما يتنسخ كتير (كل إسناد وباراميتر وreturn بينسخه)، أو لما يكون كبير (خليه تحت 16-24 بايت تقريبًا)، أو لما يتعمله boxing أو يتأسَر في closure أو يتخزن كـfield جوه class، لأن ساعتها هيبقى على الـheap زي أي حاجة تانية."
-                  }
+                  },
+                  "id": "stack-vs-heap.b2"
                 },
                 {
                   "level": "intermediate",
@@ -223,10 +223,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Stack vs Heap in a real system, and the evidence they would trust."
                   },
-                  "id": "stack-vs-heap.i1",
                   "explain": {
                     "ar": "الـstack overflow مش بيتعمله catch في .NET Core: مفيش stack فاضل علشان يشغّل الـhandler، فالـruntime بيقتل العملية فورًا. الحل إنك تشيل الـrecursion غير المحدود: استخدم `Stack<T>` أو queue صريحة وكرّر بـloop، أو حط حد أقصى للعمق مع مسار بديل. نفس القاعدة لأي recursion عمقه بيعتمد على بيانات مش تحت سيطرتك، وخد بالك إن الـstack في production ممكن يكون أصغر من جهاز التطوير."
-                  }
+                  },
+                  "id": "stack-vs-heap.i1"
                 },
                 {
                   "level": "intermediate",
@@ -242,14 +242,14 @@
                   "probe": {
                     "en": "هل بيفرّقوا بين تخزين inline على الـheap وبين كائن لكل عنصر؟ وهل يعرفوا إن قراءة عنصر من ليست struct بترجّع نسخة؟"
                   },
+                  "explain": {
+                    "ar": "مع الـstruct المصفوفة الداخلية بتخزن القيم inline، فتحصل على مصفوفة واحدة متصلة بدون header لكل عنصر وبدون تتبع GC لكل عنصر؛ ومع الـclass تحصل على مصفوفة + N كائن منفصل، كل واحد له header وكل واحد بيتتبع بالـGC. نسخة الـstruct تنقلب وتبقى أسوأ لما `Point` يكبر (كل قراءة من الليست بترجّع نسخة)، أو لما تعدّل عنصر من خلال الـindexer وتضيع التعديلات، أو لما القيم تتعملها boxing في `object` أو interfaces أو dictionaries بدون `IEquatable<T>`."
+                  },
                   "code": {
                     "lang": "csharp",
                     "text": "var ps = new List<Point>();        // one array, values inline\nvar cs = new List<PointClass>();    // one array + N heap objects\nps[0].X = 5;                        // mutates a copy — lost\nvar p = ps[0]; p.X = 5; ps[0] = p;  // correct"
                   },
-                  "id": "stack-vs-heap.i2",
-                  "explain": {
-                    "ar": "مع الـstruct المصفوفة الداخلية بتخزن القيم inline، فتحصل على مصفوفة واحدة متصلة بدون header لكل عنصر وبدون تتبع GC لكل عنصر؛ ومع الـclass تحصل على مصفوفة + N كائن منفصل، كل واحد له header وكل واحد بيتتبع بالـGC. نسخة الـstruct تنقلب وتبقى أسوأ لما `Point` يكبر (كل قراءة من الليست بترجّع نسخة)، أو لما تعدّل عنصر من خلال الـindexer وتضيع التعديلات، أو لما القيم تتعملها boxing في `object` أو interfaces أو dictionaries بدون `IEquatable<T>`."
-                  }
+                  "id": "stack-vs-heap.i2"
                 },
                 {
                   "level": "advanced",
@@ -265,10 +265,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Stack vs Heap: what they give up and the condition that flips the choice."
                   },
-                  "id": "stack-vs-heap.a1",
                   "explain": {
                     "ar": "لأن الاتنين بيحلوا مشكلتين مختلفتين. التخصيص على الـstack مجرد تحريك مؤشر مع تحرير مضمون عند خروج الميثود، ومش محتاج GC، وصديق للـcache؛ والتخصيص على الـheap بيشتري حجم ديناميكي وعمر مرن ومشاركة بين الميثودز والـthreads، بثمن التتبع والجمع. لو خليت كل حاجة على الـheap هتضيف ضغط GC وindirection لكل متغير محلي وتخلي القيم قصيرة العمر أغلى بكتير، ولو خليت كل حاجة على الـstack فده مستحيل لأن العمر هيبقى مربوط بإطار نداء واحد والمشاركة هتتكسر."
-                  }
+                  },
+                  "id": "stack-vs-heap.a1"
                 },
                 {
                   "level": "advanced",
@@ -284,14 +284,14 @@
                   "probe": {
                     "en": "Listening for the cost side of Stack vs Heap: what they give up and the condition that flips the choice."
                   },
+                  "explain": {
+                    "ar": "بيستحقوا في buffers صغيرة قصيرة العمر في المسارات الساخنة اللي كانت هتخصّص في كل نداء — parsing وformatting وhashing — لأنهم بيشيلوا التخصيص وشغل الـGC خالص. الحدود صارمة: الـbuffer على الـstack فبيموت مع خروج الميثود وممنوع يهرب (مش ترجّعه، مش تخزنه في field، مش تعدّي عليه async)، والـstack حوالي 1 ميجا للـthread فأي تخصيص كبير أو جوه loop بيعمل overflow، والـbuffers الكبيرة مكانها `ArrayPool<T>`."
+                  },
                   "code": {
                     "lang": "csharp",
                     "text": "Span<byte> buf = stackalloc byte[256];   // no heap allocation\nFormat(buf);                          // fine: stays inside the method\n// return buf;                        // illegal — must not escape"
                   },
-                  "id": "stack-vs-heap.a2",
-                  "explain": {
-                    "ar": "بيستحقوا في buffers صغيرة قصيرة العمر في المسارات الساخنة اللي كانت هتخصّص في كل نداء — parsing وformatting وhashing — لأنهم بيشيلوا التخصيص وشغل الـGC خالص. الحدود صارمة: الـbuffer على الـstack فبيموت مع خروج الميثود وممنوع يهرب (مش ترجّعه، مش تخزنه في field، مش تعدّي عليه async)، والـstack حوالي 1 ميجا للـthread فأي تخصيص كبير أو جوه loop بيعمل overflow، والـbuffers الكبيرة مكانها `ArrayPool<T>`."
-                  }
+                  "id": "stack-vs-heap.a2"
                 }
               ]
             },
@@ -315,10 +315,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Garbage Collection (GC) tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "garbage-collection.b1",
                   "explain": {
                     "ar": "هو جامع tracing وجيلي ومُدمج (compacting): بيبدأ من الجذور، بيعلّم كل حاجة ممكن الوصول لها، وبيسترجع الباقي، وبيضم الـheap علشان المساحة الفاضية تفضل متصلة. بيحل إدارة الذاكرة اليدوية — مفيش `free` ولا double free ولا مؤشرات معلّقة — وبيتعامل مع الدورات (cycles) طبيعي لأن القرار بالوصول مش بعدّ المراجع. اللي مش بيعمله هو تحرير الموارد غير المُدارة: file handles وsockets وconnections وذاكرة native. علشان كده `IDisposable` موجود، وعلشان كده توقيت الـGC غير مضمون."
-                  }
+                  },
+                  "id": "garbage-collection.b1"
                 },
                 {
                   "level": "beginner",
@@ -334,10 +334,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Garbage Collection (GC): can they predict what changes when it is used differently?"
                   },
-                  "id": "garbage-collection.b2",
                   "explain": {
                     "ar": "الجمع القسري هو collection كامل بيوقف التنفيذ: بيمشي على كل الأجيال، بيوقف الـthreads، وبيكسر فرضية الأجيال فالكائنات اللي كانت هتموت صغيرة بتترقّى وتعيش أطول، فالجمع اللي بعده يبقى أغلى. زيادة الذاكرة في الغالب مش قمامة أصلًا — كاش، أو collection ساكن بيكبر، أو جذور من connections أو event handlers، أو تفتيت في الـLOH — والصح إنك تقيس: حجم gen2 بعد جمع كامل، و`dotnet-counters`، وmemory dump. لو خط الأساس بعد الجمع بيزيد مع الوقت فده تسريب، و`GC.Collect()` مش هيصلّح تسريب."
-                  }
+                  },
+                  "id": "garbage-collection.b2"
                 },
                 {
                   "level": "intermediate",
@@ -353,10 +353,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Garbage Collection (GC) in a real system, and the evidence they would trust."
                   },
-                  "id": "garbage-collection.i1",
                   "explain": {
                     "ar": "ده المنشار الطبيعي: الـheap بيكبر والكائنات حيّة وبينزل لما الجمع يرجّعها، فطلوع القمة مش دليل تسريب. التسريب بيبان في خط الأساس: الحجم بعد جمع كامل بيفضل يزيد إصدار ورا إصدار. فبتقيس حجم gen2 بعد الجمع مع الوقت، وتاخد dump مرتين بينهم ساعات وتقارن، وتبص على المشتبهين المعتادين — كاش ساكن بدون إخلاء، event handlers مش بتتشال، `DbContext` أو `HttpClient` بيتعملوا لكل نداء وبيتمسكوا، timers، وchannels أو queues بدون حد."
-                  }
+                  },
+                  "id": "garbage-collection.i1"
                 },
                 {
                   "level": "intermediate",
@@ -372,10 +372,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Garbage Collection (GC) in a real system, and the evidence they would trust."
                   },
-                  "id": "garbage-collection.i2",
                   "explain": {
                     "ar": "الكائنات اللي 85,000 بايت أو أكتر بتروح للـLOH، وبيتجمع مع gen2، وافتراضيًا مش بيتعمله compact — تحريك مصفوفات ضخمة مكلف جدًا. الثمن هو التفتيت: فيه مساحة فاضية لكن مش متصلة، فالذاكرة تفضل عالية وممكن تزيد والـGC بيقول فيه مساحة فاضية كتير. الحلول العملية: ما تخصّصش مصفوفات كبيرة لكل request، وأعد استخدام الـbuffers بـ`ArrayPool<T>`، وخلّي مجموعات الكائنات الكبيرة محدودة الحجم."
-                  }
+                  },
+                  "id": "garbage-collection.i2"
                 },
                 {
                   "level": "advanced",
@@ -391,10 +391,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Garbage Collection (GC): what they give up and the condition that flips the choice."
                   },
-                  "id": "garbage-collection.a1",
                   "explain": {
                     "ar": "Workstation GC بيستخدم heap واحد وthread جمع واحد: ذاكرة أقل وأنسب لتطبيقات العميل والحاويات المحدودة. Server GC بيعمل heap وthread جمع لكل نواة: إنتاجية أعلى بكتير لأحمال السيرفر متعددة الـthreads، بثمن ذاكرة أكبر بكتير وشغل وقفات أطول. بتختار حسب شكل الحمل مش حسب التفضيل — web API على سيرفر متعدد الأنوية عادةً عايز server GC، وتطبيق سطح مكتب أو حاوية بذاكرة محدودة عايز workstation، وفي الحاويات لازم تتأكد إن الـruntime شايف حد الـCPU قبل ما تفترض إن server GC هيفيد."
-                  }
+                  },
+                  "id": "garbage-collection.a1"
                 },
                 {
                   "level": "advanced",
@@ -410,14 +410,14 @@
                   "probe": {
                     "en": "Listening for the cost side of Garbage Collection (GC): what they give up and the condition that flips the choice."
                   },
+                  "explain": {
+                    "ar": "`IDisposable` لتحرير الموارد بشكل مضمون — مُدارة أو غير مُدارة — والمستدعي بيستخدم `using` فالتحرير بيحصل في نقطة معروفة. الـfinalizer موجود بس للموارد غير المُدارة اللي بتملكها مباشرة، كشبكة أمان لو المستدعي نسي، وتكلفته حقيقية: الكائن بيعيش أول جمع، بيترقّى لـgen1 أو gen2، وبيتحط في طابور thread واحد للـfinalizers، فبتأجّل تحرير الذاكرة وممكن تعمل تكدّس. `SafeHandle` أنسب للمقابض الأصلية لأنه هو نفسه finalizable وبيتجنب مشاكل الإحياء وبيخليك ما تكتبش finalizers. ممنوع تلمس كائنات managed تانية في الـfinalizer، ولازم `GC.SuppressFinalize(this)` في `Dispose`."
+                  },
                   "code": {
                     "lang": "csharp",
                     "text": "public sealed class FileThing : IDisposable\n{\n    private SafeFileHandle _handle;\n    public void Dispose()\n    {\n        _handle?.Dispose();\n        GC.SuppressFinalize(this);   // only needed if you have a finalizer\n    }\n}"
                   },
-                  "id": "garbage-collection.a2",
-                  "explain": {
-                    "ar": "`IDisposable` لتحرير الموارد بشكل مضمون — مُدارة أو غير مُدارة — والمستدعي بيستخدم `using` فالتحرير بيحصل في نقطة معروفة. الـfinalizer موجود بس للموارد غير المُدارة اللي بتملكها مباشرة، كشبكة أمان لو المستدعي نسي، وتكلفته حقيقية: الكائن بيعيش أول جمع، بيترقّى لـgen1 أو gen2، وبيتحط في طابور thread واحد للـfinalizers، فبتأجّل تحرير الذاكرة وممكن تعمل تكدّس. `SafeHandle` أنسب للمقابض الأصلية لأنه هو نفسه finalizable وبيتجنب مشاكل الإحياء وبيخليك ما تكتبش finalizers. ممنوع تلمس كائنات managed تانية في الـfinalizer، ولازم `GC.SuppressFinalize(this)` في `Dispose`."
-                  }
+                  "id": "garbage-collection.a2"
                 }
               ]
             },
@@ -441,10 +441,10 @@
                   "probe": {
                     "en": "هل عندهم فكرة «الوصول من جذر» مش عدّ المراجع؟"
                   },
-                  "id": "gc-roots.b1",
                   "explain": {
                     "ar": "الجذر هو مرجع الـruntime بيعتبره حيّ دايمًا: المتغيرات المحلية والباراميترات على stacks الـthreads، والحقول الساكنة (static)، وGC handles، وطابور الـfinalization. الجامع بيبدأ من الجذور ويمشي على كل المراجع؛ الكائن حيّ بس لو ممكن الوصول له من جذر، فمجموعة كائنات بتشاور على بعض بس بتكون قابلة للجمع رغم إن كل واحد منها له مرجع. علشان كده .NET مش بتسرّب الدورات (cycles)."
-                  }
+                  },
+                  "id": "gc-roots.b1"
                 },
                 {
                   "level": "beginner",
@@ -460,10 +460,10 @@
                   "probe": {
                     "en": "بيراقبوا الاتجاه، وهل عندهم أمثلة حقيقية زي static event."
                   },
-                  "id": "gc-roots.b2",
                   "explain": {
                     "ar": "الاتجاه من الجذر للخارج هو اللي بيفرق. لو كائن طويل العمر (static أو singleton أو خدمة متخزنة) بيشاور على كائن قصير العمر، الكائن ده بقى ممكن الوصول له من جذر وعايش بقدر اللي شايله — وده التسريب الكلاسيكي. العكس مش مؤذي: الكائن يقدر يشاور على singleton أو خدمة طويلة العمر من غير ما يمدد عمر حد."
-                  }
+                  },
+                  "id": "gc-roots.b2"
                 },
                 {
                   "level": "intermediate",
@@ -479,10 +479,10 @@
                   "probe": {
                     "en": "هل بيربطوا السبب بالجذر (static) ولا بيقولوا «الـGC مش شغال»؟"
                   },
-                  "id": "gc-roots.i1",
                   "explain": {
                     "ar": "ده مش باج في الـGC: الحقل الساكن جذر، فكل session بتتضاف بتفضل ممكن الوصول لها للأبد، ومفيش جامع مسموح له يحررها. الحل ملكية وحدود — امسح الـsession عند الخروج أو انتهاء المدة، حدّد حجم المجموعة، أو امسكها بـ`WeakReference` لو الليست مجرد كاش. نفس الشكل بيظهر في dictionaries ساكنة بتُستخدم كاش، وفي static events مش بيتشال منها الاشتراك."
-                  }
+                  },
+                  "id": "gc-roots.i1"
                 },
                 {
                   "level": "intermediate",
@@ -498,10 +498,10 @@
                   "probe": {
                     "en": "هل بيفرّقوا بين تحرير المقبض وتحرير الذاكرة؟"
                   },
-                  "id": "gc-roots.i2",
                   "explain": {
                     "ar": "`Dispose()` بيحرر المقابض غير المُدارة؛ مش بيحرر الكائن المُدار، والذاكرة اللي بيشغلها الكائن بتترجع بس بجمع. تصفير المتغير المحلي بيشيل جذر واحد، لكن الكائن ممكن يكون لسه ممكن الوصول له من closure أو اشتراك event أو `this` متأسَر أو collection — وحتى بدون جذور، توقيت الجمع غير مضمون. فاستخدم Dispose للصح، مش كوسيلة لإنزال الذاكرة."
-                  }
+                  },
+                  "id": "gc-roots.i2"
                 },
                 {
                   "level": "advanced",
@@ -517,10 +517,10 @@
                   "probe": {
                     "en": "بيراقبوا هل عارفين إنها مش مناسبة للحالة المطلوبة، ومستعدين للـnull check."
                   },
-                  "id": "gc-roots.a1",
                   "explain": {
                     "ar": "بيوافق الكاشات والمراقبين اللي العنصر فيهم تحسين مش حالة مطلوبة: الكائن ممكن يتجمع تحت الضغط، فالذاكرة تفضل محدودة بدون إخلاء يدوي. التكلفة إنه ممكن يكون راح في أي لحظة، فكل استخدام محتاج فحص null والكود لازم يتصرف صح لما القيمة تختفي، وبيتعامل بشكل سيئ مع كائنات بترقّى أو بتُحيا. ما تستخدمهوش لحالة لازم تفضل — ده بيحوّل مشكلة ذاكرة لباج صحّة."
-                  }
+                  },
+                  "id": "gc-roots.a1"
                 },
                 {
                   "level": "advanced",
@@ -536,10 +536,10 @@
                   "probe": {
                     "en": "هل بيوصلوا لأداة ومسار جذر، ولا بيرموا تخمينات؟"
                   },
-                  "id": "gc-roots.a2",
                   "explain": {
                     "ar": "خد memory dump من العملية الشغالة وامشِ على مسار الجذر للكائن المشتبه فيه بأداة تحليل dumps — الأداة بتطبع سلسلة المراجع من الجذر لحد الكائن، وده هو الجواب. قبل الـdump ضيّق البحث بالحاجات المعتادة: كاشات وevents ساكنة، timers، tasks طويلة ماسكة scope، `HttpContext` أو `DbContext` متخزنين في شغل خلفي، واشتراكات مش بتتشال. التخمين بدون dump عادةً بيصلّح الحاجة الغلط."
-                  }
+                  },
+                  "id": "gc-roots.a2"
                 }
               ]
             },
@@ -563,10 +563,10 @@
                   "probe": {
                     "en": "هل عارفين «ليه» الأجيال، مش أسماءها بس؟"
                   },
-                  "id": "gc-generations.b1",
                   "explain": {
                     "ar": "بيشفّروا فرضية الأجيال: معظم الكائنات بتموت صغيرة. gen0 فيه التخصيصات الجديدة وبيتجمع كتير وبرخص؛ gen1 مخزن مؤقت قصير للكائنات اللي عدّت جمع واحد؛ gen2 فيه الكائنات طويلة العمر وبيتجمع نادر وبغلو. جمع منطقة صغيرة أسرع بكتير من مسح الـheap كله، فالجامع بيصرف معظم وقته حيث معظم القمامة."
-                  }
+                  },
+                  "id": "gc-generations.b1"
                 },
                 {
                   "level": "beginner",
@@ -582,10 +582,10 @@
                   "probe": {
                     "en": "بيراقبوا هل ربطوا التكلفة بحجم البيانات الحيّة والمسح الكامل."
                   },
-                  "id": "gc-generations.b2",
                   "explain": {
                     "ar": "لأن gen0 منطقة صغيرة متصلة أغلبها كائنات ميتة: الجامع بيمسحها بسرعة، بيلاقي ناجين قليلين، وبيضم مساحة صغيرة. جمع gen2 لازم يتتبع الـheap كله بما فيه الـLOH، ويتابع سلاسل مراجع طويلة، وممكن ينقل بيانات حيّة كتير — علشان كده الجمع الكامل بيعمل وقفات طويلة، وعلشان كده الحفاظ على حجم gen2 صغير هو هدف الأداء الحقيقي."
-                  }
+                  },
+                  "id": "gc-generations.b2"
                 },
                 {
                   "level": "intermediate",
@@ -601,10 +601,10 @@
                   "probe": {
                     "en": "هل بيربطوا الترقية بنمط العمر (mid-life objects)؟"
                   },
-                  "id": "gc-generations.i1",
                   "explain": {
                     "ar": "أي كائن يعدّي جمع بيترقّى، فالكائنات متوسطة العمر — كاشات مربوطة بالـrequest بانتهاء متحرك، buffers متمسكة لدفعة كاملة، sessions بتعيش أكتر من جمعين — بتطلع لـgen2 وهي لسه قمامة مؤجلة. gen2 كبير معناه إن كل جمع كامل ياخد وقت أطول ويشتغل على بيانات أكتر، فالوقفات تكبر رغم إن البيانات المفيدة ما زادتش. الحل انضباط في العمر: كاشات محدودة بإخلاء، buffers مش أطول من وحدة العمل، وpooling بدل الاحتفاظ الطويل."
-                  }
+                  },
+                  "id": "gc-generations.i1"
                 },
                 {
                   "level": "intermediate",
@@ -620,10 +620,10 @@
                   "probe": {
                     "en": "هل بيدوّروا على مصدر التخصيص مش على «زيادة الـGC»."
                   },
-                  "id": "gc-generations.i2",
                   "explain": {
                     "ar": "دي مشكلة معدل تخصيص مش احتفاظ: العملية بتخصّص بسرعة كبيرة فـgen0 بيتملى على طول. دوّر على تخصيصات جوه loops ساخنة ولكل request — boxing لأنواع القيمة في `object` أو interfaces، سلاسل LINQ على مجموعات كبيرة، جمع نصوص بـ`+` بدل `StringBuilder`، تنسيق رسائل log بيخصّص حتى لو المستوى مقفول، ومصفوفات مؤقتة كبيرة. قيس معدل التخصيص وعدد gen0 في الثانية بـ`dotnet-counters` قبل وبعد كل تغيير."
-                  }
+                  },
+                  "id": "gc-generations.i2"
                 },
                 {
                   "level": "advanced",
@@ -639,10 +639,10 @@
                   "probe": {
                     "en": "هل شايفينها مقايضة وقفة/إنتاجية مش «تحسين مجاني»؟"
                   },
-                  "id": "gc-generations.a1",
                   "explain": {
                     "ar": "الجمع في الخلفية بيشغّل جمع gen2 على thread مخصص والتطبيق شغال، فبيقصّر وقفة «إيقاف العالم» اللي كان الجمع الكامل هيعملها. بيكلّف CPU وذاكرة إضافية، وبيتطبق على gen2 بس، والمقايضة طول الوقفة مقابل الإنتاجية — على جهاز ذاكرته مضغوطة أو مسار تخصيص محموم ممكن يبوّظ أكتر ما يصلّح."
-                  }
+                  },
+                  "id": "gc-generations.a1"
                 },
                 {
                   "level": "advanced",
@@ -658,10 +658,10 @@
                   "probe": {
                     "en": "هل شايفين الخطر (OOM) والبديل الأرخص؟"
                   },
-                  "id": "gc-generations.a2",
                   "explain": {
                     "ar": "بيستحق في نوافذ قصيرة حرجة التأخير — معالجة tick تداول، مسار صوت، حلقة قياس زمن حقيقي — الوقفة فيها بتكسر الصح. لازم تحجز ذاكرة مقدمًا، وتخلي التخصيص جوه النافذة قريب من الصفر، وتتعامل مع احتمال رفض الـruntime أو خروجه من المنطقة، وإلا بتكون بدّلت وقفة بفشل نفاد ذاكرة. في APIs تجارية عادية دي أداة غلط: تقليل التخصيص بيصلّح الوقفة بثمن أرخص بكتير."
-                  }
+                  },
+                  "id": "gc-generations.a2"
                 }
               ]
             },
@@ -685,10 +685,10 @@
                   "probe": {
                     "en": "هل بيفرّقوا بين ذاكرة مُدارة ومورد غير مُدار؟"
                   },
-                  "id": "idisposable.b1",
                   "explain": {
                     "ar": "بيضمن تحرير المورد في نقطة الكود بيختارها، بدل ما يستنى الجامع ما يحصل. الـGC بيعرف الذاكرة المُدارة بس؛ مش بيعرف file handles ولا sockets ولا اتصالات قاعدة بيانات ولا buffers أصلية، وتوقيته غير مضمون — فلازم تتحرر صريح. علشان كده أي نوع بيملك مورد زي ده بينفّذ `IDisposable` والمستدعي بيلفه في `using`."
-                  }
+                  },
+                  "id": "idisposable.b1"
                 },
                 {
                   "level": "beginner",
@@ -704,10 +704,10 @@
                   "probe": {
                     "en": "هل عارفين إنها try/finally وإن الاستثناء بيكمل؟"
                   },
-                  "id": "idisposable.b2",
                   "explain": {
                     "ar": "بتتحول لـ`try/finally` وفيه `Dispose()`، فالتحرير بيحصل سواء البلوك خلص عادي أو رجع بدري أو رمى استثناء — والاستثناء بيكمل للمستدعي بعدها. `await using` بيعمل نفس الحاجة بـ`DisposeAsync()` وبينتظرها، وده مهم لما التحرير محتاج I/O زي تفريغ stream. و`using var x = ...` نفس الحكاية بس بنطاق لآخر البلوك."
-                  }
+                  },
+                  "id": "idisposable.b2"
                 },
                 {
                   "level": "intermediate",
@@ -723,10 +723,10 @@
                   "probe": {
                     "en": "هل يعرفوا إن السبب sockets مش ذاكرة؟ وهل هيجيبوا factory؟"
                   },
-                  "id": "idisposable.i1",
                   "explain": {
                     "ar": "كل `HttpClient` بيملك handler بمجموعة اتصالات خاصة؛ التخلص منه بيقفل الـsockets، والمقفول بيفضل في TIME_WAIT فترة، فتحت الحمل بتستهلك المنافذ المؤقتة وتظهر أخطاء «مش قادر أتصل» اللي بتبان كأنها مشكلة شبكة. النمط الصح client مشترك أو محقون — `IHttpClientFactory` في ASP.NET Core، أو client واحد ساكن بـhandler مجمّع وإدارته واضحة — وممنوع تتخلص منه لكل request."
-                  }
+                  },
+                  "id": "idisposable.i1"
                 },
                 {
                   "level": "intermediate",
@@ -742,10 +742,10 @@
                   "probe": {
                     "en": "هل عارفين إن SafeHandle بيغني عن finalizer وإن المنطق المُدار مش بيتلمس في مسار الـfinalizer؟"
                   },
-                  "id": "idisposable.i2",
                   "explain": {
                     "ar": "نفّذ `Dispose()` كـpublic غير virtual بتنادي `protected virtual Dispose(bool disposing)` وبعدها `GC.SuppressFinalize(this)`. جوه `Dispose(bool)` حرر الـ`SafeHandle` في الحالتين، واتخلص من الـstream المُدار بس لما `disposing` تكون true، واحمِ من التحرير المزدوج بـflag. مش محتاج finalizer لأن `SafeHandle` عنده واحد أصلًا؛ والكلاسات الوارثة بتعمل override لـ`Dispose(bool)` وتنادي `base.Dispose(disposing)` ومش بتعيد تنفيذ `Dispose` العام."
-                  }
+                  },
+                  "id": "idisposable.i2"
                 },
                 {
                   "level": "advanced",
@@ -761,10 +761,10 @@
                   "probe": {
                     "en": "هل هيعرفوا إن IAsyncDisposable مرتبط بـI/O مش بالتفضيل."
                   },
-                  "id": "idisposable.a1",
                   "explain": {
                     "ar": "`Dispose` لأي مورد بتملكه وتحرره بشكل مضمون؛ وده الافتراضي. `IAsyncDisposable` لما التحرير محتاج I/O غير متزامن — تفريغ network stream أو إغلاق اتصال بيبعت وداع — فالتحرير ينتظر بدل ما يعمل block. والـfinalizer شبكة أمان بس لمورد بتملكه مباشرة وبدون `SafeHandle`، لأنه غير مضمون وبيأخر الجمع وبيشتغل على thread واحد."
-                  }
+                  },
+                  "id": "idisposable.a1"
                 },
                 {
                   "level": "advanced",
@@ -780,10 +780,10 @@
                   "probe": {
                     "en": "هل شايفين إن المشكلة في معنى Dispose نفسه مش في التنفيذ بس."
                   },
-                  "id": "idisposable.a2",
                   "explain": {
                     "ar": "`using` بتوعد بـ«تحرير»، وفي الـpool التحرير الصح هو «إرجاع» مش «تدمير»، فلازم `Dispose` تعني إرجاع للـpool: صفّر الحالة، علّمه إنه مش متاح، ورجّعه. المخاطر: تحرير مزدوج (يرجع مرتين واتنين يستخدموه)، واستخدام بعد التحرير (`ObjectDisposedException` أو فساد صامت)، وحالة بتتسرّب بين المستعيرين. الحل wrapper للـlease بتاعه `Dispose` بيرجّع الكائن الداخلي مرة واحدة بالظبط، وflag بيخلي التحرير التاني no-op، وروتين تصفير الـpool بينفذه قبل إعادة الاستخدام."
-                  }
+                  },
+                  "id": "idisposable.a2"
                 }
               ]
             },
@@ -807,10 +807,10 @@
                   "probe": {
                     "en": "هل عارفين إنها try/finally فعليًا؟"
                   },
-                  "id": "using-statement.b1",
                   "explain": {
                     "ar": "بتضمن إن التحرير بيحصل في كل مسارات الخروج — الإكمال الطبيعي أو الرجوع البدري أو الاستثناء — لأنها بتتحول لـ`try/finally`. نداء `Dispose()` العادي بيتخطى بالكامل لو حصل استثناء قبله، وده بالظبط الوقت اللي بتحتاج فيه تحرير المقبض. كمان بتحدد نطاق المتغير فمش ممكن تستخدمه بعد التحرير بالغلط."
-                  }
+                  },
+                  "id": "using-statement.b1"
                 },
                 {
                   "level": "beginner",
@@ -826,10 +826,10 @@
                   "probe": {
                     "en": "هل عارفين ترتيب التحرير العكسي؟"
                   },
-                  "id": "using-statement.b2",
                   "explain": {
                     "ar": "الاتنين بيتخلصوا بالعكس (b ثم a)، فبالنسبة لأنواع محترمة السلوك واحد؛ الفرق في النطاق وأسلوب التعريف. `using (a, b)` بتحتاج المتغيرين في نفس الجملة وبنفس النوع لو كتبتها كده، بينما الـnested أو `using var` بتخلي كل مورد له عمره ونوعه. استخدم `using var` في C# الحديث للوضوح، وافتكر إن ترتيب التحرير هو اللي بيحميك لما مورد يعتمد على التاني."
-                  }
+                  },
+                  "id": "using-statement.b2"
                 },
                 {
                   "level": "intermediate",
@@ -845,10 +845,10 @@
                   "probe": {
                     "en": "هل عارفين إن Dispose اللي بيرمي بيدفن الخطأ الأصلي؟"
                   },
-                  "id": "using-statement.i1",
                   "explain": {
                     "ar": "استثناء `Dispose()` بيحل محل الأصلي، فالمستدعي بيخسر السبب الحقيقي — وفي `finally` الاستثناء الجديد بيكسب. القاعدة إن `Dispose` ما ترميش: تسجّل أو تتغاضى عن الفشل وقت التحرير، لأن التحرير بيحصل في مسارات فيها مشكلة أصلًا. لو فعلًا محتاج تبلّغ عن فشل التحرير، خزّنه وارميه بعد الأصلي، زي aggregate أو تحذير في الـlog."
-                  }
+                  },
+                  "id": "using-statement.i1"
                 },
                 {
                   "level": "intermediate",
@@ -864,10 +864,10 @@
                   "probe": {
                     "en": "هل بيفكروا في النطاق الزمني مش المكاني بس؟"
                   },
-                  "id": "using-statement.i2",
                   "explain": {
                     "ar": "`using var` بتتخلص في آخر النطاق، واللي في ميثود async ممكن يكون بعد ثواني — عبر awaits وI/O وشغل تاني — فالـconnection أو الـstream بيفضل مفتوح أطول بكتير من اللازم وممكن تستنزف الـpool. عرّفها في أضيق نطاق محتاجها فيه، أو لف الشغل في ميثود أو بلوك منفصل علشان المورد يتحرر قبل الخطوة البطيئة اللي بعدها."
-                  }
+                  },
+                  "id": "using-statement.i2"
                 },
                 {
                   "level": "advanced",
@@ -883,10 +883,10 @@
                   "probe": {
                     "en": "هل عندهم قاعدة قرار مش تفضيل شخصي؟"
                   },
-                  "id": "using-statement.a1",
                   "explain": {
                     "ar": "`using` هي الافتراضي لأي حاجة disposable في نطاق محلي. `try/finally` للحالات اللي `using` مش بتعبر عنها: مورد مش إنت اللي معرّفه، أو محتاج تنظيف تاني في نفس الـ`finally`. والتحرير اليدوي بـflag للملكية في field — كلاس بيملك مورد وبيحرره في `Dispose` بتاعه، والـflag بيمنع التحرير المزدوج. اختيار التحرير اليدوي لمتغير محلي معناه إنك بتخسر حماية الكومبايلر ببلاش."
-                  }
+                  },
+                  "id": "using-statement.a1"
                 },
                 {
                   "level": "advanced",
@@ -902,10 +902,10 @@
                   "probe": {
                     "en": "هل شايفين الـdeadlock وخطر تخطي الـflush؟"
                   },
-                  "id": "using-statement.a2",
                   "explain": {
                     "ar": "الـblock على `DisposeAsync().AsTask().GetAwaiter().GetResult()` ممكن يعمل deadlock في سياق فيه synchronization context، وممكن يرمي استثناءات ملفوفة، وبيوقف الـthread طول التحرير. الخيارات الحقيقية: تخلي مسار النداء async، أو تحفظ المورد في نطاق async ممكن فيه `await using`؛ والرجوع لـ`Dispose()` المتزامن بيشتغل بس لو النوع بينفّذ `IDisposable` كمان، وممكن يتخطى تفريغ غير متزامن. الـblock آخر حل مش تصميم."
-                  }
+                  },
+                  "id": "using-statement.a2"
                 }
               ]
             },
@@ -929,10 +929,10 @@
                   "probe": {
                     "en": "هل يعرفوا الأماكن الضمنية مش التعريف بس؟"
                   },
-                  "id": "boxing.b1",
                   "explain": {
                     "ar": "الـboxing بينسخ نوع قيمة جوه كائن جديد على الـheap لما تستخدمه كـ`object` أو كـinterface بينفّذه؛ والـunboxing بيرجّع القيمة ويتأكد من النوع بالظبط. بيحصل ضمنيًا في كود يومي: إسناد قيمة لمتغير `object`، تمرير struct لباراميتر `object`، حط قيم في collections غير generic زي `ArrayList`، جمع النصوص و`string.Format` بباراميترات قيمة، `params object[]`، ونداءات interface على struct مش منفّذها كـconstraint generic."
-                  }
+                  },
+                  "id": "boxing.b1"
                 },
                 {
                   "level": "beginner",
@@ -948,10 +948,10 @@
                   "probe": {
                     "en": "هل بيربطوا الـboxing بمعدل التخصيص مش بالنسخ."
                   },
-                  "id": "boxing.b2",
                   "explain": {
                     "ar": "كل box تخصيص على الـheap، فـloop على مليون عنصر بتنشئ مليون كائن والـGC لازم يتتبعهم ويجمعهم — التكلفة معدل تخصيص وضغط gen0، مش النسخ بس. في المراجعة دوّر على أنواع قيمة بتدخل `object`، collections غير generic، ميثودز `params object[]` زي `string.Format` ومساعدات الـlog، وأنواع struct مستخدمة عبر مرجع interface؛ والحلول collections generic و`IEquatable<T>` وAPIs زي `Span`/`StringBuilder` اللي بتتجنب الـbox."
-                  }
+                  },
+                  "id": "boxing.b2"
                 },
                 {
                   "level": "intermediate",
@@ -967,10 +967,10 @@
                   "probe": {
                     "en": "هل بيربطوا المشكلة بالكومبارر الافتراضي."
                   },
-                  "id": "boxing.i1",
                   "explain": {
                     "ar": "لأن `EqualityComparer<MyStruct>` الافتراضي بيرجع لـ`object.Equals(object)` و`GetHashCode()` على القيمة المعمولها box لما الـstruct مش منفّذ `IEquatable<MyStruct>`، فكل hash وكل مقارنة بتعمل box للمفتاح. نفّذ `IEquatable<T>` واعمل override لـ`Equals`/`GetHashCode` على الـstruct، والأفضل `readonly struct`، فالكومبارر هيستخدم المسار المحدد النوع بدون تخصيص."
-                  }
+                  },
+                  "id": "boxing.i1"
                 },
                 {
                   "level": "intermediate",
@@ -986,10 +986,10 @@
                   "probe": {
                     "en": "هل يعرفوا إن as مش لأنواع القيمة وإن النوع لازم يكون مطابق."
                   },
-                  "id": "boxing.i2",
                   "explain": {
                     "ar": "الـunboxing بيحتاج النوع الأصلي بالظبط، فـ`(int)obj` بيشتغل بس لو الـbox فيه `int` — `long` أو `byte` معمولهم box بيرموا، والـstruct المعمول box مش بيتحول لنوع أب. الأنماط الآمنة: `obj is int i`، و`obj as SomeClass` للمراجع، و`Convert.ToInt32` لما تكون عايز تحويل رقمي مش unboxing. والفخ هو افتراض إن `as` بيشتغل مع أنواع القيمة — مش بيشتغل، لأن `as` مش بينتج نوع قيمة غير nullable."
-                  }
+                  },
+                  "id": "boxing.i2"
                 },
                 {
                   "level": "advanced",
@@ -1005,10 +1005,10 @@
                   "probe": {
                     "en": "هل عندهم معيار حجم/تكرار مش حكم مطلق."
                   },
-                  "id": "boxing.a1",
                   "explain": {
                     "ar": "مقبول لما يكون نادر وبره المسارات الساخنة: باراميتر log مرة واحدة، قيمة إعدادات في dictionary بتتقرأ عند البدء، عدد صغير في ليست UI. الحكم على الحجم والتكرار — كام box في الـrequest ضجة، أما box جوه loop على آلاف الصفوف فده باج أداء. قول ده صريح بدل منع الـboxing نهائيًا."
-                  }
+                  },
+                  "id": "boxing.a1"
                 },
                 {
                   "level": "advanced",
@@ -1024,10 +1024,10 @@
                   "probe": {
                     "en": "هل عندهم مقايضة واضحة مش «generics أحسن» فقط."
                   },
-                  "id": "boxing.a2",
                   "explain": {
                     "ar": "الـGenerics بتدي أمان نوع وقت الترجمة، وبدون boxing، وأداء أحسن، والكومبايلر يقدر يخصص لأنواع القيمة؛ والتكلفة حجم الكود (كل instantiation لنوع قيمة ممكن يطلع كود خاص)، وقيود constraints بتحدد اللي تقدر تعمله بـ`T`، ومرونة أقل لمجموعات غير متجانسة فعلًا. مجموعات `object` بتدي مرونة وقت التشغيل وتنفيذ واحد للكل، بثمن casts وboxing وأخطاء بتظهر وقت التشغيل بس. اختار generics افتراضيًا، واستخدم `object` بس لما عدم التجانس هو المطلوب فعلًا."
-                  }
+                  },
+                  "id": "boxing.a2"
                 }
               ]
             }
@@ -1058,10 +1058,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Classes & Objects tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "classes-objects.b1",
                   "explain": {
                     "ar": "الكلاس نوع — المخطط اللي بيحدد الحقول والميثودز والتخطيط؛ والكائن نسخة من النوع ده، بتتعمل على الـmanaged heap. `new` بتخصّص الكائن، بتصفّر حقوله، بتشغّل سلسلة الـconstructors من الأب للابن، وترجّعلك مرجع. الأعضاء الساكنة مش جزء من أي نسخة: بتعيش مرة واحدة للنوع، وعلشان كده تقدر تستخدم كلاس من غير ما تعمل كائن."
-                  }
+                  },
+                  "id": "classes-objects.b1"
                 },
                 {
                   "level": "beginner",
@@ -1077,10 +1077,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Classes & Objects: can they predict what changes when it is used differently?"
                   },
-                  "id": "classes-objects.b2",
                   "explain": {
                     "ar": "بيعمل باجات في أي مكان افترضت فيه إنك عندك نسخة: تمرير كيان لميثود بتعدّله، إرجاع collection داخلية، الاحتفاظ بمرجع DTO بعد ما سلّمته لمستهلك، أو مشاركة كائن بين ميزتين كل واحدة فاكرة إنها بتملكه. الحلول: عدم التغيير (records وinit-only)، ونسخ دفاعية عند الحدود، ومعاملة الملكية كقرار تصميم صريح مش صدفة."
-                  }
+                  },
+                  "id": "classes-objects.b2"
                 },
                 {
                   "level": "intermediate",
@@ -1096,10 +1096,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Classes & Objects in a real system, and the evidence they would trust."
                   },
-                  "id": "classes-objects.i1",
                   "explain": {
                     "ar": "حاوية الـDI هي اللي بتنشئهم وتملكهم، بتحل تبعيات الـconstructor وبتتخلص من اللي أنشأته في آخر النطاق. الأعمار مهمة: singleton بيعتمد على خدمة scoped بيبقى captive dependency — بيمسك أول نسخة scoped حيّة للأبد، وده بيسرّب حالة (و`DbContext`) بين الطلبات بصمت. اختار أقصر عمر يشتغل، وسيب الحاوية تتحقق من الجراف بدل ما تمسك حاجات scoped في singleton."
-                  }
+                  },
+                  "id": "classes-objects.i1"
                 },
                 {
                   "level": "intermediate",
@@ -1115,10 +1115,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Classes & Objects in a real system, and the evidence they would trust."
                   },
-                  "id": "classes-objects.i2",
                   "explain": {
                     "ar": "لأن الحقل عقد ثنائي جامد: مش هتقدر تضيف تحقق ولا lazy loading ولا log ولا مخزن مختلف من غير ما تكسر المستدعين، والواجهات وdata binding والـserializers كلهم بيشتغلوا على أعضاء مش حقول. الـproperty بتتحول لميثودز، فتقدر تكتسب سلوك بعدين بدون كسر، وتقدر تكون جزء من interface. وتكلفة الـauto-property مقارنة بالحقل تقريبًا صفر."
-                  }
+                  },
+                  "id": "classes-objects.i2"
                 },
                 {
                   "level": "advanced",
@@ -1134,10 +1134,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Classes & Objects: what they give up and the condition that flips the choice."
                   },
-                  "id": "classes-objects.a1",
                   "explain": {
                     "ar": "الكلاس الساكن مناسب للمساعدات النقية اللي مفيش فيها حالة ومفيش حاجة تتبدل — لكنه مش ممكن يتم عمله mock، ومش بيشيل حالة لكل request، وتبعياته بتبقى مستخبية. الـDI singleton بيدي نسخة واحدة بعمر واضح وinterface وقابلية اختبار؛ استخدمه للحالة المشتركة زي الكاش والإعدادات. والنسخة العادية صح لأي حاجة شايلة حالة لكل request أو عملية. القاعدة: static للدوال النقية، وDI لأي حاجة لها تبعيات أو حالة مشتركة."
-                  }
+                  },
+                  "id": "classes-objects.a1"
                 },
                 {
                   "level": "advanced",
@@ -1153,10 +1153,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Classes & Objects: what they give up and the condition that flips the choice."
                   },
-                  "id": "classes-objects.a2",
                   "explain": {
                     "ar": "اعمل override للاتنين لما النوع له دلالة قيمة — فلوس، معرّفات، value objects بتُستخدم كمفاتيح dictionary — لأن المساواة ساعتها بالمحتوى مش بالهوية.override لـ`Equals` بدون `GetHashCode` بيكسر كل مجموعة هاش: كائنين «متساويين» بيروحوا bucket مختلف، فالبحث بيغيب و`Distinct` بيسيب تكرار و`HashSet` بيكبر. وقرر `==` بوعي: للكلاسات هي مساواة مرجع افتراضيًا إلا لو عملت overload، علشان كده كيانين متساويين بيرجعوا false افتراضيًا."
-                  }
+                  },
+                  "id": "classes-objects.a2"
                 }
               ]
             },
@@ -1180,10 +1180,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Constructors tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "constructors.b1",
                   "explain": {
                     "ar": "بيضمن إن النسخة متهيّئة بالكامل قبل أي كود تاني يستخدمها، وبيشغّل constructor الأب الأول فتبقى ثوابت الأب سليمة. مش هو اللي بيخصّص الكائن (الـruntime بيعمل كده)، ومش بيشتغل لما serializer يبني كائن بدون نداءه، ومش بيشتغل تاني لنسخ معاد استخدامها أو مجمّعة. سلسلة `this(...)` و`base(...)` هي اللي بتخليك تحافظ على مسار تهيئة واحد."
-                  }
+                  },
+                  "id": "constructors.b1"
                 },
                 {
                   "level": "beginner",
@@ -1199,10 +1199,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Constructors: can they predict what changes when it is used differently?"
                   },
-                  "id": "constructors.b2",
                   "explain": {
                     "ar": "لأن الـoverride بيشتغل قبل ما حقول الكلاس الابن تتهيّأ، فالتنفيذ الابن بيشوف قيم افتراضية — nulls وأصفار ومجموعات فاضية — وممكن يرمي أو يخزن حالة فاسدة. constructor الأب مش عنده طريقة يعرف الابن محتاج إيه. خلّي الـconstructors لإسناد الحقول، وانقل أي حاجة بتعتمد على سلوك قابل للـoverride لخطوة تهيئة صريحة أو factory method."
-                  }
+                  },
+                  "id": "constructors.b2"
                 },
                 {
                   "level": "intermediate",
@@ -1218,10 +1218,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Constructors in a real system, and the evidence they would trust."
                   },
-                  "id": "constructors.i1",
                   "explain": {
                     "ar": "الحاوية بتختار الـconstructor اللي تقدر توفّر أكبر عدد باراميترات له؛ ولو اتنين تعادلوا أو تبعية مش قابلة للحل، بيرمي وقت التشغيل — غالبًا أول مرة الخدمة تتطلب. تعدد الـconstructors كمان بيخلي التصميم غامض للقارئ وللتستات. فضّل constructor واحد يقول التبعيات الحقيقية، ولو لازم تسيب تاني للتستات أو التوافق، علّم المقصود صريح."
-                  }
+                  },
+                  "id": "constructors.i1"
                 },
                 {
                   "level": "intermediate",
@@ -1237,10 +1237,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Constructors in a real system, and the evidence they would trust."
                   },
-                  "id": "constructors.i2",
                   "explain": {
                     "ar": "بيشتغل مرة واحدة للنوع، قبل أول وصول لعضو ساكن أو أول إنشاء نسخة، والـruntime بيضمن إنه بيشتغل مرة واحدة حتى مع الوصول المتزامن. نمط فشله شديد: لو رمى، الاستثناء بيتلف في `TypeInitializationException` والنوع بيفضل غير قابل للاستخدام لبقية عمر العملية — كل وصول بعده بيفشل بنفس الخطأ الملفوف. علشان كده الـstatic constructors ما تعملش I/O ولا أي حاجة ممكن تفشل بشكل مشروط."
-                  }
+                  },
+                  "id": "constructors.i2"
                 },
                 {
                   "level": "advanced",
@@ -1256,10 +1256,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Constructors: what they give up and the condition that flips the choice."
                   },
-                  "id": "constructors.a1",
                   "explain": {
                     "ar": "الـconstructor injection للتبعيات المطلوبة: بيخليها صريحة، وبيخلي الكائن غير قابل للتغيير ومستحيل يتنشأ نصف مربوط. والـproperty injection للمتعاونين الاختياريين فعلًا وصعب تأمينه — التبعية الناقصة بتبقى null وقت التشغيل. والـfactory للحالات اللي الإنشاء محتاج بيانات وقت تشغيل الحاوية مش تعرفها، زي tenant id أو اتصال بيتختار لكل request. معظم الكود محتاج constructor injection وfactories للباقي."
-                  }
+                  },
+                  "id": "constructors.a1"
                 },
                 {
                   "level": "advanced",
@@ -1275,10 +1275,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Constructors: what they give up and the condition that flips the choice."
                   },
-                  "id": "constructors.a2",
                   "explain": {
                     "ar": "الاتنين، بشرط اختلاف الشغل. الـconstructor بيفرض ثوابت الدومين — مفيش order من غير بنود، ومفيش مبلغ سالب — ويرمي لأن المخالفة خطأ برمجي. والحدود بتتحقق من إدخال المستخدم وبترجّع نتيجة مفيدة (400 بأخطاء الحقول) لأن المخالفة متوقعة. خلطهم بيطلع يا API بيرمي 500 على إدخال غلط، يا دومين بيقبل حالات مستحيلة؛ والشكل المعتاد: تحقق عند الحد، وبعدها أنشئ وسيب الـconstructor يؤكد الثابت."
-                  }
+                  },
+                  "id": "constructors.a2"
                 }
               ]
             },
@@ -1302,10 +1302,10 @@
                   "probe": {
                     "en": "هل بيربطوا التغليف بالثوابت مش بالـgetters؟"
                   },
-                  "id": "encapsulation.b1",
                   "explain": {
                     "ar": "هو حماية الثوابت وإخفاء التمثيل الداخلي، فالكائن ما يتشافش ولا يتساب في حالة غير صحيحة، وتقدر تغيّر تركيبته الداخلية من غير ما تكسر المستدعين. الكلاس المليان auto-properties عامة عنده شكل التغليف من غير فايدته: المستدعي بيسند أي حقل لأي قيمة في أي وقت. الاختبار الحقيقي: تقدر تغيّر البنية الداخلية وكل المستدعين يفضلوا بيترجموا وبيتصرفوا صح؟"
-                  }
+                  },
+                  "id": "encapsulation.b1"
                 },
                 {
                   "level": "beginner",
@@ -1321,10 +1321,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Encapsulation: can they predict what changes when it is used differently?"
                   },
-                  "id": "encapsulation.b2",
                   "explain": {
                     "ar": "لأن المستدعي يقدر يضيف ويشيل ويفضّي عناصر من غير ما الكائن المالك يعرف، فأي قاعدة بيفرضها الكائن بتتخطى — والكائن مش قادر يتفاعل (يحسب إجمالي، يرفع event، يتحقق). وكمان بيخلي المجموعة قابلة للاستبدال، فجزئين في النظام بيمسكوا ليستين مختلفتين. اعرض `IReadOnlyList<Order>` وميثودز تعديل بتفرض القاعدة، أو ارجّع نسخة لما العرض الآمن يكون مكلف."
-                  }
+                  },
+                  "id": "encapsulation.b2"
                 },
                 {
                   "level": "intermediate",
@@ -1340,10 +1340,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Encapsulation in a real system, and the evidence they would trust."
                   },
-                  "id": "encapsulation.i1",
                   "explain": {
                     "ar": "خلي الـsetter خاص واعرض عمليات بدالها: `Deposit(amount)` و`Withdraw(amount)`، والـ`Withdraw` بيتحقق من الرصيد المتاح (بما فيه قاعدة السحب على المكشوف) ويرمي استثناء دومين لما مش ممكن يكمل. الرصيد يبقى عرض للقراءة فقط من الحالة الداخلية. أي مستدعي كان بيسند رصيد بقى لازم يعبّر عن عملية تجارية، وده بالظبط مكان القاعدة — والثابت بيتفرض في مكان واحد."
-                  }
+                  },
+                  "id": "encapsulation.i1"
                 },
                 {
                   "level": "intermediate",
@@ -1359,10 +1359,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Encapsulation in a real system, and the evidence they would trust."
                   },
-                  "id": "encapsulation.i2",
                   "explain": {
                     "ar": "EF Core يقدر يبني الكائن من constructor بباراميترات ويسند private setters أو backing fields، فمش محتاج setters عامة للحفظ. والـserializers عقد مختلف: DTO للـAPI لازم يكون منفصل عن كيان الدومين، لأن الشكل اللي العملاء محتاجينه مش شكل ثوابتك. الغلط إنك تعرض الكيان مباشرة وبعدها تفتح الـsetters علشان JSON يشتغل، فبتتنازل عن التغليف لإرضاء صيغة نقل."
-                  }
+                  },
+                  "id": "encapsulation.i2"
                 },
                 {
                   "level": "advanced",
@@ -1378,10 +1378,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Encapsulation: what they give up and the condition that flips the choice."
                   },
-                  "id": "encapsulation.a1",
                   "explain": {
                     "ar": "في الـCRUD بقليل من السلوك — شاشة إعدادات، جدول مرجعي، فورم إدارة بسيط — النموذج الفقير مع طبقة خدمة صادق ورخيص، وحشر السلوك في الكيانات بيضيف طقوس بلا فايدة. النموذج الغني بيستحق لما القواعد كتير ومترابطة ولازم تتحقق من كل مدخل: حركة فلوس، جدولة، state machines. الحكم: هل الثوابت هتتكرر في أكتر من خدمة؟ هناك بيبقى الباج."
-                  }
+                  },
+                  "id": "encapsulation.a1"
                 },
                 {
                   "level": "advanced",
@@ -1397,10 +1397,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Encapsulation: what they give up and the condition that flips the choice."
                   },
-                  "id": "encapsulation.a2",
                   "explain": {
                     "ar": "ابدأ بأصغر سطح يشتغل ووسّعه بس لسبب: `private` إلا لو نوع تاني في نفس الـassembly محتاجها فعلًا، و`internal` للتعاون داخل الـassembly (وللتستات بـ`InternalsVisibleTo`)، و`protected` بس لما الوراثة تكون نقطة امتداد مصممة. و`protected internal` أوسعهم ونادر ما يتبرر، لأن معناها «الـassembly أو الابن»، وده صعب التحليل. و`public` وعد مش هتقدر ترجع فيه."
-                  }
+                  },
+                  "id": "encapsulation.a2"
                 }
               ]
             },
@@ -1424,10 +1424,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Inheritance tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "inheritance.b1",
                   "explain": {
                     "ar": "بتديك حاجتين: إعادة استخدام سلوك الأب وقابلية الاستبدال، فأي مكان متوقع فيه الأب تقدر تحط الابن والمستدعي ياخد السلوك المتخصص. والتكلفة ارتباط: الكلاس الابن بيعتمد على السطح المحمي للأب وعلى تفاصيل تنفيذه، فتغيير في الأب ممكن يكسر أبناء مش في الحسبان. السلاسل العميقة بتضاعف الارتباط وبتخلي تتبع السلوك صعب، علشان كده الوراثة تُفضل سطحية وفي علاقات «هو نوع من» حقيقية."
-                  }
+                  },
+                  "id": "inheritance.b1"
                 },
                 {
                   "level": "beginner",
@@ -1443,10 +1443,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Inheritance: can they predict what changes when it is used differently?"
                   },
-                  "id": "inheritance.b2",
                   "explain": {
                     "ar": "الوراثة بتثبّت العلاقة وقت الترجمة وبتعرّض تنفيذ الأب للابن، فالابن مربوط بقرارات مش بتاعته — وده مشكلة «الأب الهش»: تغيير يبان بسيط في الأب بيكسر ابن بصمت. والتركيب بيخلي العلاقة وقت التشغيل عبر متعاون محقون، فتقدر تبدّل السلوك وتختبر كل جزء لوحده وتتجنب وراثة ميثودز مش منطقية للنوع الفرعي. الوراثة لسه صح في «هو نوع من» الحقيقي بثوابت مشتركة، بس لازم تكون قرار واعي مش وسيلة إعادة الاستخدام الافتراضية."
-                  }
+                  },
+                  "id": "inheritance.b2"
                 },
                 {
                   "level": "intermediate",
@@ -1462,10 +1462,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Inheritance in a real system, and the evidence they would trust."
                   },
-                  "id": "inheritance.i1",
                   "explain": {
                     "ar": "ده خرق لمبدأ استبدال ليسكوف: النوع الفرعي بيدّعي عقد مش قادر ينفذه، فأي كود بياخد نوع الأب بقى غير آمن. الحل تضييق التجريد — قسّم الأب للقدرات المشتركة فعلًا، وسيب النوع الفرعي ينفّذ الـinterfaces اللي بيدعمها بس، فالكومبايلر يمنع النداء الغلط بدل ما الـruntime يرمي. اعتبر `NotSupportedException` في override باج تصميم مش إجراء دفاعي."
-                  }
+                  },
+                  "id": "inheritance.i1"
                 },
                 {
                   "level": "intermediate",
@@ -1481,10 +1481,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Inheritance in a real system, and the evidence they would trust."
                   },
-                  "id": "inheritance.i2",
                   "explain": {
                     "ar": "`override` بتحل محل تنفيذ الأب في الـvirtual slot، فنداء عبر مرجع من نوع الأب بيوصل للنسخة الابن — تعدد أشكال حقيقي. أما `new` فبتعلن ميثود مستقلة بتخفي ميثود الأب، فالنداء عبر مرجع الأب بينفّذ نسخة الأب، والنداء عبر نوع الابن بينفّذ الجديدة: نفس الكائن بيتصرف مختلف حسب النوع الساكن للمتغير. وده بيخلي «الإصلاح» شغال في مسار وساكت في مسار تاني، والكومبايلر بيحذّر بس لما تستخدم `new` من غير حاجة."
-                  }
+                  },
+                  "id": "inheritance.i2"
                 },
                 {
                   "level": "advanced",
@@ -1500,10 +1500,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Inheritance: what they give up and the condition that flips the choice."
                   },
-                  "id": "inheritance.a1",
                   "explain": {
                     "ar": "غير virtual افتراضيًا بيخلي الميثود وعد: المستدعين يقدروا يعتمدوا على سلوك الأب، وده أمان في الترقية، والـJIT يقدر يعمل devirtualize وinline للنداءات الساخنة. والتكلفة إن تمديد الكلاس محتاج إن المؤلف توقعه، وإضافة `virtual` بعدين بتغيّر الدلالة للأبناء الموجودين. وافتراضي Java أرحم مع الأطر والتمديد لكنه أضعف للثوابت، وبيجبر الـruntime يشتغل أكتر في الإرسال."
-                  }
+                  },
+                  "id": "inheritance.a1"
                 },
                 {
                   "level": "advanced",
@@ -1519,10 +1519,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Inheritance: what they give up and the condition that flips the choice."
                   },
-                  "id": "inheritance.a2",
                   "explain": {
                     "ar": "لما كذا نسخة بتشترك في خوارزمية واحدة بخطوات قليلة مختلفة، والخوارزمية دي هي اللي عايزها مجمّدة: الأب بيملك الترتيب والنسخ بتوفر الـhooks، فمحدش يقدر يغيّر الترتيب بالغلط. والـinterfaces مع التركيب بتكسب لما الأجزاء بتتغير مستقلة، أو لما تحتاج أكتر من قدرة على نوع واحد، أو لما الكود المشترك هيجبر الأبناء يدخلوا شجرة وراثة مش بتاعتهم. الفارق: هل المشترك «عملية» عايزها ثابتة ولا مجرد كود عايز تعيد استخدامه؟"
-                  }
+                  },
+                  "id": "inheritance.a2"
                 }
               ]
             },
@@ -1546,10 +1546,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Polymorphism tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "polymorphism.b1",
                   "explain": {
                     "ar": "هو القدرة على التعامل مع أنواع مختلفة من خلال عقد واحد، فالسلوك الصح بيشتغل حسب النوع الفعلي. C# فيها تعدد أشكال وقت الترجمة (overloads وgenerics بيحلها الكومبايلر) وتعدد أشكال وقت التشغيل (virtual/override وإرسال الـinterface بيتحل بنوع الكائن الفعلي). والفايدة العملية إن إضافة تنفيذ جديد مش محتاجة تعديل الكود اللي بيستهلك العقد."
-                  }
+                  },
+                  "id": "polymorphism.b1"
                 },
                 {
                   "level": "beginner",
@@ -1565,10 +1565,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Polymorphism: can they predict what changes when it is used differently?"
                   },
-                  "id": "polymorphism.b2",
                   "explain": {
                     "ar": "للميثودز الـvirtual بيستخدم جدول ميثودز الكائن: موقع النداء بيقرأ الـslot بتاع النوع وينط للنسخة اللي النوع الفعلي حطها، علشان كده القرار بيتبع الكائن الحقيقي مش النوع المعلن للمتغير. وإرسال الـinterface بيعمل نفس الحاجة عبر خريطة الـinterface لنوع الكائن. والـJIT الحديث بيضيف devirtualization لما يقدر يثبت النوع في موقع النداء، فالتجريد مش بالضرورة أبطأ من نداء مباشر."
-                  }
+                  },
+                  "id": "polymorphism.b2"
                 },
                 {
                   "level": "intermediate",
@@ -1584,10 +1584,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Polymorphism in a real system, and the evidence they would trust."
                   },
-                  "id": "polymorphism.i1",
                   "explain": {
                     "ar": "بدّله لما مجموعة الحالات مفتوحة — أنواع جديدة بتيجي من فرق تانية أو plugins — لأن كل نوع جديد هيحتاج تعديل كل switch، والكومبايلر مش هيقولك فين. وسيب الـswitch لما المجموعة مقفولة وصغيرة: pattern matching على هرمية sealed بيكون شامل وواضح وبيخلي منطق القرار الواحد في مكان واحد. المشكلة مش في `switch`، بل في `switch` بيكبر في كذا ملف كل ما يتضاف نوع."
-                  }
+                  },
+                  "id": "polymorphism.i1"
                 },
                 {
                   "level": "intermediate",
@@ -1603,10 +1603,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Polymorphism in a real system, and the evidence they would trust."
                   },
-                  "id": "polymorphism.i2",
                   "explain": {
                     "ar": "تمرير `null` لميثود عندها overloads لـ`string` و`object` بيختار `string`، لأن الكومبايلر بيختار النوع الأكثر تخصصًا القابل للتطبيق مش «الأأمن» — ولو الاتنين مراجع غير مرتبطين بيرمي ambiguous. و`params` فخ تاني: نداء بباراميتر واحد من نوع array ممكن يروح للـ`params` أو للـarray حسب التوقيع المعلن، والأسماء المسماة والتحويلات الضمنية بتغيّر الفايز. الدرس إن الـoverloads بتتحل وقت الترجمة على الأنواع الساكنة، فأي overload يتضاف بعدين ممكن يمسك نداءات موجودة بصمت."
-                  }
+                  },
+                  "id": "polymorphism.i2"
                 },
                 {
                   "level": "advanced",
@@ -1622,10 +1622,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Polymorphism: what they give up and the condition that flips the choice."
                   },
-                  "id": "polymorphism.a1",
                   "explain": {
                     "ar": "الـinterface بتعبّر عن عقد النوع بيملكه، فأي تنفيذ في أي مكان يقدر يدخل والمستهلك ما يتغيرش؛ وده الافتراضي للتمدد المفتوح. والـdelegate بيعبّر عن دالة واحدة، وأخف لحقن سلوك واحد (callbacks، استراتيجيات من ميثود واحدة) لكنه مش بيحمل هوية ولا دلالة عمر. والـswitch سريع وصريح لكنه مقفول بطبيعته، فبيتوسّع بس لما مجموعة الحالات بتاعتك وصغيرة. اختار حسب مين هيضيف السلوك الجديد: المنفذين بيختاروا interfaces، والمستدعين بيختاروا delegates، والكومبايلر بيفرض الـswitch."
-                  }
+                  },
+                  "id": "polymorphism.a1"
                 },
                 {
                   "level": "advanced",
@@ -1641,10 +1641,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Polymorphism: what they give up and the condition that flips the choice."
                   },
-                  "id": "polymorphism.a2",
                   "explain": {
                     "ar": "لو الهرمية مقفولة فعلًا وجوه الـassembly بتاعك، فـ`switch` الشامل بيدي اكتمال وقت الترجمة: تضيف نوع حالة وكل switch مش متعامل معاه بيفشل في البناء. ده أقوى من virtual، اللي لو نسيت تنفّذ فيه بيورث سلوك الأب ويطلع للسيرفر بصمت. والميثودز الـvirtual بتكسب لما التنفيذات تيجي من بره، لأن المستدعين مش هيتعاد ترجموا. كتير من الكود بيستخدم الاتنين: هرمية sealed بـpattern matching للقرارات اللي الدومين بيملكها، وinterface عند الحدود اللي غيرك بيدخل منها."
-                  }
+                  },
+                  "id": "polymorphism.a2"
                 }
               ]
             },
@@ -1668,10 +1668,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Abstraction tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "abstraction.b1",
                   "explain": {
                     "ar": "التجريد هو اختيار النموذج: تقرر أنهي تفاصيل مهمة للمستدعي وتخفي الباقي ورا عقد أبسط. والتغليف هو حماية حالة النموذج وثوابته من التدخل الخارجي. ممكن يكون عندك تغليف بدون تجريد (كلاس بحقول خاصة وواجهة ضيقة لكنها بتعرض كل مفاهيم قاعدة البيانات)، وتجريد بدون تغليف (interface تنفيذاته بتسرّب الحالة)، علشان كده بيتكلموا عنهم مع بعض رغم إنهم أدوات مختلفة."
-                  }
+                  },
+                  "id": "abstraction.b1"
                 },
                 {
                   "level": "beginner",
@@ -1687,10 +1687,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Abstraction: can they predict what changes when it is used differently?"
                   },
-                  "id": "abstraction.b2",
                   "explain": {
                     "ar": "لأ — ده غلاف بينسخ شكل التنفيذ، فكل مستدعي لسه لازم يعرف دلالات EF: تركيب الاستعلام والتتبع والترجمة لـSQL وأنهي نداء بيروح لقاعدة البيانات. التجريد الحقيقي بيسمّي قصد الدومين: `GetOverdueInvoices(tenantId)` بيخفي الاستعلام والـjoins والإسقاط، وينفع يتنفذ بـEF أو Dapper أو كاش من غير تغيير أي مستدعي. الاختبار: تقدر تستبدل التنفيذ بحاجة مختلفة جذريًا والـinterface يفضل مقروء طبيعي؟"
-                  }
+                  },
+                  "id": "abstraction.b2"
                 },
                 {
                   "level": "intermediate",
@@ -1706,10 +1706,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Abstraction in a real system, and the evidence they would trust."
                   },
-                  "id": "abstraction.i1",
                   "explain": {
                     "ar": "دوّر على تلات أعراض: المستدعين لازم يعرفوا تفاصيل التنفيذ علشان يستخدموه صح (الترتيب، الدفعات، حدود المعاملات)، واستثناءات خاصة بالتنفيذ بتفلت من الحدود (`SqlException` من ميثود خدمة)، وأنواع من التنفيذ بتبان في العقد (`IQueryable<T>` و`DbSet<T>` وكيانات EF في API). كل واحدة معناها إن التجريد فشل يخفي حاجة والارتباط لسه موجود بس أقل وضوحًا. والحل عادةً ترفع مستوى العقد مش تضيف غلاف تاني."
-                  }
+                  },
+                  "id": "abstraction.i1"
                 },
                 {
                   "level": "intermediate",
@@ -1725,10 +1725,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Abstraction in a real system, and the evidence they would trust."
                   },
-                  "id": "abstraction.i2",
                   "explain": {
                     "ar": "ضيفه لما يكون فيه تنفيذ تاني النهارده، أو لما تحتاج نقطة اختبار لحاجة بطيئة أو غير حتمية (ساعة، شبكة، ملفات)، أو لما النوع على حدّ ناوي تنشره. والتجريد المبكر هو `IFoo` بتفيذ واحد «للمستقبل»: بيضيف indirection، وبيشتت التنقل، وغالبًا بيشفّر عقد غلط هتضطر تدعمه. أرخص لحظة لتصميم interface هي لما التنفيذ التاني يظهر — مش قبلها."
-                  }
+                  },
+                  "id": "abstraction.i2"
                 },
                 {
                   "level": "advanced",
@@ -1744,10 +1744,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Abstraction: what they give up and the condition that flips the choice."
                   },
-                  "id": "abstraction.a1",
                   "explain": {
                     "ar": "كل طبقة بتكلّف ملف، ونطة للقارئ، ومكان تاني تدوّر فيه وقت الـdebugging، وتحويل بين الشكلين؛ والطبقة الرقيقة اللي بتنقل النداء بس بتضيف ده كله وما بتشتريش حاجة. بتستحق لما الحدود تحمي حاجة حقيقية: API خارجي ممكن تستبدله، مورد بطيء لازم تعمله كاش أو تختبره، أو مفهوم دومين له أكتر من تنفيذ. غير كده الـindirection طقوس، والصح إنك تنادي الحاجة الملموسة مباشرة."
-                  }
+                  },
+                  "id": "abstraction.a1"
                 },
                 {
                   "level": "advanced",
@@ -1763,10 +1763,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Abstraction: what they give up and the condition that flips the choice."
                   },
-                  "id": "abstraction.a2",
                   "explain": {
                     "ar": "الدومين في النص وبيملك تجريداته، والطبقات الخارجية (controller وEF وHTTP clients) بتنفذها. عمليًا: الكنترولر يفضل رفيع ويترجم النقل لحالة استخدام، والخدمات بتعبّر عن عمليات الدومين، والـrepository موجود بس لو الحفظ فعلًا محتاج يتبدل أو يتختبر لوحده — وحط `DbContext` ورا repository بشكل انعكاسي بيخفي قوة LINQ وغالبًا بيطلع عقود `IQueryable` مسرّبة. الاختبار هو اتجاه التبعية: الطبقات الداخلية ما تعتمدش على الخارجية، والتجريدات مكانها حيث الحاجة معبّر عنها مش حيث التنفيذ."
-                  }
+                  },
+                  "id": "abstraction.a2"
                 }
               ]
             },
@@ -1790,10 +1790,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Abstract Classes vs Interfaces tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "abstract-vs-interface.b1",
                   "explain": {
                     "ar": "الـinterface بتعلن قدرة وبس: أي نوع يقدر ينفذها، حتى الأنواع اللي عندها كلاس أب، فهي الأداة الصح لـ«يقدر يعمل». والكلاس المجرد بيشارك حالة وتنفيذ: حقول وconstructors ومساعدات محمية وجزء من خوارزمية — لكن النوع يورث واحد بس، فهو الأداة الصح لـ«هو نوع من» مع كود مشترك. C# الحديث بيخفف الحدود (default interface methods)، لكن الفرق الجوهري باقي: أب واحد، وinterfaces كتير."
-                  }
+                  },
+                  "id": "abstract-vs-interface.b1"
                 },
                 {
                   "level": "beginner",
@@ -1809,10 +1809,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Abstract Classes vs Interfaces: can they predict what changes when it is used differently?"
                   },
-                  "id": "abstract-vs-interface.b2",
                   "explain": {
                     "ar": "لأن الـinterfaces بتوصف عقد بين أنواع غير مرتبطة بدون تخطيط مشترك، فمفيش كائن يتحفظ فيه الحقل — كل منفّذ لازم يملك حالته. ده بيجبرك تفكر بالسلوك مش بالبيانات، ومعناه إن الحالة المشتركة لازم تيجي من التركيب أو من كلاس مجرد. الفايدة إن التنفيذات تفضل مستقلة وقابلة للاختبار؛ والتكلفة تكرار البنية في كل تنفيذ."
-                  }
+                  },
+                  "id": "abstract-vs-interface.b2"
                 },
                 {
                   "level": "intermediate",
@@ -1828,10 +1828,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Abstract Classes vs Interfaces in a real system, and the evidence they would trust."
                   },
-                  "id": "abstract-vs-interface.i1",
                   "explain": {
                     "ar": "إضافة عضو مجرد بتكسر كل منفّذ وقت الترجمة، وده واضح لكن مكلف. وdefault interface method (C# 8+) بتخلي الموجودين يفضلوا بيترجموا، لكن الافتراضي بيشتغل بس لما النداء يمر بالـinterface، فالسلوك بيختلف حسب النوع الساكن — فخ خفي. والخيار التالت interface جديد أصغر ينفذه بس الأنواع اللي محتاجة القدرة، فالعقد القديم يفضل ثابت والمستدعين يطلبوا اللي محتاجينه بالظبط. وللمكتبات المنشورة، الخيار التالت غالبًا الوحيد الآمن."
-                  }
+                  },
+                  "id": "abstract-vs-interface.i1"
                 },
                 {
                   "level": "intermediate",
@@ -1847,10 +1847,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Abstract Classes vs Interfaces in a real system, and the evidence they would trust."
                   },
-                  "id": "abstract-vs-interface.i2",
                   "explain": {
                     "ar": "ده interface بتوصف كذا قدرة مع بعض — interface سمينة — والرمي هو الدليل إن المنفذين مضغوطين في عقود مش بيدعموها. قسّمها بالقدرة لـinterfaces صغيرة (`IReadable` و`IWritable` و`IArchivable`) وخلّي كل نوع ينفّذ اللي بيعمله فعلًا، وبعدها اعتمد على أصغر interface المستهلك محتاجه. لو قدرتين دايمًا بيمشوا مع بعض فده تجميع مشروع؛ ولو عمرهم ما عملوا، فالتقسيم هو التصميم."
-                  }
+                  },
+                  "id": "abstract-vs-interface.i2"
                 },
                 {
                   "level": "advanced",
@@ -1866,10 +1866,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Abstract Classes vs Interfaces: what they give up and the condition that flips the choice."
                   },
-                  "id": "abstract-vs-interface.a1",
                   "explain": {
                     "ar": "مفيدة في ترقية المكتبات: تضيف عضو بقيمة افتراضية فالمنفذين الموجودين يفضلوا بيترجموا، وللمساعدات الصغيرة المبنية على أعضاء تانية. وفخ لما تحمل سلوك حقيقي أو توقعات حالة، لأنها بتشتغل بس عبر مرجع الـinterface — النداء على النوع الملموس بيتخطاها، فنفس الكائن بيتصرف مختلف حسب إزاي وصلته. وكمان بتصعّب تحليل العقد، ومش بديل عن كلاس مجرد لما تحتاج حقول أو constructors."
-                  }
+                  },
+                  "id": "abstract-vs-interface.a1"
                 },
                 {
                   "level": "advanced",
@@ -1885,10 +1885,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Abstract Classes vs Interfaces: what they give up and the condition that flips the choice."
                   },
-                  "id": "abstract-vs-interface.a2",
                   "explain": {
                     "ar": "في الغالب أيوه، لكن السبب مهم: الـinterfaces بتدي قابلية استبدال بين أنواع غير مرتبطة وtest doubles بدون هرمية، والكلاس المجرد بيدي تنفيذ مشترك ونقاط تمديد محمية بثمن خانة الوراثة الواحدة. الافتراضي العملي في .NET هو تعريف interfaces عند الحدود وجوه الدومين، واستخدام الكلاسات المجردة لأنواع أساس بأسلوب الأطر (`BackgroundService` و`ControllerBase`) أو لما كذا تنفيذ بيتشاركوا ثوابت ومساعدات فعلًا. لو لقيت نفسك محتاج حالة في التجريد، دي إشارة للتحويل مش فشل."
-                  }
+                  },
+                  "id": "abstract-vs-interface.a2"
                 }
               ]
             },
@@ -1912,10 +1912,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Structs vs Records tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "structs-records.b1",
                   "explain": {
                     "ar": "بيجاوبوا على أسئلة مختلفة. `record` عن *دلالة القيمة*: الكومبايلر بيولّد مساواة بالمحتوى، و`ToString` مقروء، ونسخ غير مدمّر بـ`with` — والـrecord ممكن يكون class (نوع مرجع) أو record struct (نوع قيمة). و`struct` عن *التخزين والنسخ*: نوع قيمة بيتخصّص inline، بيتنسخ عند الإسناد، وبدون وراثة. فـ`record class` بتديك مساواة قيمة مع سلوك نوع مرجع، والـ`struct` بيديك تخصيص على الـstack/inline بمساواة إنت اللي بتكتبها."
-                  }
+                  },
+                  "id": "structs-records.b1"
                 },
                 {
                   "level": "beginner",
@@ -1931,10 +1931,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Structs vs Records: can they predict what changes when it is used differently?"
                   },
-                  "id": "structs-records.b2",
                   "explain": {
                     "ar": "الـ`record` بتقارن بقيم خصائصها، فاتنين اتبنوا منفصلين بنفس البيانات متساويين وبيشاركوا hash code؛ والكلاس بيقارن بالمرجع افتراضيًا. في dictionary أو hash set ده معناه إن الـrecords بتتصرف صح كمفاتيح قيمة، بس كمان معناه إن تعديل خاصية بعد الإضافة بيغيّر الـhash والعنصر يبقى مش ممكن الوصول له — نفس فخ مفتاح الـstruct المتغير. علشان كده خصائص الـrecord `init`-only افتراضيًا: مفاتيح القيمة ما تتغيرش."
-                  }
+                  },
+                  "id": "structs-records.b2"
                 },
                 {
                   "level": "intermediate",
@@ -1950,10 +1950,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Structs vs Records in a real system, and the evidence they would trust."
                   },
-                  "id": "structs-records.i1",
                   "explain": {
                     "ar": "EF Core محتاج يبني الكيانات ويتتبعها، وخصائص الـrecord الـinit-only بتعارض الاتنين: EF يقدر يربط عبر constructor، لكن مساواة القيمة بتخلي صفين مختلفين بنفس البيانات يبانوا نفس الكيان للتتبع ولأي مجموعة هاش. والـrecords كمان بتشجع استبدال النسخة كلها عند التغيير، وده مناسب للـDTOs ومحرج لتتبع التغييرات. الممارسة الشائعة: الكيانات كلاسات بـprivate setters، والـrecords للـDTOs وvalue objects والرسائل."
-                  }
+                  },
+                  "id": "structs-records.i1"
                 },
                 {
                   "level": "intermediate",
@@ -1969,10 +1969,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Structs vs Records in a real system, and the evidence they would trust."
                   },
-                  "id": "structs-records.i2",
                   "explain": {
                     "ar": "لما تكون عايز دلالة قيمة *وتخزين* نوع قيمة: قيمة صغيرة غير متغيرة زي إحداثي أو مبلغ أو معرّف هيظهر في مجموعات كبيرة، وrecord class هتضيف كائن heap لكل نسخة والـstruct العادي هيفرض عليك تكتب المساواة بنفسك. `record struct` بتديك المساواة المولّدة و`ToString` و`with` على نوع قيمة، فمثالية للقيم الصغيرة الساخنة غير المتغيرة. خليها صغيرة، و`readonly record struct`، وافتكر إنها لسه بتتنسخ في كل إسناد."
-                  }
+                  },
+                  "id": "structs-records.i2"
                 },
                 {
                   "level": "advanced",
@@ -1988,10 +1988,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Structs vs Records: what they give up and the condition that flips the choice."
                   },
-                  "id": "structs-records.a1",
                   "explain": {
                     "ar": "`with` بتنسخ الـrecord كله، فتحديث خاصية واحدة في record كبير جوه loop تكلفته O(n) لكل تغيير وبتخصّص كائن جديد كل مرة: مناسب للرسائل والـDTOs، مكلف للـaggregates الكبيرة أو التحديثات المتكررة جدًا. وعدم التغيير العميق صعب كمان — record شايلة `List<T>` غير متغيرة سطحيًا والليست لسه قابلة للتعديل. الحل المعتاد: records غير متغيرة للحدود والرسائل، وكلاسات متغيرة بهوية للكيانات اللي بتتغير كتير."
-                  }
+                  },
+                  "id": "structs-records.a1"
                 },
                 {
                   "level": "advanced",
@@ -2007,10 +2007,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Structs vs Records: what they give up and the condition that flips the choice."
                   },
-                  "id": "structs-records.a2",
                   "explain": {
                     "ar": "الكومبايلر بيولّد `GetHashCode` بدمج hash كل الخصائص، فالتكلفة بتزيد بعدد الحقول وبكلفة hash كل حقل — record شايلة `List<T>` أو نص طويل بتدفع في كل حساب. لمفاتيح قيمة في dictionaries على مسار ساخن ده ممكن يسيطر على التكلفة، فتقدر تخزن الـhash أو تحسبه مقدمًا، وتخلي records المفاتيح صغيرة، أو تكتب `GetHashCode` بنفسك لما تعرف أنهي حقول بتعرّف القيمة. ده يهم في المسارات الساخنة والمجموعات الكبيرة، مش في معالجة الطلبات العادية."
-                  }
+                  },
+                  "id": "structs-records.a2"
                 }
               ]
             }
@@ -2041,10 +2041,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Collections tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "collections.b1",
                   "explain": {
                     "ar": "`List<T>` الافتراضي لتسلسل مرتب بالفهرس وقابل للنمو؛ و`Dictionary<TKey,TValue>` للبحث بالمفتاح؛ و`HashSet<T>` للتفرد والعضوية السريعة؛ و`Queue<T>`/`Stack<T>` لـFIFO/LIFO؛ و`T[]` لما الحجم ثابت والأداء مهم؛ والمجموعات المتزامنة بس لما أكتر من thread بيلمس نفس النسخة فعلًا. الاختيار حسب العملية الأكتر تكرارًا — فهرس، بحث، إضافة في الأطراف، تفرد — هو اللعبة كلها."
-                  }
+                  },
+                  "id": "collections.b1"
                 },
                 {
                   "level": "beginner",
@@ -2060,10 +2060,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Collections: can they predict what changes when it is used differently?"
                   },
-                  "id": "collections.b2",
                   "explain": {
                     "ar": "داخليًا الليست مصفوفة؛ لما تتملى بيتخصّص مصفوفة جديدة بضعف السعة وكل العناصر بتتنسخ، فالإضافة دي لوحدها O(n). على مدى إضافات كتير المتوسط ثابت، لكن القفزات حقيقية: مسار حسّاس للتأخير ممكن يتوقف عند إعادة التخصيص، واستراتيجية المضاعفة معناها إن المصفوفة ممكن تكون ضعف البيانات اللي ماسكها. حدّد السعة المتوقعة مقدمًا لما تعرفها، فتشيل النسخ والهدر مع بعض."
-                  }
+                  },
+                  "id": "collections.b2"
                 },
                 {
                   "level": "intermediate",
@@ -2079,10 +2079,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Collections in a real system, and the evidence they would trust."
                   },
-                  "id": "collections.i1",
                   "explain": {
                     "ar": "`HashSet<T>` بتدي تفرد بدون ترتيب، و`List<T>` بتدي ترتيب بدون تفرد، فالإجابة الصادقة زوج: `List<T>` للترتيب و`HashSet<T>` لفحص العضوية، وتضيف بس لما المجموعة مش محتوية العنصر. و`Dictionary<TKey,int>` ينفع كمان لما تحتاج الفهرس للحذف السريع. و`SortedSet<T>` مش الحل إلا لو عايز ترتيب مفروز فعلًا، وده مطلب مختلف عن ترتيب الإدخال."
-                  }
+                  },
+                  "id": "collections.i1"
                 },
                 {
                   "level": "intermediate",
@@ -2098,10 +2098,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Collections in a real system, and the evidence they would trust."
                   },
-                  "id": "collections.i2",
                   "explain": {
                     "ar": "التعداد بيحتفظ بـversion؛ أي تغيير هيكلي جوه الـloop — إضافة أو حذف أو تفريغ — بيبطل الـenumerator ويرمي، لأن الـenumerator مش قادر يضمن مرور متسق. الحلول حسب النية: اجمع العناصر اللي هتحذفها واحذف بعد الـloop، أو عدّد على نسخة (`ToList()`) لما تكون النسخة هي المطلوبة، أو عدّد بالعكس بالفهرس للحذف، أو استخدم `RemoveAll` اللي بيفلتر في مرور واحد."
-                  }
+                  },
+                  "id": "collections.i2"
                 },
                 {
                   "level": "advanced",
@@ -2117,10 +2117,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Collections: what they give up and the condition that flips the choice."
                   },
-                  "id": "collections.a1",
                   "explain": {
                     "ar": "الـ`List<T>` مسح خطي: O(n) بثابت صغير، وبتكسب فعلًا لعدد صغير من العناصر وبذاكرة شبه معدومة. والـ`HashSet<T>` O(1) متوقعة لكنها بتدفع hashing في كل بحث وتضاعف الذاكرة تقريبًا، ومش بتفيد غير لما المجموعة تكبر لحد ما المسح يسيطر. والـ`Dictionary<TKey,T>` صح لما تحتاج قيمة مربوطة بالمفتاح مش مجرد وجود. والغلط إنك تجيب hash set لتلات عناصر، أو تمسح ليست 100 ألف جوه loop."
-                  }
+                  },
+                  "id": "collections.a1"
                 },
                 {
                   "level": "advanced",
@@ -2136,10 +2136,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Collections: what they give up and the condition that flips the choice."
                   },
-                  "id": "collections.a2",
                   "explain": {
                     "ar": "استخدم `lock` لما عملية مركبة لازم تكون ذرية على كذا حقل أو سلسلة «افحص ثم افعل» — المجموعات المتزامنة بتخلي العملية الواحدة ذرية بس، مش قاعدة عملك. واستخدم `ConcurrentDictionary` لخريطة حقيقية كذا thread بيقرأوا ويكتبوا عليها مستقلين، بعمليات زي `GetOrAdd` مش محتاجة تكون ذرية مع بعض. واستخدم `Channel<T>` لما الشكل منتج/مستهلك والهدف فصل الـthreads مش مشاركة الحالة — بيشيل الـlock تمامًا ويديك backpressure. ولو الـthreads بتقرأ بس، خلي البيانات غير متغيرة ومحتاجش التلاتة."
-                  }
+                  },
+                  "id": "collections.a2"
                 }
               ]
             },
@@ -2163,10 +2163,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of List<T> tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "list-t.b1",
                   "explain": {
                     "ar": "بتحيط بمصفوفة `T[]` واحدة مع عدّاد. الفهرس O(1)، والإضافة في الآخر O(1) مُستهلَكة مع نسخة أحيانًا، والإدراج أو الحذف في أي مكان غير الآخر O(n) لأن كل العناصر اللي بعده بتتزح. والحذف بالقيمة O(n) للبحث + O(n) للإزاحة، علشان كده `Remove` متكرر جوه loop على ليست كبيرة باج أداء كلاسيكي."
-                  }
+                  },
+                  "id": "list-t.b1"
                 },
                 {
                   "level": "beginner",
@@ -2182,10 +2182,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind List<T>: can they predict what changes when it is used differently?"
                   },
-                  "id": "list-t.b2",
                   "explain": {
                     "ar": "`RemoveAt(0)` بتزح كل العناصر الباقية خطوة للشمال، فعملها n مرة O(n²) — مية ألف عنصر معناها مليارات الحركات. إما عدّد من الآخر لو شرط الحذف يسمح، أو استخدم `RemoveAll` للفلترة في مرور واحد، أو انتقل لهيكل مصمم للعملية: `Queue<T>`/`LinkedList<T>` للحذف من الأول، أو `Stack<T>` لو الترتيب LIFO."
-                  }
+                  },
+                  "id": "list-t.b2"
                 },
                 {
                   "level": "intermediate",
@@ -2201,10 +2201,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on List<T> in a real system, and the evidence they would trust."
                   },
-                  "id": "list-t.i1",
                   "explain": {
                     "ar": "مرّر السعة للـconstructor (`new List<Order>(count)`)، أو اضبط `Capacity` قبل الملء. بتوفّر كل إعادة تخصيص ونسخ للعناصر، وبتتجنب الذاكرة المزدوجة المؤقتة عند كل نمو، وبتاخد تأخيرًا متوقعًا — وده يهم أكتر في الـloops على عشرات الآلاف أو في مسار ساخن. ولو الليست صغرت كتير وهتفضل صغيرة، `TrimExcess()` بترجّع الذاكرة."
-                  }
+                  },
+                  "id": "list-t.i1"
                 },
                 {
                   "level": "intermediate",
@@ -2220,10 +2220,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on List<T> in a real system, and the evidence they would trust."
                   },
-                  "id": "list-t.i2",
                   "explain": {
                     "ar": "نوع الباراميتر وعد: `List<T>` بتقول للمستدعين «ممكن أعدّل ليستك»، فإما تكون صريح في كده أو تغيّر التوقيع. فضّل `IReadOnlyList<T>`/`IEnumerable<T>` للمدخل وارجّع مجموعة جديدة، فمسار البيانات يبقى واضح والمستدعين يقدروا يمرروا مصفوفات أو ليستات أو نتائج استعلام. ولو التعديل هو الهدف فعلًا — buffer الميثود بتملأه — قول ده في الاسم وخد النوع الملموس بوعي."
-                  }
+                  },
+                  "id": "list-t.i2"
                 },
                 {
                   "level": "advanced",
@@ -2239,10 +2239,10 @@
                   "probe": {
                     "en": "Listening for the cost side of List<T>: what they give up and the condition that flips the choice."
                   },
-                  "id": "list-t.a1",
                   "explain": {
                     "ar": "`IReadOnlyList<T>` أفضل افتراضي للمدخل والمخرج: بتوعد بوصول للقراءة بس، وبتدعم الفهرس و`Count`، وأي تنفيذ يقدر يحققها. و`T[]` بتعرّض التعديل وبتجيب covariance، اللي بيخلي `string[]` تتمرر كـ`object[]` وبعدها تفشل وقت الكتابة. و`List<T>` تظهر بس لما المستدعي محتاج عمليات ليست فعلًا زي `Add` أو `Sort`، لأنها بتحبسه في نوع واحد."
-                  }
+                  },
+                  "id": "list-t.a1"
                 },
                 {
                   "level": "advanced",
@@ -2258,10 +2258,10 @@
                   "probe": {
                     "en": "Listening for the cost side of List<T>: what they give up and the condition that flips the choice."
                   },
-                  "id": "list-t.a2",
                   "explain": {
                     "ar": "لما العملية المسيطرة مش «أضف واقرأ بالفهرس»: حذف كتير من الأول (استخدم queue)، بحث متكرر بالمفتاح (dictionary)، فرض التفرد (set)، إدراج مرتب (sorted collection)، أو وصول متزامن (مجموعة متزامنة أو نسخة غير متغيرة). وغلط كمان للبيانات الضخمة أو المتدفقة، حيث تحميل كل حاجة في الذاكرة هو المشكلة الحقيقية وتحتاج `IEnumerable<T>` مع streaming أو paging. العلامة: loop بتقضي وقتها في المسح أو الإزاحة."
-                  }
+                  },
+                  "id": "list-t.a2"
                 }
               ]
             },
@@ -2285,10 +2285,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Generics tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "generics.b1",
                   "explain": {
                     "ar": "بتشيل الـboxing والـcasts لأنواع القيمة، فـ`List<int>` بتخزن أعداد صحيحة inline بدل كائنات معمولها box، وده بيقلل التخصيص ويسرّع المسار الساخن. وبتدي إعادة استخدام حقيقية بعقد الكومبايلر بيفرضه، وبتخلي الـruntime يخصص الكود لكل نوع قيمة فتبقى العمليات بسرعة النسخ المكتوبة يدوي. أمان النوع هو الفايدة الظاهرة؛ والأداء وإعادة الاستخدام هما اللي بيغيروا التصميم."
-                  }
+                  },
+                  "id": "generics.b1"
                 },
                 {
                   "level": "beginner",
@@ -2304,10 +2304,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Generics: can they predict what changes when it is used differently?"
                   },
-                  "id": "generics.b2",
                   "explain": {
                     "ar": "لأنواع المرجع، كل الـinstantiations بتشترك في تنفيذ واحد مترجم، لأن المرجع مرجع مهما كان بيشاور على إيه — `List<string>` و`List<object>` بيعيدوا استخدام نفس الكود الأصلي. ولأنواع القيمة الـJIT بيولّد نسخة مخصصة لكل نوع علشان العناصر تعيش inline بدون boxing، وعلشان كده الـgenerics على الـstructs سريعة وكمان ممكن تضيف حجم كود. وده كمان سبب إن النوع الـgeneric مش ممكن يكون له حالة ساكنة لكل instantiation من نوع مرجع، لكن بيكون له لكل نوع قيمة."
-                  }
+                  },
+                  "id": "generics.b2"
                 },
                 {
                   "level": "intermediate",
@@ -2323,10 +2323,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Generics in a real system, and the evidence they would trust."
                   },
-                  "id": "generics.i1",
                   "explain": {
                     "ar": "الـconstraints هي اللي بتخلي الكومبايلر يسمح بعمليات على `T`: `where T : class` بتسمح بمقارنات null ودلالة المرجع، و`where T : struct` بتدي نوع قيمة غير nullable ودلالة `default`، و`where T : new()` بتسمح بـ`new T()`، و`where T : IComparable<T>` بتخليك تنادي `CompareTo`. وبدون constraint، `T` معروف إنه `object` بس، فالجسم مش قادر يعمل حاجة تقريبًا. وهي وقت الترجمة بس — مش بتعمل تعدد أشكال وقت التشغيل، ومش بتقدر تقيّد على operators (إلا بـstatic abstract في C# 11+)."
-                  }
+                  },
+                  "id": "generics.i1"
                 },
                 {
                   "level": "intermediate",
@@ -2342,10 +2342,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Generics in a real system, and the evidence they would trust."
                   },
-                  "id": "generics.i2",
                   "explain": {
                     "ar": "لأن `T` مقيّد بـ`object` بس، و`==` operator ساكن لازم الكومبايلر يحله وقت الترجمة — ومفيش ضمان إن `T` معرّفه. الأداة الصح `EqualityComparer<T>.Default.Equals(a, b)`، اللي بتحل لـ`IEquatable<T>` لما تكون منفذة وبتتجنب الـboxing لأنواع القيمة، و`Comparer<T>.Default` للترتيب. وكتابة `a.Equals(b)` بتترجم لكن بتعمل boxing لأنواع القيمة ومش آمنة مع null."
-                  }
+                  },
+                  "id": "generics.i2"
                 },
                 {
                   "level": "advanced",
@@ -2361,10 +2361,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Generics: what they give up and the condition that flips the choice."
                   },
-                  "id": "generics.a1",
                   "explain": {
                     "ar": "نادرًا. الـrepository الـgeneric بيعبّر عن ميكانيكا التخزين (`Add` و`GetById` و`Query`) مش عن قصد الدومين، فكل مستدعي لازم يعرف نموذج الحفظ، وبيسرّب `IQueryable` أو سلوك EF علشان تفضل ميثودزه مفيدة. وكمان بيخفي إن الـaggregates المختلفة محتاجة استعلامات واستراتيجيات تحميل مختلفة. الـGenerics بتناسب البنية التحتية — كاش، serializer، نتيجة مقسّمة — أكتر بكتير من حدود الدومين."
-                  }
+                  },
+                  "id": "generics.a1"
                 },
                 {
                   "level": "advanced",
@@ -2380,10 +2380,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Generics: what they give up and the condition that flips the choice."
                   },
-                  "id": "generics.a2",
                   "explain": {
                     "ar": "`out T` معناها إن T بيخرج من الـinterface بس (`IEnumerable<out T>` و`IReadOnlyList<out T>`)، فـ`IEnumerable<string>` تنفع كـ`IEnumerable<object>` — آمن لأنك بتقرأ بس. و`in T` معناها إن T بيدخل بس (`IComparer<in T>` و`Action<in T>`)، فـ`IComparer<object>` تنفع كـ`IComparer<string>` — آمن لأن الكومبارر بيستهلك بس. القواعد موجودة لمنع الكتابات غير الآمنة: `IList<T>` invariant بالظبط لأنها بتقرأ وتكتب، وcovariance المصفوفات هي الثقب الشهير اللي بيرمي `ArrayTypeMismatchException` وقت التشغيل."
-                  }
+                  },
+                  "id": "generics.a2"
                 }
               ]
             },
@@ -2407,10 +2407,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Exception Handling tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "exception-handling.b1",
                   "explain": {
                     "ar": "ارمِ للحالات اللي المستدعي مش متوقعها بشكل معقول ومش قادر يكمل بعدها — ثوابت مكسورة، تبعيات مطلوبة ناقصة، حالة برنامج غير صحيحة — لأن الاستثناء بيوقف العملية ويفرض قرار. وارجّع نتيجة للنتائج المتوقعة الروتينية اللي المستدعي لازم يتعامل معاها أصلًا: فشل تحقق، «مش موجود»، فشل parse. الاختبار: هل المستدعي يقدر يفرّع عليها بمنطق في موقع النداء؟ لو أيوه، فالاستثناء مستخدم كتحكم في المسار."
-                  }
+                  },
+                  "id": "exception-handling.b1"
                 },
                 {
                   "level": "beginner",
@@ -2426,10 +2426,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Exception Handling: can they predict what changes when it is used differently?"
                   },
-                  "id": "exception-handling.b2",
                   "explain": {
                     "ar": "التجاهل الكامل بيخفي الباجات ويسيب النظام في حالة نصف مطبقة — العملية فشلت والمستدعي فاكرها نجحت، ومفيش log يشرح الفرق بعدين. والتكلفة وقت التشغيل هي فك الـstack مع التقاط الـstack trace، وده أغلى بمراتب من فرع عادي، وعلشان كده الاستثناءات ما تكونش المسار الطبيعي في loop ساخنة. لكن التكلفة مش الحجة الأساسية: الصحّة هي."
-                  }
+                  },
+                  "id": "exception-handling.b2"
                 },
                 {
                   "level": "intermediate",
@@ -2445,10 +2445,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Exception Handling in a real system, and the evidence they would trust."
                   },
-                  "id": "exception-handling.i1",
                   "explain": {
                     "ar": "تحقق عند الحدود وارجّع problem response بأخطاء الحقول (400) — دي نتيجة متوقعة مش استثناء. وجوه الدومين ارمِ لخرق الثوابت وسيب middleware واحدة لمعالجة الاستثناءات تترجمها لأكواد حالة (`NotFound` → 404، تعارض دومين → 409)، فمفيش كنترولر بيكرر try/catch. والاستثناءات غير المتوقعة تبقى 500 مع correlation id في الـlog، وممنوع رسالة الاستثناء تروح للعميل. القاعدة: مكان واحد بيحوّل الفشل لـHTTP، ومفيش نوع استثناء بيسرّب في عقد الـAPI."
-                  }
+                  },
+                  "id": "exception-handling.i1"
                 },
                 {
                   "level": "intermediate",
@@ -2464,10 +2464,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Exception Handling in a real system, and the evidence they would trust."
                   },
-                  "id": "exception-handling.i2",
                   "explain": {
                     "ar": "`throw;` بترمي نفس كائن الاستثناء وتحتفظ بالـstack trace الأصلي، فالـlog لسه بيوريك الفشل بدأ فين. و`throw ex;` بتصفّر الـstack trace للسطر الحالي، فبتدمّر الدليل اللي محتاجه — الفشل هيبان كأنه حصل في الـcatch. ولو محتاج تضيف سياق، لُفّه: `throw new OrderException(\"...\", ex);` بيحتفظ بالأصلي كـinner exception، وده اللي logger محترم بيطبعه."
-                  }
+                  },
+                  "id": "exception-handling.i2"
                 },
                 {
                   "level": "advanced",
@@ -2483,10 +2483,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Exception Handling: what they give up and the condition that flips the choice."
                   },
-                  "id": "exception-handling.a1",
                   "explain": {
                     "ar": "بس لما المستدعين يعملوا catch للفئات بشكل مختلف فعلًا. `DomainException` أساسية مع كام نوع معبّر (`NotFoundException` و`ConflictException` و`ValidationException`) تستحق، لأن الـmiddleware بتحوّل كل واحد لكود حالة. أما نوع لكل رسالة أو لكل خدمة فده ضجيج: محدش بيمسكه تحديدًا، والهرمية بتبقى enum أخطاء تانية محدش بيصونها. الاختبار: هل فيه catch في مكان ما هيكتب اسم النوع ده؟"
-                  }
+                  },
+                  "id": "exception-handling.a1"
                 },
                 {
                   "level": "advanced",
@@ -2502,10 +2502,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Exception Handling: what they give up and the condition that flips the choice."
                   },
-                  "id": "exception-handling.a2",
                   "explain": {
                     "ar": "استخدم `TryX` لما الفشل يكون نتيجة طبيعية متكررة والمستدعي بيتعامل معاها في نفس المكان: تحليل إدخال المستخدم، البحث عن مفتاح اختياري، تحويل الأنواع. فرق التكلفة كبير لأن الاستثناء بيفك الـstack ويلتقط trace، بينما `bool` مع `out` تكلفتها فرع. واستخدم الاستثناءات لما الفشل نادر ومعناه «قف»: إعدادات مطلوبة ناقصة، ثابت مكسور، تبعية مش قابلة للوصول. وما تصممش `TryX` لكل حاجة كمان — `TryX` فشلها معناه باج بيخفي الباج."
-                  }
+                  },
+                  "id": "exception-handling.a2"
                 }
               ]
             },
@@ -2529,10 +2529,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of try / catch / finally tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "try-catch-finally.b1",
                   "explain": {
                     "ar": "أول `catch` مطابق بيشتغل، وبعده `finally` مع فك البلوك — سواء الـtry خلص طبيعي أو رمى أو رجع بدري. و`finally` بتضمن التنفيذ إلا لو العملية ماتت (stack overflow أو `Environment.FailFast` أو kill signal)، وعلشان كده مكانها الصح تحرير الموارد ومكانها الغلط منطق مش مسموح يضيع. والبلوكات المتداخلة بتشتغل من الداخل للخارج: `finally` الداخلية قبل `catch` الخارجية."
-                  }
+                  },
+                  "id": "try-catch-finally.b1"
                 },
                 {
                   "level": "beginner",
@@ -2548,10 +2548,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind try / catch / finally: can they predict what changes when it is used differently?"
                   },
-                  "id": "try-catch-finally.b2",
                   "explain": {
                     "ar": "لأن `finally` بتشتغل وممكن يكون فيه استثناء طاير أصلًا، وأي استثناء جديد منها بيحل محل الأصلي — فتخسر السبب الحقيقي وتفضل بواحد مضلل. و`return` جوه `finally` أسوأ: بيبلع الاستثناء بالكامل، فالمستدعي بيشوف نجاح. خلّي `finally` للتنظيف بس، وممنوع ترمي منها."
-                  }
+                  },
+                  "id": "try-catch-finally.b2"
                 },
                 {
                   "level": "intermediate",
@@ -2567,10 +2567,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on try / catch / finally in a real system, and the evidence they would trust."
                   },
-                  "id": "try-catch-finally.i1",
                   "explain": {
                     "ar": "الفلتر بيتقيّم قبل فك الـstack، فلو رجّع false الاستثناء بيكمل كأنك ما مسكتهوش — والـstack trace الأصلي بيفضل سليم وبتتجنب حكاية الـcatch والرمي. علشان كده مثالية لـ«امسك بس لما يكون بتاعي»: افحص كود خطأ أو tenant أو HTTP status أو flag، وسيب الباقي يعدي زي ما هو. وتقدر كمان تعمل log في فلتر من غير ما تمسك، وده الطريقة الوحيدة تسجّل استثناء وتسيبه يكمل من غير تغيير."
-                  }
+                  },
+                  "id": "try-catch-finally.i1"
                 },
                 {
                   "level": "intermediate",
@@ -2586,10 +2586,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on try / catch / finally in a real system, and the evidence they would trust."
                   },
-                  "id": "try-catch-finally.i2",
                   "explain": {
                     "ar": "قبل. الـ`using` بتتحول لـ`try/finally` متداخلة، فالـ`finally` الداخلية (اللي بتنادي `Dispose`) بتشتغل والاستثناء بيخرج من بلوك الـusing، وبعدها بس الـ`catch` الخارجي بيشوفه. وده يهم لما الـhandler يفحص حالة كان الكائن المتحرر بيملكها، أو لما التحرير نفسه يفشل — هتشوف استثناء التحرير مش الأصلي لو `Dispose` رمى."
-                  }
+                  },
+                  "id": "try-catch-finally.i2"
                 },
                 {
                   "level": "advanced",
@@ -2605,10 +2605,10 @@
                   "probe": {
                     "en": "Listening for the cost side of try / catch / finally: what they give up and the condition that flips the choice."
                   },
-                  "id": "try-catch-finally.a1",
                   "explain": {
                     "ar": "عالج لما الطبقة دي تقدر تحل المشكلة فعلًا والمستدعي مش محتاج يعرف — retry نجح، cache miss اتملى. ولفّ لما تضيف معنى المستدعي محتاجه (`PaymentException` حوالين فشل مزود) ومرّر الأصلي دايمًا كـinner exception. وممنوع تسجّل وترمي في كل طبقة: نفس الخطأ بيتسجل خمس مرات برسائل مختلفة والحقيقي بيتدفن؛ سجّل مرة واحدة عند الحد اللي يعرف سياق الطلب."
-                  }
+                  },
+                  "id": "try-catch-finally.a1"
                 },
                 {
                   "level": "advanced",
@@ -2624,10 +2624,10 @@
                   "probe": {
                     "en": "Listening for the cost side of try / catch / finally: what they give up and the condition that flips the choice."
                   },
-                  "id": "try-catch-finally.a2",
                   "explain": {
                     "ar": "مع `await` الاستثناء بيترمى عند نقطة الـawait مع الحفاظ على الـstack trace، فـtry/catch العادي بيشتغل كأن الكود متزامن. ومع `Task.WhenAll` بتاخد أول استثناء (في .NET Core) والباقي بيتلاحظ داخليًا؛ ومع fire-and-forget (`Task.Run` بدون await أو `async void`) محدش بيلاحظ الفشل وبيظهر بعدين كـunobserved-task أو بيوقع العملية — علشان كده fire-and-forget محتاج try/catch وlog صريحين جوه الـtask."
-                  }
+                  },
+                  "id": "try-catch-finally.a2"
                 }
               ]
             },
@@ -2651,10 +2651,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Delegates tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "delegates.b1",
                   "explain": {
                     "ar": "الـdelegate مرجع آمن النوع لميثود: بيحمل النسخة الهدف ومؤشر الميثود، فتقدر تمرر سلوك كقيمة وتناديه بعدين. والـinterface عقد على نوع: التنفيذ عايش في الكائن وإنت بتمرر الكائن. والـdelegates أخف لحقن سلوك لمرة واحدة (callback، selector) وتقدر تكون multicast — نسخة واحدة تحمل كذا ميثود — بينما الـinterfaces بتعبّر عن هوية وعمر وبتدعم أكتر من عضو."
-                  }
+                  },
+                  "id": "delegates.b1"
                 },
                 {
                   "level": "beginner",
@@ -2670,10 +2670,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Delegates: can they predict what changes when it is used differently?"
                   },
-                  "id": "delegates.b2",
                   "explain": {
                     "ar": "قائمة النداء بتشتغل بترتيب الاشتراك؛ والقيمة الراجعة هي آخر handler رجّعها، وكل اللي قبلها بيتشال — علشان كده الـmulticast منطقي لشغل زي `void` (events) ومش لـ`Func`. ولو handler رمى، السلسلة بتتوقف عنده: اللي بعده مش بيشتغل والاستثناء بيعدي، فمشترك فاشل واحد بيمنع الباقي من الإشعار."
-                  }
+                  },
+                  "id": "delegates.b2"
                 },
                 {
                   "level": "intermediate",
@@ -2689,10 +2689,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Delegates in a real system, and the evidence they would trust."
                   },
-                  "id": "delegates.i1",
                   "explain": {
                     "ar": "الناشر بيمسك مرجع لكل مشترك عبر قائمة النداء، فالمشترك اللي انتهت فايدته بيفضل حيّ بقدر عمر الناشر — وناشر طويل العمر (singleton أو خدمة ساكنة) بيمسك مشتركين قصيري العمر (صفحة، scope طلب) للأبد. امنعه بإلغاء الاشتراك في `Dispose`، أو weak events لسيناريوهات المراقبة، أو ربط الاشتراك بنفس عمر الناشر. والباج مش بيبان غير لما الذاكرة تزيد أو الـcallbacks تتكرر."
-                  }
+                  },
+                  "id": "delegates.i1"
                 },
                 {
                   "level": "intermediate",
@@ -2708,10 +2708,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Delegates in a real system, and the evidence they would trust."
                   },
-                  "id": "delegates.i2",
                   "explain": {
                     "ar": "`Func` بترجّع قيمة، و`Action` بترجّع void، و`Predicate` مجرد `Func<T,bool>` باسم — التلاتة كود مترجم تناديه مباشرة. و`Expression<Func<T,bool>>` وصف للكود كشجرة بيانات: مش قابل للتنفيذ، لكنه قابل للفحص، وده بالظبط اللي الـORM محتاجه ليترجم اللامبدا لـSQL. علشان كده `IQueryable.Where` بتاخد expression و`IEnumerable.Where` بتاخد `Func` — نفس نص اللامبدا، ميكانيزمين مختلفين تمامًا."
-                  }
+                  },
+                  "id": "delegates.i2"
                 },
                 {
                   "level": "advanced",
@@ -2727,10 +2727,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Delegates: what they give up and the condition that flips the choice."
                   },
-                  "id": "delegates.a1",
                   "explain": {
                     "ar": "الـcapture لمتغير محلي أو `this` بيخلي الكومبايلر يولّد display class تحمل المتغيرات المأسورة وتخصّص نسخة منها كل نداء، بالإضافة لكائن delegate — فاللامبدا في loop بتخصّص في كل دورة. تجنبها برفع اللامبدا بره الـloop، أو جعلها `static` (static lambdas في C# 9 مش بتأسر، فالكومبايلر مش بيخصّص closure)، أو تمرير الحالة كباراميترات، أو استخدام `for` عادي بكود مباشر في أسخن مسار."
-                  }
+                  },
+                  "id": "delegates.a1"
                 },
                 {
                   "level": "advanced",
@@ -2746,10 +2746,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Delegates: what they give up and the condition that flips the choice."
                   },
-                  "id": "delegates.a2",
                   "explain": {
                     "ar": "لما الناشر محتاج يعرف النتيجة — الـevent مش بترجّع قيمة ومش بتفشّل العملية ومش بتقولك هل حد تعامل معاها. ولما الترتيب أو التسليم لازم يكون مضمون، أو الـhandlers ما تعملش block للناشر، أو فشل جوه handler ما يأثرش على الناشر: كل دي بتشاور على queue أو mediator أو نداء صريح. والـevents كمان أداة غلط لشكل طلب/رد، وبتخفي الارتباط: الناشر مش عارف إيه اللي بيشتغل لما يطلق."
-                  }
+                  },
+                  "id": "delegates.a2"
                 }
               ]
             },
@@ -2773,10 +2773,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Events tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "events.b1",
                   "explain": {
                     "ar": "بتقيّد الوصول: بره الكلاس المعرّف تقدر تشترك (`+=`) وتلغي (`-=`) بس، فمحدش تاني يقدر يطلق الـevent أو يستبدل قائمة الـhandlers أو يخليها null. وdelegate field عام بيخلي أي مستدعي يطلق الـevent بتاعك أو يمسح مشتركيك، فبيحوّل الإشعار لريموت كنترول عام. وكمان `event` بتوضح النية — ده إشعار ناس بتسمعه، مش callback إنت بتقبله."
-                  }
+                  },
+                  "id": "events.b1"
                 },
                 {
                   "level": "beginner",
@@ -2792,10 +2792,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Events: can they predict what changes when it is used differently?"
                   },
-                  "id": "events.b2",
                   "explain": {
                     "ar": "لأن الكومبايلر بيولّد حقل خلفي بـ`add`/`remove` افتراضيين النوع المعرّف بس يقدر يناديهم — أما الحقل الخام فأي كود يقدر يسند `MyEvent = null` ويلغي اشتراك الكل بصمت، أو يطلقه بباراميترات ملفقة، أو يشغّل handlers على thread مش المفروض. وكمان بيكسر أمان الـthreads: `+=` على حقل خام مش ذري مع القراءة، بينما accessors المولّدة بتستخدم `Interlocked`."
-                  }
+                  },
+                  "id": "events.b2"
                 },
                 {
                   "level": "intermediate",
@@ -2811,10 +2811,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Events in a real system, and the evidence they would trust."
                   },
-                  "id": "events.i1",
                   "explain": {
                     "ar": "ده توقيع الـevent الكلاسيكي في .NET: الناشر بيبعت نفسه علشان الـhandlers تعرف المصدر، وsubclass من `EventArgs` بيحمل البيانات. النهارده تستخدم `EventHandler<TEventArgs>` لبيانات محددة النوع أو delegate مخصص (`Action<OrderPlaced>`)، لأن `object sender` بيجبرك على casts ومش بيقول حاجة عن الـevent. ولاتجاه أحداث الدومين، payload من نوع record واضح أكتر من `EventArgs` وبيشتغل مع pattern matching."
-                  }
+                  },
+                  "id": "events.i1"
                 },
                 {
                   "level": "intermediate",
@@ -2830,10 +2830,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Events in a real system, and the evidence they would trust."
                   },
-                  "id": "events.i2",
                   "explain": {
                     "ar": "السباق الكلاسيكي: تفحص `MyEvent != null` وبعدها تنادي، لكن بين الفحص والنداء thread تاني بيشيل آخر handler فيبقى الحقل null وترمي `NullReferenceException`. الحل تنسخ لمتغير محلي (`var handler = MyEvent; handler?.Invoke(...)`)، فالقراءة ذرية والنداء مستقر. وخد بالك إن `?.Invoke` لوحده بيقرأ الحقل مرة واحدة فهو آمن كمان — الخطر بس في نمط الفحص ثم النداء المنفصلين."
-                  }
+                  },
+                  "id": "events.i2"
                 },
                 {
                   "level": "advanced",
@@ -2849,10 +2849,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Events: what they give up and the condition that flips the choice."
                   },
-                  "id": "events.a1",
                   "explain": {
                     "ar": "الـevent في نفس العملية ومتزامن وغير مرتب وغير مراقب: الناشر بيطلق ومش عارف ولا مهتم بإيه اللي بيحصل. و`IObserver<T>` بيضيف مقبض اشتراك رسمي وقابل للتحرير، وده يناسب تدفقات إشعارات لها عمر. والـmessage bus بيضيف فصل وتسليم مضمون وإعادة محاولة وتسليم بين عمليات، بثمن بنية تحتية واتساق نهائي. اختار حسب اللي محتاج تضمنه: لا حاجة (event)، اشتراك آمن العمر (observer)، تسليم (bus)."
-                  }
+                  },
+                  "id": "events.a1"
                 },
                 {
                   "level": "advanced",
@@ -2868,10 +2868,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Events: what they give up and the condition that flips the choice."
                   },
-                  "id": "events.a2",
                   "explain": {
                     "ar": "لأن مسار التحكم ضمني: ميثود بتبان بتعمل حاجة لكنها بتطلق عدد غير معروف من الـhandlers بترتيب غير معروف، والـstack trace بيوريك المتصل المباشر بس. والفشل جوه handler غالبًا مش بيظهر حيث الـevent اتطلق. خليها قابلة للتتبع بـlog صريح للنشر والمعالجة مع correlation id، وmediator مركزي للdispatch فتقدر تسرد الـhandlers، وترتيب حتمي حيث يهم، وخلّي الـhandlers صغيرة بأسماء واضحة."
-                  }
+                  },
+                  "id": "events.a2"
                 }
               ]
             },
@@ -2895,10 +2895,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Lambda Expressions tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "lambda.b1",
                   "explain": {
                     "ar": "دالة مجهولة مكتوبة inline بيحوّلها الكومبايلر إما لميثود + نسخة delegate (لـ`Func`/`Action`) أو لشجرة تعبير (لما النوع الهدف `Expression<...>`). الميثود بتتولّد في كلاس مخفي، ولو اللامبدا بتأسر متغيرات فالكلاس ده كمان بيحمل الحالة المأسورة. يعني «inline» دي صياغة مش صفر تكلفة — التكلفة بتعتمد على اللي بتأسره والنوع الهدف."
-                  }
+                  },
+                  "id": "lambda.b1"
                 },
                 {
                   "level": "beginner",
@@ -2914,10 +2914,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Lambda Expressions: can they predict what changes when it is used differently?"
                   },
-                  "id": "lambda.b2",
                   "explain": {
                     "ar": "بتأسر *المتغير* مش قيمته الحالية: الـclosure بيقرأ المتغير وقت التشغيل، فلامبدا اتعملت في loop بتشوف آخر قيمة لو اتنفذت بعدين. متغير التكرار في `foreach` بقى لكل دورة من C# 5، لكن عدّاد `for` متغير واحد وبيأسر القيمة النهائية. وأسر `this` مفاجأة تانية — بيخلي الكائن كله حيّ بقدر عمر الـdelegate، وده واحد من طرق تسريب الـevent handlers."
-                  }
+                  },
+                  "id": "lambda.b2"
                 },
                 {
                   "level": "intermediate",
@@ -2933,10 +2933,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Lambda Expressions in a real system, and the evidence they would trust."
                   },
-                  "id": "lambda.i1",
                   "explain": {
                     "ar": "لو اللامبدا بتأسر أي حاجة من الـloop، كل دورة بتخصّص كائن closure + delegate — 100 ألف تخصيص الـGC لازم ينضفهم، وده بيظهر كضغط gen0 وCPU. الحلول: ارفع اللامبدا بره الـloop لو مش بتأسر متغير الـloop، أو علّمها `static` فالكومبايلر يرفض الأسر وميخصّصش حاجة، أو شيل اللامبدا واكتب جسم الـloop مباشرة في أسخن مسار. ولو بتأسر متغير الـloop بس، مرّر القيمة كباراميتر لـstatic local function."
-                  }
+                  },
+                  "id": "lambda.i1"
                 },
                 {
                   "level": "intermediate",
@@ -2952,10 +2952,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Lambda Expressions in a real system, and the evidence they would trust."
                   },
-                  "id": "lambda.i2",
                   "explain": {
                     "ar": "EF Core محتاج شجرة تعبير ليترجم الشرط لـSQL؛ والـ`Func` كود مترجم أصلًا، فالاستعلام مش قادر يترجمه وإما يرمي أو بيسحب الجدول كله للذاكرة ويفلتر في العميل بصمت — باج «ليه الاستعلام ده بطيء» الشهير. خلّي نوع الباراميتر `Expression<Func<T,bool>>` في واجهات الـrepository والـspecification، ومتعملش تحويل expression لـ`Func` (`.Compile()` أو `.AsEnumerable()`) قبل الفلترة."
-                  }
+                  },
+                  "id": "lambda.i2"
                 },
                 {
                   "level": "advanced",
@@ -2971,10 +2971,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Lambda Expressions: what they give up and the condition that flips the choice."
                   },
-                  "id": "lambda.a1",
                   "explain": {
                     "ar": "اللامبدا لتمرير سلوك كقيمة لميثود تانية؛ دي الشكل الصح لـLINQ والـcallbacks، وهي اللي ممكن تخصّص closure. والـlocal function لمساعد داخل ميثود واحدة ممكن يحتاج recursion أو باراميترات `ref` وبيتجنب تخصيص delegate تمامًا. والـprivate method لأي حاجة معاد استخدامها أو بتتختبر مباشرة أو طويلة تستاهل اسم في سطح الكلاس. اختار الأقل قوة اللي يشتغل: method ثم local function ثم lambda."
-                  }
+                  },
+                  "id": "lambda.a1"
                 },
                 {
                   "level": "advanced",
@@ -2990,10 +2990,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Lambda Expressions: what they give up and the condition that flips the choice."
                   },
-                  "id": "lambda.a2",
                   "explain": {
                     "ar": "لما تكبر عن كام سطر وتبقى ميثود مخفية جوه نداء، أو تتداخل تلات مستويات فيبقى ترتيب العمليات غير مقروء، أو تأسر حالة متغيرة بتتغير بعيد عن مكان تنفيذها، أو لما الـstack trace الوحيد اللي تجيبه `<>c__DisplayClass0_0`. سلاسل LINQ الطويلة بلامبدات كل واحدة بتعمل كذا حاجة هي الحالة المعتادة: قسّمها خطوات مسمّاة، أو استخرج ميثود اسمها يقول معنى الخطوة."
-                  }
+                  },
+                  "id": "lambda.a2"
                 }
               ]
             },
@@ -3017,10 +3017,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of LINQ tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "linq.b1",
                   "explain": {
                     "ar": "LINQ مجموعة operators على التسلسلات. على `IEnumerable<T>` بتشغّل delegates مترجمة في الذاكرة، عنصر ورا عنصر؛ وعلى `IQueryable<T>` بتبني شجرة تعبير بيترجمها مزود (EF Core مثلًا) للغة الهدف، عادةً SQL، وبتشتغل بعيد. نفس الصياغة، ميكانيزم مختلف تمامًا — علشان كده operator تافه في الذاكرة ممكن يكون غير قابل للترجمة في قاعدة البيانات."
-                  }
+                  },
+                  "id": "linq.b1"
                 },
                 {
                   "level": "beginner",
@@ -3036,10 +3036,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind LINQ: can they predict what changes when it is used differently?"
                   },
-                  "id": "linq.b2",
                   "explain": {
                     "ar": "الـoperators بترجّع وصف استعلام، ومفيش حاجة بتشتغل غير لما حد يعدّدها (`foreach` أو `ToList` أو `Count` أو `First`). ده اللي بيسمح بالتركيب وبيخلي المزود يترجم الاستعلام كله مرة واحدة. والباجات اللي بيسببها: إعادة التعداد (الاستعلام بيشتغل تاني، ضعف التكلفة أو نتيجة مختلفة لو البيانات اتغيرت)، و`DbConnection` اتحرر قبل ما الاستعلام يشتغل، والمتغيرات المأسورة بتاخد قيمتها وقت التنفيذ مش وقت الإنشاء."
-                  }
+                  },
+                  "id": "linq.b2"
                 },
                 {
                   "level": "intermediate",
@@ -3055,10 +3055,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on LINQ in a real system, and the evidence they would trust."
                   },
-                  "id": "linq.i1",
                   "explain": {
                     "ar": "نفّذها مرة واحدة عند النقطة اللي تعرف فيها إنك محتاج البيانات — `ToList()` أو `ToArray()` — ومرّر الليست دي، خصوصًا عبر حدود الميثودز حيث باراميتر `IEnumerable<T>` بيدعي كل مستهلك يعدّد تاني. خُد بالك من `Any()` وبعده `Count()` وبعده loop على نفس الاستعلام، ومن إرجاع `IEnumerable<T>` من repository والمستدعي هيكرر التعداد. التكلفة snapshot؛ والفايدة رحلة واحدة ونتائج مستقرة."
-                  }
+                  },
+                  "id": "linq.i1"
                 },
                 {
                   "level": "intermediate",
@@ -3074,10 +3074,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on LINQ in a real system, and the evidence they would trust."
                   },
-                  "id": "linq.i2",
                   "explain": {
                     "ar": "كل operator بيضيف نداء delegate وأغلبها بتخصّص كائن iterator، فسلسلة على مليون عنصر بتعمل تخصيص وضغط indirection حقيقي؛ والclosures والـboxing بيزيدوا. في مسار ساخن مقيس، بدّل السلسلة بـ`for` عادي على array أو `List<T>` (أو `Span<T>`/`CollectionsMarshal` لما يهم)، أو على الأقل اجمع كذا operator في مرور واحد. وما تعملش ده استباقيًا: قيس الأول، لأن LINQ عادةً سريع كفاية والنسخة بالـloop أقل قابلية للقراءة."
-                  }
+                  },
+                  "id": "linq.i2"
                 },
                 {
                   "level": "advanced",
@@ -3093,10 +3093,10 @@
                   "probe": {
                     "en": "Listening for the cost side of LINQ: what they give up and the condition that flips the choice."
                   },
-                  "id": "linq.a1",
                   "explain": {
                     "ar": "الاتنين بيترجموا لنفس النداءات، فالاختيار قابلية قراءة. صياغة الاستعلام أوضح للـjoins وأكتر من `from` و`let`، حيث النية عبارة شبه SQL؛ وصياغة الميثودز أكثر إحكامًا لسلسلة بسيطة وهي الخيار الوحيد لعمليات ملهاش كلمة مفتاحية (`Distinct` و`Take` و`AsNoTracking`). خلط الصياغتين في سلسلة واحدة هو المشكلة الحقيقية، فاختار لكل تعبير وخلّيه متسق في الميثود."
-                  }
+                  },
+                  "id": "linq.a1"
                 },
                 {
                   "level": "advanced",
@@ -3112,10 +3112,10 @@
                   "probe": {
                     "en": "Listening for the cost side of LINQ: what they give up and the condition that flips the choice."
                   },
-                  "id": "linq.a2",
                   "explain": {
                     "ar": "لما تحتاج تحكم في SQL المولّد وشكل خطة الاستعلام، أو لما العملية لها آثار جانبية (`Select` بيكتب أو بينادي خدمة باج مستني يحصل)، أو لما الأداء مقيس والتجريد بيكلّف أكتر ما بيوفّر، أو لما الاستعلام معقد لدرجة إن stored procedure أو view بيوضحه أكتر. وكمان لما البيانات مش مناسبة لنموذج «تسلسل عناصر» أصلًا — التحديثات المبنية على مجموعات والعمليات الجماعية والتجميع المتدفق بتتعبّر مباشرة أوضح."
-                  }
+                  },
+                  "id": "linq.a2"
                 }
               ]
             },
@@ -3139,10 +3139,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of IEnumerable vs IQueryable tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "ienumerable-vs-iqueryable.b1",
                   "explain": {
                     "ar": "`IEnumerable<T>` تسلسل بتعدده في الذاكرة: الـoperators بتاخد delegates مترجمة وبتشتغل على كائنات محمّلة بالفعل. و`IQueryable<T>` بيحمل شجرة تعبير ومزود، فالـoperators بتبني وصف استعلام والمزود بيترجمه — لـEF Core إلى SQL بينفذه السيرفر. و`IQueryable<T>` بيورث `IEnumerable<T>`، وده بالظبط سبب الخلط: نفس نص اللامبدا معناه «نفّذ ده في الذاكرة» أو «ترجم ده لـSQL» حسب النوع الساكن."
-                  }
+                  },
+                  "id": "ienumerable-vs-iqueryable.b1"
                 },
                 {
                   "level": "beginner",
@@ -3158,10 +3158,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind IEnumerable vs IQueryable: can they predict what changes when it is used differently?"
                   },
-                  "id": "ienumerable-vs-iqueryable.b2",
                   "explain": {
                     "ar": "التحول بيحصل عند أي نداء بيجبر التعداد — `ToList` أو `ToArray` أو `AsEnumerable` أو `First` أو `Count` أو `AsAsyncEnumerable` — وكل حاجة بعد النقطة دي LINQ to Objects على الصفوف اللي اتجابت بالفعل. الأعراض: استعلام سريع للفلتر اللي كتبته لكن بيرجّع صفوف أكتر بكتير مما تستخدم، فتشوف ذاكرة عالية ومرور شبكة عالي وخطة بتوري scan بدون شرط. نقل الـ`Where` قبل التحميل عادةً هو الحل كله."
-                  }
+                  },
+                  "id": "ienumerable-vs-iqueryable.b2"
                 },
                 {
                   "level": "intermediate",
@@ -3177,10 +3177,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on IEnumerable vs IQueryable in a real system, and the evidence they would trust."
                   },
-                  "id": "ienumerable-vs-iqueryable.i1",
                   "explain": {
                     "ar": "التركيب قوي، لكنك بتسرّب مزود الحفظ لكل مستدعي: يستخدموا operators مش قابلة للترجمة (بترمي وقت التشغيل)، أو فلتر بيمنع استخدام الفهرس، أو صفحة بدون ترتيب (نتائج غير حتمية)، أو تحميل الجدول كله. وكمان مش قادر تبدّل التنفيذ بكاش أو نداء HTTP، لأن العقد «استعلام الـORM بيفهمه». لو لازم تركيب، ارجّع `IQueryable` من طبقة specification ضيقة مش من repository عام، وخلّي عدد الأماكن اللي بتلمسه صغير."
-                  }
+                  },
+                  "id": "ienumerable-vs-iqueryable.i1"
                 },
                 {
                   "level": "intermediate",
@@ -3196,10 +3196,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on IEnumerable vs IQueryable in a real system, and the evidence they would trust."
                   },
-                  "id": "ienumerable-vs-iqueryable.i2",
                   "explain": {
                     "ar": "لأن المزود بيترجم اللي بيفهمه بس: operators معروفة، وخصائص، وتعبيرات بسيطة. نداء لميثود بتاعتك مفيش له مقابل في SQL، فـEF Core بيرمي «could not be translated» (أو في إصدارات أقدم كان بيفلتر في العميل بصمت). مع `IEnumerable` اللامبدا كود مترجم وبتشتغل في الذاكرة، فأي C# بيشتغل. الحل: إما تعبّر عن المنطق بشكل قابل للترجمة (ضمّن الشرط، استخدم دالة مدعومة)، أو تجيب مجموعة أضيق الأول وبعدين تفلتر في الذاكرة بوعي."
-                  }
+                  },
+                  "id": "ienumerable-vs-iqueryable.i2"
                 },
                 {
                   "level": "advanced",
@@ -3215,10 +3215,10 @@
                   "probe": {
                     "en": "Listening for the cost side of IEnumerable vs IQueryable: what they give up and the condition that flips the choice."
                   },
-                  "id": "ienumerable-vs-iqueryable.a1",
                   "explain": {
                     "ar": "لما المستدعي محتاج يركّب فعلًا — paging وsorting وfiltering مبنيين على طلب، أو طبقة تقارير بتبني استعلامات من أجزاء — ولما الطبقة داخلية في نفس الـbounded context، فالتسريب مش بيعدي حدود. ومش مبرر عبر حدود خدمة، ولا في API عام، ولا حيث المستدعين ممكن يستخدموا كاش. والحل الوسط كائن specification بيوصف الفلتر وبيتطبق جوه طبقة البيانات، فبيحافظ على التركيب بدون تعريض المزود."
-                  }
+                  },
+                  "id": "ienumerable-vs-iqueryable.a1"
                 },
                 {
                   "level": "advanced",
@@ -3234,10 +3234,10 @@
                   "probe": {
                     "en": "Listening for the cost side of IEnumerable vs IQueryable: what they give up and the condition that flips the choice."
                   },
-                  "id": "ienumerable-vs-iqueryable.a2",
                   "explain": {
                     "ar": "ابدأ بـ`IQueryable` وقيس: هو الافتراضي القابل للصيانة وكاش استعلامات EF بيتعامل مع الأشكال المتكررة. انتقل لـcompiled query لما نفس الاستعلام يتنفذ بمعدل عالي وتقدر تقيس تكلفة الترجمة؛ وانتقل لـ`FromSql`/Dapper لما الاستعلام يحتاج ميزات SQL مش بتتعبّر كويس في EF (window functions، hints، CTEs معقدة) أو لما تحتاج تحكم دقيق في الخطة. تكلفة SQL المباشر إنك تخسر أمان النوع ومساعدة إعادة الهيكلة ونقل المزود، فلازم تكون قرار مقيس مش تفضيل أسلوب."
-                  }
+                  },
+                  "id": "ienumerable-vs-iqueryable.a2"
                 }
               ]
             },
@@ -3261,10 +3261,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Deferred vs Immediate Execution tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "deferred-vs-immediate.b1",
                   "explain": {
                     "ar": "الـoperators المؤجلة (`Where` و`Select` و`OrderBy` و`Take` و`GroupBy` و`Join`) بتبني استعلام وبترجّع تسلسل من غير ما تلمس البيانات. والفورية بترجّع قيمة واحدة أو مجموعة محمّلة (`ToList` و`ToArray` و`Count` و`Sum` و`First` و`Any` و`All`) وبتجبر التنفيذ عند النقطة دي. القاعدة السريعة: لو نوع الرجوع `IEnumerable<T>` أو `IQueryable<T>`، فمفيش حاجة اشتغلت لسه."
-                  }
+                  },
+                  "id": "deferred-vs-immediate.b1"
                 },
                 {
                   "level": "beginner",
@@ -3280,10 +3280,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Deferred vs Immediate Execution: can they predict what changes when it is used differently?"
                   },
-                  "id": "deferred-vs-immediate.b2",
                   "explain": {
                     "ar": "النتيجة وقت التعداد مش وقت الإنشاء — الاستعلام وصف مش snapshot. علشان كده استعلام مبني جوه loop على مجموعة بتتغير ممكن يرجّع نتائج مختلفة كل دورة، وعلشان كده استعلام مبني قبل `SaveChanges` بيعكس الحالة المحفوظة بعده. لو محتاج snapshot، حمّله صراحة عند النقطة اللي تقصدها."
-                  }
+                  },
+                  "id": "deferred-vs-immediate.b2"
                 },
                 {
                   "level": "intermediate",
@@ -3299,10 +3299,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Deferred vs Immediate Execution in a real system, and the evidence they would trust."
                   },
-                  "id": "deferred-vs-immediate.i1",
                   "explain": {
                     "ar": "دوّر على باراميتر `IEnumerable<T>` أو متغير استعلام مستخدم أكتر من مرة في نفس الميثود — `if (items.Any())` وبعده `foreach`، أو `Count()` وبعده loop، أو نفس الاستعلام بيتمرر لمساعدين. كل استخدام بيعيد التنفيذ: رحلتين لقاعدة البيانات، أو مسح كامل تاني، والمرورين ممكن يشوفوا بيانات مختلفة. أصلحه بتحميله مرة واحدة في `List<T>` في أول الميثود واستخدامها، وتغيير توقيعات الميثودز لـ`IReadOnlyList<T>` حيث المستدعي متوقع يعدّد أكتر من مرة."
-                  }
+                  },
+                  "id": "deferred-vs-immediate.i1"
                 },
                 {
                   "level": "intermediate",
@@ -3318,10 +3318,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Deferred vs Immediate Execution in a real system, and the evidence they would trust."
                   },
-                  "id": "deferred-vs-immediate.i2",
                   "explain": {
                     "ar": "لأن الاستعلام محتاج الـcontext علشان يتنفذ، والـcontext اتحرر قبل التعداد — الشكل الكلاسيكي ميثود repository بترجّع `IQueryable` أو `IEnumerable` بإسقاط مؤجل من جوه `using (var db = ...)` والمستدعي بيعدده بعدين. كائن الاستعلام عاش، لكن تبعيته ماتت. أصلحه بالتحميل جوه النطاق اللي بيملك الـcontext، وده كمان سبب إن إرجاع `IQueryable` عبر حدود خدمة خطر."
-                  }
+                  },
+                  "id": "deferred-vs-immediate.i2"
                 },
                 {
                   "level": "advanced",
@@ -3337,10 +3337,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Deferred vs Immediate Execution: what they give up and the condition that flips the choice."
                   },
-                  "id": "deferred-vs-immediate.a1",
                   "explain": {
                     "ar": "قرر حسب الحد: حمّل في الطبقة اللي تعرف البيانات هتُستخدم إزاي، ومتعبرش باستعلام مؤجل حدود الملكية (context متحرر، اتصال مقفول، خدمة تانية). جوه ميثود واحدة، فضل مؤجل لحد ما تعرف الشكل اللي محتاجه — فقاعدة البيانات تعمل الفلترة. وأول ما تعرف إنك محتاج المجموعة كلها، خدها في رحلة واحدة بدل تلات، واعمل paging لما المجموعة تكبر لدرجة إن الذاكرة تهم."
-                  }
+                  },
+                  "id": "deferred-vs-immediate.a1"
                 },
                 {
                   "level": "advanced",
@@ -3356,10 +3356,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Deferred vs Immediate Execution: what they give up and the condition that flips the choice."
                   },
-                  "id": "deferred-vs-immediate.a2",
                   "explain": {
                     "ar": "جسم الـiterator مش بيشتغل وقت النداء — بيشتغل مع كل `MoveNext`، فالـ`using` جوه الـiterator بيتفتح بتأجيل وبيتقفل بس لما التعداد يكمل أو الـenumerator يتحرر. ولو المستدعي خرج من الـloop بدري ورمى الـenumerable، التنظيف ممكن ما يحصلش أبدًا؛ ولو المورد اتصال، بيفضل مفتوح. أصلحه بالتحميل جوه الميثود (ارجّع `List<T>`)، أو بجعل تحرير المستدعي صريح بـ`foreach` على نوع بينفّذ `IDisposable`، أو بخلّي المورد مملوك للمستدعي وبيتمرر له."
-                  }
+                  },
+                  "id": "deferred-vs-immediate.a2"
                 }
               ]
             },
@@ -3383,10 +3383,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Extension Methods tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "extension-methods.b1",
                   "explain": {
                     "ar": "ميثود ساكنة في كلاس ساكن أول باراميتر فيها عليه `this`، فالمستدعين يكتبوا `value.Method()` بدل `Helper.Method(value)`. بتتحول لنداء ساكن عادي — مفيش سحر وقت التشغيل ولا مدخل vtable ولا وصول للأعضاء الخاصة للنوع الممتد. وكمان بتشتغل على `null`، وده فخ مفيد تعرفه: `myString.IsEmpty()` تنفع تُنادى على نص null لو الميثود بتتعامل معاه."
-                  }
+                  },
+                  "id": "extension-methods.b1"
                 },
                 {
                   "level": "beginner",
@@ -3402,10 +3402,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Extension Methods: can they predict what changes when it is used differently?"
                   },
-                  "id": "extension-methods.b2",
                   "explain": {
                     "ar": "لأن الكومبايلر بيفضّل دايمًا ميثود instance بتوقيع متوافق: الـinstance بتتحل الأول، والـextensions بتُعتبر بس لما مفيش عضو instance قابل للتطبيق. فلو النوع أضاف بعدين ميثود بنفس الاسم والتوقيع، الامتداد بتاعك بيبطّل يتنادى بصمت — مفيش خطأ ولا تحذير، لكن سلوك مختلف. علشان كده الـextensions آمنة للقدرات الجديدة فعلًا وخطرة لـ«إصلاح» سلوك موجود."
-                  }
+                  },
+                  "id": "extension-methods.b2"
                 },
                 {
                   "level": "intermediate",
@@ -3421,10 +3421,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Extension Methods in a real system, and the evidence they would trust."
                   },
-                  "id": "extension-methods.i1",
                   "explain": {
                     "ar": "ميثود الـinstance بتكسب بصمت: كل نداء بيتربط بنسخة المكتبة، واللي ممكن تتصرف مختلف (null handling مختلف، تحقق مختلف، رجوع مختلف). مفيش خطأ ترجمة، فالتغيير بيطلع بهدوء — والامتداد بتاعك بيبقى كود ميت محدش بيشيله. اكتشفه بمراقبة اختفاء الميثود من التغطية، وبمراجعة ملاحظات الإصدارات المحدّثة، وبكتابة تست يفرض سلوكك بدل افتراض الربط؛ والعادة الأأمن إنك تسمّي الامتدادات بأسماء مميزة وتتعامل معاها كإضافة مش تصحيح."
-                  }
+                  },
+                  "id": "extension-methods.i1"
                 },
                 {
                   "level": "intermediate",
@@ -3440,10 +3440,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Extension Methods in a real system, and the evidence they would trust."
                   },
-                  "id": "extension-methods.i2",
                   "explain": {
                     "ar": "لما السلوك مشتق من أعضاء الـinterface نفسها بالكامل: LINQ هو المثال الكلاسيكي (`Where` محتاجة `IEnumerable<T>` بس)، والـpagination (`Page(IReadOnlyList<T>, int, int)`) ومساعدات الـmapping بتشتغل بنفس الطريقة. ده بيخلي العقد صغير وكل تنفيذ ياخد المساعد ببلاش. وبيبقى نمط سيئ لما الامتداد يحتاج تفاصيل تنفيذ، أو يخفي تبعية (امتداد بيفتح قاعدة بيانات أو يقرا إعدادات غير مرئي للمستدعي)، أو يبقى المكان اللي فيه قواعد العمل."
-                  }
+                  },
+                  "id": "extension-methods.i2"
                 },
                 {
                   "level": "advanced",
@@ -3459,10 +3459,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Extension Methods: what they give up and the condition that flips the choice."
                   },
-                  "id": "extension-methods.a1",
                   "explain": {
                     "ar": "ميثود instance لما السلوك أصيل في النوع وإنت مالك النوع — بتظهر في IntelliSense وبتقدر تستخدم الحالة الخاصة. وextension method لما النوع مش بتاعك (أنواع الأطر أو DTOs خارجية) والسلوك عملية طبيعية عليه، ولما عايزها تتقرأ كسلسلة fluent. وstatic helper لما تكون أداة مش «على» النوع فعلًا، أو عايز تتجنب تلويث namespace النوع بميثودز ميزة واحدة محتاجاها. قابلية الاكتشاف هي العامل الحاسم في أغلب الحالات."
-                  }
+                  },
+                  "id": "extension-methods.a1"
                 },
                 {
                   "level": "advanced",
@@ -3478,10 +3478,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Extension Methods: what they give up and the condition that flips the choice."
                   },
-                  "id": "extension-methods.a2",
                   "explain": {
                     "ar": "لما تبقى بيت قواعد العمل: امتداد بيفرض ثابت بيبقى بره النوع المالك للثابت، فالقاعدة ممكن تتخطى ومحدش يشوفها وهو بيقرا الكلاس. ولما تضيف تبعيات مخفية (I/O، وقت، إعدادات) فنداء شكله نقي بيعمل أكتر مما بيبان. ولما تغرق namespace بعشرات المساعدات، فـautocomplete يبقى بلا فايدة وتظهر تصادمات أسماء بين المكتبات — والعرض الكلاسيكي `using` بتتضاف لحل غموض ميثودز شبيهة بـ`Where`."
-                  }
+                  },
+                  "id": "extension-methods.a2"
                 }
               ]
             }
@@ -3512,10 +3512,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Async & Await tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "async-await.b1",
                   "explain": {
                     "ar": "`async` بتقول للكومبايلر يبني state machine للميثود علشان يقدر يوقف ويكمل؛ و`await` على task غير مكتملة بيسجّل continuation ويرجّع التحكم للمستدعي بدل ما يعمل block للـthread. ومش بتنشئ thread، ولا بتسرّع شغل الـCPU، ولا بتخلي أي حاجة متوازية تلقائيًا. الفايدة تحرير الـthread أثناء عملية I/O، فـthread واحد من الـpool يقدر يخدم طلبات متزامنة كتير."
-                  }
+                  },
+                  "id": "async-await.b1"
                 },
                 {
                   "level": "beginner",
@@ -3531,10 +3531,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Async & Await: can they predict what changes when it is used differently?"
                   },
-                  "id": "async-await.b2",
                   "explain": {
                     "ar": "الـthread بيرجع للـpool وبيستخدم في شغل تاني؛ مفيش حاجة واقفة مستنية العملية. ولما الـtask تخلص، الـcontinuation بيتجدول — افتراضيًا على `SynchronizationContext` أو task scheduler الملتقط، واللي في ASP.NET Core معناه thread من الـpool بدون context — والـstate machine بيكمل بعد الـawait. وعلشان كده المتغيرات المحلية بتعيش: الكومبايلر نقلها لكائن الـstate machine على الـheap."
-                  }
+                  },
+                  "id": "async-await.b2"
                 },
                 {
                   "level": "intermediate",
@@ -3550,10 +3550,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Async & Await in a real system, and the evidence they would trust."
                   },
-                  "id": "async-await.i1",
                   "explain": {
                     "ar": "فشلين. في كود فيه synchronization context (سطح مكتب أو ASP.NET قديم)، الـthread اللي بيعمل block بيمسك الـcontext والـcontinuation مستني نفس الـcontext، فبيحصل deadlock. وفي كود سيرفر بدون context، كل thread محجوز هو thread من الـpool مش بيعمل حاجة، فتحت الحمل الـpool بيستنزف والطلبات تتصف والإنتاجية تنهار — «شغال عندي وبيتوقف تحت الحمل» الكلاسيكية. الحل async من الأول للآخر: خلي سلسلة النداء كلها async بدل ما تعمل block عند الحد."
-                  }
+                  },
+                  "id": "async-await.i1"
                 },
                 {
                   "level": "intermediate",
@@ -3569,10 +3569,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Async & Await in a real system, and the evidence they would trust."
                   },
-                  "id": "async-await.i2",
                   "explain": {
                     "ar": "استخدم `async Task` في كل مكان تقدر، لأن المستدعي يقدر ينتظرها ويمسك استثناءاتها ويعرف امتى خلصت. و`async void` لمعالجات الأحداث اللي توقيعها ثابت بس: الميثود مش بترجّع حاجة فمحدش يقدر ينتظرها، والاستثناءات بتترمى على الـsynchronization context (وغالبًا بتوقع العملية) بدل ما تتخزن في task، والتستات مش قادرة تنتظرها. لو محتاج تنادي كود async من سياق void، لُفّه في task تحتفظ بيه وتلاحظه."
-                  }
+                  },
+                  "id": "async-await.i2"
                 },
                 {
                   "level": "advanced",
@@ -3588,10 +3588,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Async & Await: what they give up and the condition that flips the choice."
                   },
-                  "id": "async-await.a1",
                   "explain": {
                     "ar": "يهم في كود المكتبات اللي ممكن يستهلكه تطبيق فيه synchronization context (سطح مكتب أو ASP.NET قديم): بيقول للـcontinuation ما يكملش على الـcontext الملتقط، فبيتجنب deadlocks ويقلل التكلفة. وفي ASP.NET Core مفيش synchronization context، فمش بيغيّر حاجة وظيفيًا — إضافته في كل مكان عُرف مش إصلاح. ومش بيخلي الكود «أسرع» بشكل معتبر على السيرفر، وممنوع استخدامه لما تحتاج تكمل على UI thread."
-                  }
+                  },
+                  "id": "async-await.a1"
                 },
                 {
                   "level": "advanced",
@@ -3607,10 +3607,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Async & Await: what they give up and the condition that flips the choice."
                   },
-                  "id": "async-await.a2",
                   "explain": {
                     "ar": "مش لوحدها. `async` بتفيد بس لما فيه حاجة تنتظرها؛ ميثود CPU-bound معمولها async بدون await حقيقي بتضيف state machine وبتكدب عن اللي بتعمله. لو محتاج تخلي UI مستجيب أو تسيب thread طلب فاضي، لُف شغل الـCPU في `Task.Run` عند الحد اللي محتاج كده — وفي web server ده غالبًا معناه ما تعملش، لأنك بتنقل شغل بين threads الـpool. استخدم async لـI/O والتركيب، واستخدم التوازي (`Parallel.For` وPLINQ) لما عايز أنوية تشتغل مع بعض فعلًا."
-                  }
+                  },
+                  "id": "async-await.a2"
                 }
               ]
             },
@@ -3634,10 +3634,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Task tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "task.b1",
                   "explain": {
                     "ar": "الـ`Task` وعد بنتيجة أو اكتمال في المستقبل — تجريد لعملية غير متزامنة، مش thread. الـtask ممكن تشتغل على thread من الـpool، أو تكون مدفوعة بـI/O completion (بدون thread خالص وهي مستنية)، أو ما تحتاجش thread أصلًا. الـthreads موارد نظام بتجدولها؛ والـtasks وحدات عمل بتركّبها وتنتظرها وتكمل عليها. علشان كده آلاف الـtasks الجارية طبيعية وآلاف الـthreads مش طبيعية."
-                  }
+                  },
+                  "id": "task.b1"
                 },
                 {
                   "level": "beginner",
@@ -3653,10 +3653,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Task: can they predict what changes when it is used differently?"
                   },
-                  "id": "task.b2",
                   "explain": {
                     "ar": "بتحمل حالة (`Created` و`WaitingForActivation` و`RanToCompletion` و`Faulted` و`Canceled`) ونتيجة أو استثناء، والـcontinuations المسجلة عليها بتتنفذ عند الانتقال. و`TaskCompletionSource<T>` بيخليك تتحكم في الانتقال بنفسك، وده اللي بيلف APIs مبنية على callbacks (timers، sockets، events قديمة) في tasks قابلة للانتظار. والـcontinuations بتتجدول عبر task scheduler أو synchronization context الحالي إلا لو اخترت غير كده، وده اللي `ConfigureAwait` وإعدادات `TaskScheduler` بيتحكموا فيه."
-                  }
+                  },
+                  "id": "task.b2"
                 },
                 {
                   "level": "intermediate",
@@ -3672,10 +3672,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Task in a real system, and the evidence they would trust."
                   },
-                  "id": "task.i1",
                   "explain": {
                     "ar": "نادي الميثود الـasync مباشرة وانتظرها: ده الافتراضي والوحيد اللي مش بيضيف نطة thread. و`Task.Run` لنقل شغل CPU-bound عن الـthread الحالي (تخلي UI مستجيب، أو حالات سيرفر نادرة لازم فيها عزل عملية blocking). و`Task.Factory.StartNew` غلط تقريبًا دايمًا لشغل async — أقدم من async/await، وافتراضياته مختلفة في الجدولة والـunwrapping، وبيعمل تداخل tasks بصمت لو مررت delegate async؛ ولو محتاج خياراته، استخدم `Task.Run` مع scheduler صريح."
-                  }
+                  },
+                  "id": "task.i1"
                 },
                 {
                   "level": "intermediate",
@@ -3691,10 +3691,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Task in a real system, and the evidence they would trust."
                   },
-                  "id": "task.i2",
                   "explain": {
                     "ar": "الـtask مش منتظرة، فاستثناءاتها غير ملاحظة (بتظهر بعدين أو بتوقع العملية)، و`DbContext` أو الـscope بتاعها ممكن يتحرر قبل ما تخلص، وعند الإغلاق ممكن تتقتل في نص الشغل بدون أثر. في ASP.NET Core الأنماط الآمنة: queue خلفية بيستهلكها `IHostedService`، أو `Channel<T>` للمنتج/المستهلك، أو نظام jobs حقيقي لما الشغل لازم يعيش بعد إعادة التشغيل. ولو لازم fire-and-forget، لُف الجسم في try/catch بيسجّل، ومرّر cancellation token من عمر الـhost."
-                  }
+                  },
+                  "id": "task.i2"
                 },
                 {
                   "level": "advanced",
@@ -3710,10 +3710,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Task: what they give up and the condition that flips the choice."
                   },
-                  "id": "task.a1",
                   "explain": {
                     "ar": "`ValueTask` بتتجنب تخصيص على الـheap لما النتيجة بتكون متاحة متزامنة غالبًا — الحالة الكلاسيكية cache hit في مسار ساخن. والتكلفة قواعد سهلة الكسر: تنتظرها مرة واحدة بس، وممنوع تنتظرها بشكل متزامن، والأفضل ما تخزنهاش ولا تمررها، و`.Result` على غير مكتملة سلوك غير معرّف. استخدمها في مسارات مكتبات ساخنة قست فيها التخصيص، وارجّع `Task` في كل مكان تاني، لأن خطر الصحّة أكبر من التوفير في الكود العادي."
-                  }
+                  },
+                  "id": "task.a1"
                 },
                 {
                   "level": "advanced",
@@ -3729,10 +3729,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Task: what they give up and the condition that flips the choice."
                   },
-                  "id": "task.a2",
                   "explain": {
                     "ar": "مرّر `CancellationToken` في كل نداء async ممكن ياخد وقت، وسيب المستدعي يملك المصدر: token إلغاء الطلب في ASP.NET Core، ومصدر timeout للنداءات الخارجية، ومصدر مرتبط لما الاتنين ينطبقوا (`CreateLinkedTokenSource`). افحصه عند نقاط تعاونية (`ThrowIfCancellationRequested`، أو مرّره للـAPI اللي بيدعمه)، ومتبلعش `OperationCanceledException` وتقول نجاح، وحرر المصدر اللي أنشأته. قاعدة التصميم إن الإلغاء جزء من العقد مش حاجة بعدية — الميثود اللي مش ممكن تتلغي هتمسك موارد لحد ما تخلص."
-                  }
+                  },
+                  "id": "task.a2"
                 }
               ]
             },
@@ -3756,10 +3756,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Task.WhenAll() tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "when-all.b1",
                   "explain": {
                     "ar": "`WhenAll` بتبدأ بـtasks شغالة بالفعل وبترجّع task واحدة بتكمل لما كلهم يكملوا، فمددهم بتتداخل بدل ما تتجمع. وانتظارهم واحد واحد تتابعي بس لو كل task بتبدأ بعد الـawait اللي قبله؛ ولو أنشأت كل الـtasks الأول وبعدين انتظرت كل واحدة، فبرضه بيشتغلوا متزامنين لكنك بتلاحظهم بالترتيب. الفرق الحقيقي نقطة اكتمال واحدة ونتيجة أو استثناء مجمّع واحد."
-                  }
+                  },
+                  "id": "when-all.b1"
                 },
                 {
                   "level": "beginner",
@@ -3775,10 +3775,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Task.WhenAll(): can they predict what changes when it is used differently?"
                   },
-                  "id": "when-all.b2",
                   "explain": {
                     "ar": "بترمي أول استثناء، لكن خاصية `Exception` في الـtask الراجعة `AggregateException` فيها كل الإخفاقات، فالتفاصيل متاحة رغم إن المرمي واحد منهم. وكل الـtasks بتكمل للآخر — `WhenAll` مش بتلغي الباقي — فلازم تفحص النتائج أو الـaggregate علشان تعرف الصورة الكاملة. وده الفرق بين «واحد فشل وشُفته» و«تلاتة فشلوا وسجّلت واحد»."
-                  }
+                  },
+                  "id": "when-all.b2"
                 },
                 {
                   "level": "intermediate",
@@ -3794,10 +3794,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Task.WhenAll() in a real system, and the evidence they would trust."
                   },
-                  "id": "when-all.i1",
                   "explain": {
                     "ar": "إنشاء 50 task وانتظار `WhenAll` صح للتأخير لكنه بيتجاهل حدود التزامن — بتفتح 50 اتصال مرة واحدة والطرف التاني ممكن يعملك throttle أو يفشلك. استخدم `Parallel.ForEachAsync` بـ`MaxDegreeOfParallelism`، أو `SemaphoreSlim` لتحديد النداءات المتزامنة، أو `Channel<T>` مع N مستهلكين. وتعامل مع الفشل الجزئي بوعي: `WhenAll` بترمي عند أول فشل والباقي ممكن يكون نجح، فاجمع نتائج كل task بدل ما تضيعها."
-                  }
+                  },
+                  "id": "when-all.i1"
                 },
                 {
                   "level": "intermediate",
@@ -3813,10 +3813,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Task.WhenAll() in a real system, and the evidence they would trust."
                   },
-                  "id": "when-all.i2",
                   "explain": {
                     "ar": "لأن `WhenAll` بتنسّق مش بتوازي: الـtasks لسه محتاجة threads تشتغل عليها، والنواة الواحدة بتنفذ واحد في المرة. على جهاز متعدد الأنوية شغل CPU-bound ممكن يتداخل فعلًا، لكن ساعتها محدود بعدد الأنوية مش بـ`WhenAll`. وفي شغل I/O العكس: الـtasks بتقضي وقتها مستنية، فمئات تتداخل على نواة واحدة — وده بالظبط سبب إن `WhenAll` أداة صح لـI/O وتوقع غلط لـCPU."
-                  }
+                  },
+                  "id": "when-all.i2"
                 },
                 {
                   "level": "advanced",
@@ -3832,10 +3832,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Task.WhenAll(): what they give up and the condition that flips the choice."
                   },
-                  "id": "when-all.a1",
                   "explain": {
                     "ar": "`WhenAll` لما يكون عندك مجموعة ثابتة معروفة من عمليات مستقلة وعايز كل النتائج مع بعض. و`Parallel.ForEachAsync` لما يكون عندك مجموعة ومحتاج تزامن محدود بجسم async لكل عنصر — بيتولى التنظيم بنفسه. و`Channel<T>` لما الشغل يوصل مع الوقت (منتج/مستهلك)، أو تحتاج backpressure، أو المستهلك خدمة خلفية طويلة. والتلاتة ممكن يظهروا في ميزة واحدة: channel بيغذي `ForEachAsync` محدود بيجمع بـ`WhenAll`."
-                  }
+                  },
+                  "id": "when-all.a1"
                 },
                 {
                   "level": "advanced",
@@ -3851,10 +3851,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Task.WhenAll(): what they give up and the condition that flips the choice."
                   },
-                  "id": "when-all.a2",
                   "explain": {
                     "ar": "الذاكرة: كل task جارية بتمسك state machine وbuffers ونتائج، فـ10 آلاف عملية متزامنة ممكن تكون مئات الميجا. والاتصالات: كل نداء خارجي محتاج socket، والـpools محدودة — بعدها بتصف أو تفشل. والطرف التاني: بتبقى مضخّم حمل، وعاصفة retry من 10 آلاف عميل ممكن تسقط التبعية. والتعامل مع الأخطاء: الفشل الجزئي بيتضاعف، فلازم تصمم التجميع والـidempotency مش ترتجلهم. الانضباط: تزامن محدود + سياسة retry بـjitter."
-                  }
+                  },
+                  "id": "when-all.a2"
                 }
               ]
             },
@@ -3878,10 +3878,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Task.WhenAny() tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "when-any.b1",
                   "explain": {
                     "ar": "بترجّع task نتيجتها أول task تكتمل — والاكتمال معناه نجاح أو فشل أو إلغاء، مش نجاح. وبتُستخدم للـtimeout (سابق العملية مع `Task.Delay`)، وللطلبات المتسابقة (ابعت لنسختين وخد الأسرع)، وسيناريوهات «أول نتيجة مفيدة». وخد بالك إنها مش بتلغي الخاسرين: بيفضلوا شغالين إلا لو ألغيتهم بنفسك."
-                  }
+                  },
+                  "id": "when-any.b1"
                 },
                 {
                   "level": "beginner",
@@ -3897,10 +3897,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Task.WhenAny(): can they predict what changes when it is used differently?"
                   },
-                  "id": "when-any.b2",
                   "explain": {
                     "ar": "سابق العملية مع `Task.Delay(timeout)` وافحص مين كسب؛ لو التأخير كسب، ارمي استثناء timeout (أو ارجّع فشل) وألغِ token العملية. والفخاخ: تسييب العملية الخاسرة شغالة — لسه بتستهلك موارد وممكن تعدّل حالة بعد ما مشيت — وتجاهل استثناء الـtask اللي كسبت، فيبقى غير ملاحظ. فضّل `CancellationTokenSource.CancelAfter` حيث الـAPI بيدعمه: أبسط وبيوقف الشغل فعلًا."
-                  }
+                  },
+                  "id": "when-any.b2"
                 },
                 {
                   "level": "intermediate",
@@ -3916,10 +3916,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Task.WhenAny() in a real system, and the evidence they would trust."
                   },
-                  "id": "when-any.i1",
                   "explain": {
                     "ar": "لازم تلغي الخاسر، وإلا بتضاعف الحمل على تبعيتك في كل طلب وبتسيّب الشغل معلق. ولازم تتعامل مع إن أول اكتمال ممكن يكون فشل — «الأول» مش «أول نجاح»، فخطأ سريع بيكسب على نجاح بطيء؛ عادةً عايز أول نجاح، مع بديل لما الاتنين يفشلوا. ولازم تجمع الأخطاء فالفشل المزدوج يطلع خطأ واحد معبّر مش استثناءين غير ملاحظين."
-                  }
+                  },
+                  "id": "when-any.i1"
                 },
                 {
                   "level": "intermediate",
@@ -3935,10 +3935,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Task.WhenAny() in a real system, and the evidence they would trust."
                   },
-                  "id": "when-any.i2",
                   "explain": {
                     "ar": "لو الـloop بيعيد انتظار نفس المجموعة بدون ما يشيل الـtask المكتملة، `WhenAny` بترجّع المكتملة فورًا كل دورة، فالـloop بيلف بأقصى سرعة بدون فايدة. الحل تشيل الـtask المكتملة من المجموعة كل دورة (أو تنتظرها وتشيلها)، وده النمط القياسي لمعالجة الـtasks وهي بتخلص. و`Task.Delay` جوه الـloop بيخفي الباج ويضيف تأخير بدل ما يصلّحه."
-                  }
+                  },
+                  "id": "when-any.i2"
                 },
                 {
                   "level": "advanced",
@@ -3954,10 +3954,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Task.WhenAny(): what they give up and the condition that flips the choice."
                   },
-                  "id": "when-any.a1",
                   "explain": {
                     "ar": "`CancelAfter` مع token أحسن كل ما العملية تقدر تتلغي: بيوقف الشغل فعلًا، وبيحرر الاتصال، وبيدي استثناء واحد واضح (`OperationCanceledException` أو `TimeoutException` حسب ترجمتك). و`WhenAny` بديل للـAPIs اللي بتتجاهل الإلغاء — بتخليك تبطّل الانتظار، لكن الشغل بيكمل في الخلفية ولازم تتقبل ده. فضّل الإلغاء، واعتبر `WhenAny` أداة حدود لكود مش تحت سيطرتك."
-                  }
+                  },
+                  "id": "when-any.a1"
                 },
                 {
                   "level": "advanced",
@@ -3973,10 +3973,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Task.WhenAny(): what they give up and the condition that flips the choice."
                   },
-                  "id": "when-any.a2",
                   "explain": {
                     "ar": "لما العمليات لها آثار جانبية: تسابق كتابتين معناه إن الاتنين ممكن يتنفذوا، و«خد الأسرع» بيسيب التعديل التاني مطبق. ولما التبعية بتعد الحمل، لأن التسابق بيضاعف الترافيك مقابل مكسب تأخير ممكن تجيبه بإصلاح المسار البطيء. ولما الصحّة تحتاج كل النتائج، وساعتها `WhenAll` هي الأداة الصادقة. ولما التسابق يخفي مشكلة حقيقية — endpoint بطيء عادةً هيفضل بطيء، والتسابق بيخليه غير مرئي لحد ما النسخة السريعة تتدهور كمان."
-                  }
+                  },
+                  "id": "when-any.a2"
                 }
               ]
             },
@@ -4000,10 +4000,10 @@
                   "probe": {
                     "en": "Listening for a precise definition of Synchronous vs Asynchronous Programming tied to a concrete consequence, not a memorized line."
                   },
-                  "id": "sync-vs-async.b1",
                   "explain": {
                     "ar": "المتزامن معناه المستدعي بيستنى العملية تخلص قبل ما يعمل أي حاجة. وغير المتزامن معناه المستدعي يقدر يعمل شغل تاني والعملية جارية — الموضوع عدم الحجب مش عمل حاجتين مع بعض. والمتوازي معناه كذا حاجة بتنفذ في نفس الوقت على أنوية مختلفة. برنامج async بـthread واحد يقدر يخدم آلاف عمليات I/O الجارية بدون أي توازي، وبرنامج متوازي ممكن يكون متزامن تمامًا."
-                  }
+                  },
+                  "id": "sync-vs-async.b1"
                 },
                 {
                   "level": "beginner",
@@ -4019,10 +4019,10 @@
                   "probe": {
                     "en": "Listening for the mechanism behind Synchronous vs Asynchronous Programming: can they predict what changes when it is used differently?"
                   },
-                  "id": "sync-vs-async.b2",
                   "explain": {
                     "ar": "الطلب الواحد بياخد وقت الـI/O بتاعه زائد شغل الـCPU؛ async مش بتخلي قاعدة البيانات أسرع. اللي بتعمله إنها تحرر الـthread وقت الانتظار، فنفس الـpool يخدم طلبات متزامنة أكتر بكتير — الإنتاجية تزيد، والذاكرة لكل طلب تقل، وتأخيرات التصف تقل. ولو عنق الزجاجة الـCPU، async مش بتغيّر حاجة؛ محتاج أنوية أكتر أو شغل أقل. والفرق ده سبب إن «async في كل مكان» مش استراتيجية أداء لوحدها."
-                  }
+                  },
+                  "id": "sync-vs-async.b2"
                 },
                 {
                   "level": "intermediate",
@@ -4038,10 +4038,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Synchronous vs Asynchronous Programming in a real system, and the evidence they would trust."
                   },
-                  "id": "sync-vs-async.i1",
                   "explain": {
                     "ar": "ابدأ عند الحد واتحرك للداخل: خلي الكنترولر async فعلًا، وبعدها ضيف overloads async في طبقة البيانات ميثود ورا ميثود، وسيب النسخة المتزامنة للمستدعين اللي ما هاجرتهمش بس. متلفّش النداءات المتزامنة في `Task.Run` علشان «تخليها async» — ده بينقل الحجب لـthread تاني ويضيف تكلفة بدون ما يحرر حاجة. هاجر أسخن المسارات الأول، وقيس، وامسح الـoverloads المتزامنة أول ما مفيش مستدعي."
-                  }
+                  },
+                  "id": "sync-vs-async.i1"
                 },
                 {
                   "level": "intermediate",
@@ -4057,10 +4057,10 @@
                   "probe": {
                     "en": "Listening for their first diagnostic step on Synchronous vs Asynchronous Programming in a real system, and the evidence they would trust."
                   },
-                  "id": "sync-vs-async.i2",
                   "explain": {
                     "ar": "قيس كل واحد لوحده: استخدام الـCPU (لو الأنوية مشبعة فالشغل CPU)، ومقاييس الـthread pool (`dotnet-counters` بيوري طول الطابور وعدد الـthreads — طابور بيكبر مع CPU منخفض معناه استنزاف)، وتوقيتات كل تبعية (لو نداء واحد بطيء فالسبب هو). استنزاف الـthread pool بيبان من بره بالظبط زي تبعية بطيئة، علشان كده العرض الكلاسيكي «كل حاجة بقت بطيئة مرة واحدة» بعد ما حد ضاف نداء blocking."
-                  }
+                  },
+                  "id": "sync-vs-async.i2"
                 },
                 {
                   "level": "advanced",
@@ -4076,10 +4076,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Synchronous vs Asynchronous Programming: what they give up and the condition that flips the choice."
                   },
-                  "id": "sync-vs-async.a1",
                   "explain": {
                     "ar": "لما العملية CPU-bound وقصيرة فعلًا، أو الكود بيشتغل في سياق مفيش فيه فايدة تزامن (أداة console بتعمل حاجة واحدة)، أو الـAPI اللي بتعتمد عليه متزامن ومش قادر تغيّره، أو في مسارات ساخنة جدًا حيث تكلفة الـstate machine مهمة. async أداة للانتظار، فلو مفيش حاجة تنتظرها فهي بتضيف تعقيد وتخصيص بلا مقابل. والغلط إنك تعتبر async علامة جودة بدل ما تكون استجابة لنوع شغل معيّن."
-                  }
+                  },
+                  "id": "sync-vs-async.a1"
                 },
                 {
                   "level": "advanced",
@@ -4095,10 +4095,10 @@
                   "probe": {
                     "en": "Listening for the cost side of Synchronous vs Asynchronous Programming: what they give up and the condition that flips the choice."
                   },
-                  "id": "sync-vs-async.a2",
                   "explain": {
                     "ar": "بينتشر في سلسلة النداء (async من الأول للآخر)، وبينقل الاستثناءات والإلغاء للعقد، وبيصعّب قراءة الـstack traces، وبيفتح باجات حوالين الـcontext والتحرير وfire-and-forget. خليه محتمل بأنك تقرر async عند الحد وتلتزم بيه للأسفل، وتمرر `CancellationToken` كباراميتر من الدرجة الأولى، ومتخلطش sync-over-async أبدًا، وتبعد `async void` عن الكود، وتختبر مسارات الفشل بوعي. معظم باجات async بتيجي من خلط النماذج مش من async نفسها."
-                  }
+                  },
+                  "id": "sync-vs-async.a2"
                 }
               ]
             }
