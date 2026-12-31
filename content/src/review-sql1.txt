@@ -1,0 +1,90 @@
+db-fundamentals.b1|Listening for constraints and transactional guarantees, not "it stores data".
+db-fundamentals.b2|Listening for cost-based optimisation and declarative SQL.
+db-fundamentals.i1|Listening for a named mismatch, such as schema-free or scale-out needs.
+db-fundamentals.i2|Listening for who owns writes and how caches are invalidated.
+db-fundamentals.a1|Listening for the read/write ratio and the cost of keeping copies consistent.
+db-fundamentals.a2|Listening for a requirement that decides it, not a preference.
+tables-schemas.b1|Listening for a table as data versus a schema as a namespace.
+tables-schemas.b2|Listening for permissions and ownership boundaries.
+tables-schemas.i1|Listening for a header/detail split with the right keys.
+tables-schemas.i2|Listening for indexing and row-size consequences.
+tables-schemas.a1|Listening for stability of the key and what depends on it.
+tables-schemas.a2|Listening for access pattern and row width.
+primary-foreign-key.b1|Listening for uniqueness and referential integrity as different guarantees.
+primary-foreign-key.b2|Listening for the missing index on the FK column and the join cost.
+primary-foreign-key.i1|Listening for cascading deletes reaching further than intended.
+primary-foreign-key.i2|Listening for insert order and deferred validation.
+primary-foreign-key.a1|Listening for fragmentation and page splits with a non-sequential key.
+primary-foreign-key.a2|Listening for width, stability, and what other tables reference.
+constraints.b1|Listening for each constraint mapped to the specific bad data it blocks.
+constraints.b2|Listening for the validation failure and the WITH NOCHECK trap.
+constraints.i1|Listening for which rules the database can enforce and which need a trigger.
+constraints.i2|Listening for the single-NULL allowance and filtered unique indexes.
+constraints.a1|Listening for concurrency as the reason the database wins.
+constraints.a2|Listening for the write cost and the risk of skipping it.
+relationships.b1|Listening for where the foreign key lives in each shape.
+relationships.b2|Listening for why two FKs on one row cannot express the pairing.
+relationships.i1|Listening for a join table with its own attributes and key.
+relationships.i2|Listening for the unique FK and the modelling smell.
+relationships.a1|Listening for the options and the integrity each one loses.
+relationships.a2|Listening for the new join table and the data migration.
+normalization.b1|Listening for dependency on the key, not a memorised definition.
+normalization.b2|Listening for a concrete update anomaly with the same value repeated.
+normalization.i1|Listening for a measured read pattern, not a guess.
+normalization.i2|Listening for multi-valued attributes and the search cost.
+normalization.a1|Listening for the join cost versus duplication cost.
+normalization.a2|Listening for the reporting or document access pattern that changes the model.
+erd.b1|Listening for entities, attributes and cardinality.
+erd.b2|Listening for the questions the drawing forces before code exists.
+erd.i1|Listening for extracting nouns, then resolving many-to-many and optionality.
+erd.i2|Listening for constraints, indexes and lifecycle rules.
+erd.a1|Listening for the level that matches the audience.
+erd.a2|Listening for who owns the schema and how changes are reviewed.
+select.b1|Listening for the columns, the covering index and the network cost.
+select.b2|Listening for the logical order that explains aliases and WHERE.
+select.i1|Listening for the correlated subquery or window function approach.
+select.a1|Listening for the sort/hash cost of DISTINCT.
+select.a2|Listening for determinism and whether the expression is reused.
+where.b1|Listening for row filtering versus group filtering.
+where.b2|Listening for three-valued logic and the IS NULL fix.
+where.i1|Listening for the function on the column killing the seek.
+where.i2|Listening for NULLs inside the NOT IN list.
+where.a1|Listening for the optimiser reordering and the sargability point.
+where.a2|Listening for data volume and round trips.
+order-by.b1|Listening for determinism and tie-breakers.
+order-by.b2|Listening for the sort that cannot use an index.
+order-by.i1|Listening for the growing sort and keyset pagination.
+order-by.i2|Listening for collation and tie-breaking.
+order-by.a1|Listening for where the sort can use an index.
+order-by.a2|Listening for index options and persisted columns.
+top.b1|Listening for non-determinism without ORDER BY.
+top.b2|Listening for the full sort before the TOP.
+top.i1|Listening for batched deletes with a small transaction.
+top.i2|Listening for ties being included.
+top.a1|Listening for paging semantics versus a single-row need.
+top.a2|Listening for the aggregate shortcut versus per-row subquery.
+inner-join.b1|Listening for only matched rows surviving.
+inner-join.b2|Listening for one-to-many multiplication and inflated aggregates.
+inner-join.i1|Listening for the plan showing a scan and the missing index.
+inner-join.i2|Listening for the optimiser choosing the order.
+inner-join.a1|Listening for the semi-join and short-circuit behaviour.
+inner-join.a2|Listening for fan-out and pre-aggregation.
+left-join.b1|Listening for preserved left rows and what a NULL really means.
+left-join.b2|Listening for the predicate moving out of the ON clause.
+left-join.i1|Listening for NOT EXISTS versus NOT IN with NULLs.
+left-join.i2|Listening for COUNT(*) counting the placeholder row.
+left-join.a1|Listening for correlated versus set-based shape.
+left-join.a2|Listening for two independent fan-outs and the fix.
+right-join.b1|Listening for readability and the left-to-right reading habit.
+right-join.b2|Listening for the rewrite and whether the plan is identical.
+right-join.i1|Listening for the silent conversion to an inner join.
+right-join.i2|Listening for reconciliation between two sets.
+right-join.a1|Listening for the number of passes and deduplication.
+right-join.a2|Listening for a missing relationship in the model.
+group-by.b1|Listening for the grouping key rule and aggregates only.
+group-by.b2|Listening for hash versus stream aggregate and memory grants.
+group-by.i1|Listening for pre-aggregation and the cost of distinct counts.
+group-by.i2|Listening for the memory grant and the cardinality estimate.
+group-by.a1|Listening for one pass versus several scans.
+group-by.a2|Listening for data volume versus transfer cost.
+having.b1|Listening for evaluation order: WHERE runs before grouping exists.

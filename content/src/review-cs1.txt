@@ -1,0 +1,70 @@
+stack-vs-heap.b2|Listening for where each allocation lands and what that means for GC pressure.
+stack-vs-heap.i1|Listening for stack depth versus heap exhaustion, and how they would tell the two apart.
+stack-vs-heap.a1|Listening for allocation cost and lifetime determinism, not a textbook definition.
+stack-vs-heap.a2|Listening for the size and lifetime limits that make it a win, and where it becomes unsafe.
+garbage-collection.b1|Listening for reachability and automatic reclamation, and what the GC does not do for you.
+garbage-collection.b2|Listening for why forcing a collection hurts: promotion, pauses, and no correctness gain.
+garbage-collection.i1|Listening for gen2 growth and GC timing versus a real leak, and the tool they would reach for.
+garbage-collection.i2|Listening for the size threshold, non-compaction, and fragmentation cost.
+garbage-collection.a1|Listening for throughput versus latency and memory, tied to the deployment shape.
+garbage-collection.a2|Listening for deterministic cleanup, and why a finalizer is only a fallback.
+classes-objects.b1|Listening for type versus instance, and what an instance actually allocates.
+classes-objects.b2|Listening for reference semantics and shared mutation through aliases.
+classes-objects.i1|Listening for container ownership and lifetime, not "the framework does it".
+classes-objects.i2|Listening for API compatibility and control over access, not style preference.
+classes-objects.a1|Listening for the state and testability consequences of each lifetime.
+classes-objects.a2|Listening for the contract between the two and what hash collections do when it breaks.
+constructors.b1|Listening for invariants established versus work a constructor must not do.
+constructors.b2|Listening for derived state that is not initialised yet.
+constructors.i1|Listening for how ambiguity is resolved, and what happens when it cannot be.
+constructors.i2|Listening for once-only execution, its timing, and the failure it wraps.
+constructors.a1|Listening for required dependencies versus creation complexity and lifetime control.
+constructors.a2|Listening for invariants versus user-facing validation, and why both exist.
+encapsulation.b2|Listening for mutable collection exposure and the concrete fix.
+encapsulation.i1|Listening for the missing invariant and who should be allowed to change state.
+encapsulation.i2|Listening for the trade-off between purity and what mapping actually needs.
+encapsulation.a1|Listening for where behaviour lives, and when an anemic model is honest.
+encapsulation.a2|Listening for assembly boundaries and intended consumers.
+inheritance.b1|Listening for reuse and substitutability, plus the coupling cost.
+inheritance.b2|Listening for the fragile base class problem with a concrete example.
+inheritance.i1|Listening for an LSP violation and the refactor that removes it.
+inheritance.i2|Listening for the dispatch difference and the bug that hiding creates.
+inheritance.a1|Listening for explicit opt-in to extension points.
+inheritance.a2|Listening for an invariant algorithm skeleton versus a capability contract.
+polymorphism.b1|Listening for compile-time versus runtime polymorphism.
+polymorphism.b2|Listening for dispatch through the runtime type, not the declared one.
+polymorphism.i1|Listening for open/closed reasoning, and when a switch is the honest answer.
+polymorphism.i2|Listening for static binding of overloads and the exact rule that surprised them.
+polymorphism.a1|Listening for dispatch cost and who owns extensibility.
+polymorphism.a2|Listening for closed-hierarchy exhaustiveness versus open extension.
+abstraction.b1|Listening for hiding complexity versus protecting invariants.
+abstraction.b2|Listening for a leaky abstraction, and what the interface should have expressed.
+abstraction.i1|Listening for implementation details leaking into the signature.
+abstraction.i2|Listening for a second implementation or a test seam as the trigger.
+abstraction.a1|Listening for the indirection cost set against a named benefit.
+abstraction.a2|Listening for transaction and aggregate boundaries, not layer dogma.
+abstract-vs-interface.b1|Listening for shared state and implementation versus a pure contract.
+abstract-vs-interface.b2|Listening for why, and what it forces on the design.
+abstract-vs-interface.i1|Listening for default implementations versus accepting a breaking change.
+abstract-vs-interface.i2|Listening for interface segregation, not "make the interface smaller" alone.
+abstract-vs-interface.a1|Listening for the versioning benefit and the trap it opens.
+abstract-vs-interface.a2|Listening for interfaces first, with a reason they can defend.
+structs-records.b1|Listening for value versus reference semantics plus the generated members.
+structs-records.b2|Listening for value equality and what it changes downstream.
+structs-records.i1|Listening for the mutation and tracking problems with an immutable entity.
+structs-records.i2|Listening for size, copying and equality cost driving the choice.
+structs-records.a1|Listening for copy-and-rebuild cost and when it actually pays.
+structs-records.a2|Listening for hashing cost on large value types.
+collections.b1|Listening for the access pattern that drives the choice.
+collections.b2|Listening for doubling and the occasional full copy.
+collections.i1|Listening for an ordered set, or a dictionary plus a list.
+collections.i2|Listening for fail-fast enumeration and the correct fix.
+collections.a1|Listening for complexity and the hashing requirement.
+collections.a2|Listening for contention and what kind of coordination is needed.
+list-t.b1|Listening for the backing array and which operations move data.
+list-t.b2|Listening for the shifting cost and the alternative they would pick.
+list-t.i1|Listening for pre-sizing and the reallocations it avoids.
+list-t.i2|Listening for a narrower parameter type instead of a concrete list.
+list-t.a1|Listening for contract versus implementation in a public API.
+list-t.a2|Listening for the access pattern that makes it the wrong fit.
+generics.b1|Listening for no boxing, reified type info and code sharing.

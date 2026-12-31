@@ -1,0 +1,18 @@
+orm.b1|Listening for mapping and tracking, and what it hides from the developer.
+orm.b2|Listening for hidden queries and the cost they hide in production.
+orm.i1|Listening for the specific query shape that the ORM cannot express well.
+orm.i2|Listening for performance, transactions and schema ownership.
+orm.a1|Listening for the team's SQL skill and the query mix.
+orm.a2|Listening for aggregate boundaries and projections.
+ef-architecture.b1|Listening for the model, the provider, the tracker and the store.
+ef-architecture.b2|Listening for expression translation and the compiled-query cache.
+ef-architecture.i1|Listening for a boundary that keeps EF out of the domain.
+ef-architecture.i2|Listening for model building and query compilation cost.
+ef-architecture.a1|Listening for the unit of work and how much state it should hold.
+ef-architecture.a2|Listening for who is allowed to change the schema.
+dbcontext.b1|Listening for a session over the database with change tracking.
+dbcontext.b2|Listening for shared mutable tracker state.
+dbcontext.i1|Listening for captive dependencies and cross-request leakage.
+dbcontext.i2|Listening for tracker growth and a fresh context per operation.
+dbcontext.a1|Listening for throughput versus the stateless constraint.
+dbcontext.a2|Listening for how much unrelated state shares one tracker.

@@ -1,0 +1,89 @@
+generics.b2|Listening for reification: value types get their own code, reference types share it.
+generics.i1|Listening for what each constraint enables at compile time, not just that they exist.
+generics.i2|Listening for the missing operator constraint and the alternatives.
+generics.a1|Listening for whether the abstraction hides anything or only renames EF.
+generics.a2|Listening for direction of assignment and where it is actually needed.
+exception-handling.b1|Listening for expected versus exceptional, and who can act on it.
+exception-handling.b2|Listening for swallowed context and the stack-trace cost of throwing.
+exception-handling.i1|Listening for the boundary where exceptions become responses.
+exception-handling.i2|Listening for stack-trace preservation, which is the whole point.
+exception-handling.a1|Listening for whether callers branch on the type, or it only carries a message.
+exception-handling.a2|Listening for expected-failure frequency and the allocation cost.
+try-catch-finally.b1|Listening for the ordering guarantee and what finally cannot promise.
+try-catch-finally.b2|Listening for a swallowed exception replacing the real one.
+try-catch-finally.i1|Listening for catching by condition without unwinding, and the state that preserves.
+try-catch-finally.i2|Listening for disposal ordering relative to the catch.
+try-catch-finally.a1|Listening for preserving the original exception and its stack trace.
+try-catch-finally.a2|Listening for how the exception surfaces through the task, and unobserved cases.
+delegates.b1|Listening for method pointers plus captured state, versus a contract.
+delegates.b2|Listening for the last return value winning and the first exception aborting the rest.
+delegates.i1|Listening for the publisher holding subscriber references, and how to unsubscribe.
+delegates.i2|Listening for compiled delegate versus expression tree, which is the real distinction.
+delegates.a1|Listening for the closure class allocation and how they would avoid it.
+delegates.a2|Listening for when a direct call or an injected dependency is clearer.
+events.b1|Listening for encapsulation of the invocation list and outside-only subscribe.
+events.b2|Listening for subscribers clearing or reassigning the field.
+events.i1|Listening for `EventHandler<T>` and typed event args.
+events.i2|Listening for the copy-on-invoke behaviour and the race it prevents.
+events.a1|Listening for in-process versus cross-process and coupling.
+events.a2|Listening for who observes failures and how they would instrument it.
+lambda.b1|Listening for a delegate instance or an expression tree, and the captured class.
+lambda.b2|Listening for captured variables being references, not copies.
+lambda.i1|Listening for one closure allocation and how to hoist it out.
+lambda.i2|Listening for the Func being compiled to a delegate, not an expression.
+lambda.a1|Listening for scope and reuse, not style.
+lambda.a2|Listening for debugging and stack traces, and the extraction point.
+linq.b1|Listening for in-memory objects versus a translated query.
+linq.b2|Listening for deferred execution and the stale or repeated read.
+linq.i1|Listening for materialising once into a list.
+linq.i2|Listening for allocation and repeated enumeration inside the loop.
+linq.a1|Listening for readability with joins and `let`, not preference.
+linq.a2|Listening for the case where the query stops being clearer than the loop.
+ienumerable-vs-iqueryable.b1|Listening for where the work executes, not the interface names.
+ienumerable-vs-iqueryable.b2|Listening for the materialisation boundary and the full-table symptom.
+ienumerable-vs-iqueryable.i1|Listening for uncontrolled queries and provider coupling.
+ienumerable-vs-iqueryable.i2|Listening for expression translation versus compiled delegates.
+ienumerable-vs-iqueryable.a1|Listening for a bounded, deliberate reason.
+ienumerable-vs-iqueryable.a2|Listening for where the bottleneck actually is before choosing.
+deferred-vs-immediate.b1|Listening for the split: operators that return a sequence versus a value.
+deferred-vs-immediate.b2|Listening for re-execution against changed data.
+deferred-vs-immediate.i1|Listening for a query variable enumerated more than once.
+deferred-vs-immediate.i2|Listening for lifetime outliving the context.
+deferred-vs-immediate.a1|Listening for the size of the result and how often it is reused.
+deferred-vs-immediate.a2|Listening for disposal not being guaranteed by the iterator.
+extension-methods.b1|Listening for a static method with `this`, resolved at compile time.
+extension-methods.b2|Listening for static binding and instance methods always winning.
+extension-methods.i1|Listening for the silent behaviour change after an upgrade.
+extension-methods.i2|Listening for discoverability and namespace pollution.
+extension-methods.a1|Listening for whether the type is yours to change.
+extension-methods.a2|Listening for hidden behaviour and testability.
+async-await.b1|Listening for the state machine and the fact it does not create a thread.
+async-await.b2|Listening for the thread being released and the continuation resuming.
+async-await.i1|Listening for the deadlock and thread-pool starvation it causes.
+async-await.i2|Listening for unobservable exceptions in `async void`.
+async-await.a1|Listening for the synchronization context and library versus app code.
+async-await.a2|Listening for whether there is real I/O to await.
+task.b1|Listening for a promise of future work versus an OS thread.
+task.b2|Listening for the completion state and where the continuation runs.
+task.i1|Listening for offloading versus just awaiting.
+task.i2|Listening for the lost exception and the scope being disposed.
+task.a1|Listening for allocation savings on hot paths that usually complete synchronously.
+task.a2|Listening for token propagation, ownership, and cleanup.
+when-all.b1|Listening for concurrency and the single await for all.
+when-all.b2|Listening for the first exception, and how to see all of them.
+when-all.i1|Listening for bounding concurrency, not just fanning out.
+when-all.i2|Listening for I/O-bound versus CPU-bound and core count.
+when-all.a1|Listening for coordination shape and backpressure.
+when-all.a2|Listening for connection pool and downstream saturation.
+when-any.b1|Listening for the completed task and the ones still running.
+when-any.b2|Listening for the loser still running and unobserved exceptions.
+when-any.i1|Listening for cancelling the loser and deduplicating side effects.
+when-any.i2|Listening for the hot loop when nothing completes.
+when-any.a1|Listening for whether the operation can actually be cancelled.
+when-any.a2|Listening for duplicated side effects and wasted capacity.
+sync-vs-async.b1|Listening for waiting versus not blocking versus doing several at once.
+sync-vs-async.b2|Listening for throughput versus latency.
+sync-vs-async.i1|Listening for async-all-the-way and where to stop.
+sync-vs-async.i2|Listening for the diagnostic signals of each cause.
+sync-vs-async.a1|Listening for a genuine reason, such as no I/O and a simple call path.
+sync-vs-async.a2|Listening for consistency and boundary decisions.

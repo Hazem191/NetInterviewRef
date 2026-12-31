@@ -1,0 +1,90 @@
+having.b2|Listening for the group-and-count shape and its cost on wide rows.
+having.i1|Listening for WHERE before grouping and HAVING after.
+having.i2|Listening for the expression being evaluated per group and the rewrite.
+having.a1|Listening for filtering earlier and the rows that never need grouping.
+having.a2|Listening for per-row versus per-group output.
+aggregates.b1|Listening for NULL being ignored and COUNT(*) versus COUNT(col).
+aggregates.b2|Listening for join fan-out inflating SUM.
+aggregates.i1|Listening for LAG or a self-join on the prior period.
+aggregates.i2|Listening for pre-aggregation and approximate alternatives.
+aggregates.a1|Listening for where the aggregate is reused and how often.
+aggregates.a2|Listening for whether the row grain is preserved.
+subqueries.b1|Listening for the positions it can take and what each returns.
+subqueries.b2|Listening for re-execution per outer row.
+subqueries.i1|Listening for a window function versus a correlated ranking.
+subqueries.i2|Listening for the cardinality assumption that broke.
+subqueries.a1|Listening for reuse count and materialisation.
+subqueries.a2|Listening for semi-join semantics and plan shape.
+exists.b1|Listening for short-circuit existence, not row retrieval.
+exists.b2|Listening for semi-join versus NULL-sensitive IN.
+exists.i1|Listening for NOT EXISTS as the safe default.
+exists.i2|Listening for the correlated predicate and its index.
+exists.a1|Listening for what the optimiser can prove and how NULLs behave.
+exists.a2|Listening for cases where the semi-join is not selective enough.
+in-operator.b1|Listening for set membership versus existence testing.
+in-operator.b2|Listening for NULL poisoning the whole comparison.
+in-operator.i1|Listening for the plan and the alternatives for large lists.
+in-operator.i2|Listening for duplicate elimination and whether rows multiply.
+in-operator.a1|Listening for boundary handling with dates and NULLs.
+in-operator.a2|Listening for how large the list is and where it comes from.
+null-handling.b1|Listening for unknown versus missing, and three-valued logic.
+null-handling.b2|Listening for the single NULL in a unique index and NULL in aggregates.
+null-handling.i1|Listening for a filtered unique index.
+null-handling.i2|Listening for type precedence and evaluation differences.
+null-handling.a1|Listening for whether NULL carries meaning in the domain.
+null-handling.a2|Listening for how multiple NULLs defeat the constraint.
+case.b1|Listening for the simple versus searched form.
+case.b2|Listening for the non-SARGable result and the rewrite.
+case.i1|Listening for conditional aggregation and its fixed-column limit.
+case.i2|Listening for type precedence and the else branch.
+case.a1|Listening for where the rule can be tested and changed.
+case.a2|Listening for the plan and the duplicated predicates.
+clustered-index.b1|Listening for the physical row order and why only one.
+clustered-index.b2|Listening for forward pointers and the range-scan consequence.
+clustered-index.i1|Listening for narrow, static, increasing keys.
+clustered-index.i2|Listening for the key being copied into every nonclustered index.
+clustered-index.a1|Listening for insert pattern versus range-read benefit.
+clustered-index.a2|Listening for the access pattern, not the rule of thumb.
+nonclustered-index.b1|Listening for the b-tree plus the lookup to the base table.
+nonclustered-index.b2|Listening for selectivity, conversions and stale statistics.
+nonclustered-index.i1|Listening for covering the query to remove lookups.
+nonclustered-index.i2|Listening for implicit conversion between types.
+nonclustered-index.a1|Listening for write cost and the unused-index audit.
+nonclustered-index.a2|Listening for the filter being a small, stable subset.
+composite-index.b1|Listening for left-to-right prefix usage.
+composite-index.b2|Listening for the leading-column rule.
+composite-index.i1|Listening for equality first, then the sort column.
+composite-index.i2|Listening for how a range stops the remaining columns being seekable.
+composite-index.a1|Listening for the write cost of each option.
+composite-index.a2|Listening for seeking versus covering.
+covering-index.b1|Listening for all needed columns present in the index.
+covering-index.b2|Listening for the extra write and storage cost.
+covering-index.i1|Listening for the exact select and predicate columns.
+covering-index.i2|Listening for selectivity and plan thresholds.
+covering-index.a1|Listening for the smallest change that removes the lookups.
+covering-index.a2|Listening for maintenance time and storage growth.
+index-seek-scan.b1|Listening for navigating the b-tree versus reading it all.
+index-seek-scan.b2|Listening for high selectivity thresholds and small tables.
+index-seek-scan.i1|Listening for sargability, conversions and statistics.
+index-seek-scan.i2|Listening for a cardinality estimate problem, not an index problem.
+index-seek-scan.a1|Listening for the maintenance risk of hints.
+index-seek-scan.a2|Listening for columnstore and batch mode.
+key-lookup.b1|Listening for the extra seek per row plus random I/O.
+key-lookup.b2|Listening for the tipping point on row count.
+key-lookup.i1|Listening for covering the query first.
+key-lookup.i2|Listening for the heap case and its RID.
+key-lookup.a1|Listening for the write cost of widening the key.
+key-lookup.a2|Listening for a small number of rows.
+sargability.b1|Listening for a predicate the optimiser can seek on.
+sargability.b2|Listening for functions on the column and the rewrites.
+sargability.i1|Listening for moving the function to the constant side.
+sargability.i2|Listening for full-text or trigram indexes.
+sargability.a1|Listening for computed columns or views that keep both.
+sargability.a2|Listening for small tables or non-selective predicates.
+query-optimization.b1|Listening for measure, read the plan, then change one thing.
+query-optimization.b2|Listening for the write cost and a plan regression.
+query-optimization.i1|Listening for statistics, parameters, data volume and blocking.
+query-optimization.i2|Listening for wait types and lock ordering.
+query-optimization.a1|Listening for the cheapest change that fixes the real cause.
+query-optimization.a2|Listening for whether the data can be stale.
+execution-plans.b1|Listening for estimates versus runtime rows and where they diverge.

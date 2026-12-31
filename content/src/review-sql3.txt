@@ -1,0 +1,82 @@
+execution-plans.b2|Listening for the widest arrow and the operator with the biggest cost.
+execution-plans.i1|Listening for the row-count explosion and what caused it.
+execution-plans.i2|Listening for spills, conversions, and estimate warnings.
+execution-plans.a1|Listening for the plan cache and parameter-specific plans.
+execution-plans.a2|Listening for regression detection and plan forcing.
+statistics-io-time.b1|Listening for reads versus elapsed time.
+statistics-io-time.b2|Listening for stable, reproducible measurement.
+statistics-io-time.i1|Listening for a scan where a seek was expected.
+statistics-io-time.i2|Listening for cache versus disk and prefetch.
+statistics-io-time.a1|Listening for measure first, then read the plan for the cause.
+statistics-io-time.a2|Listening for the user-visible target and diminishing returns.
+pagination.b1|Listening for offset versus keyset and their costs.
+pagination.b2|Listening for the rows read and discarded before the page.
+pagination.i1|Listening for a stable sort key and the last-seen value.
+pagination.i2|Listening for the trade-off between random page access and speed.
+pagination.a1|Listening for the extra count query and its cost.
+pagination.a2|Listening for consistency versus missing or duplicated rows.
+n-plus-one.b1|Listening for one query plus one per row.
+n-plus-one.b2|Listening for round trips and latency, not query cost.
+n-plus-one.i1|Listening for query counting and repeated statements.
+n-plus-one.i2|Listening for Include, projection, or batched IN.
+n-plus-one.a1|Listening for a bounded, small N with a real reason.
+n-plus-one.a2|Listening for the row multiplication each option causes.
+views.b1|Listening for a stored query, and what it does not store.
+views.b2|Listening for expansion into the outer query and predicate pushdown.
+views.i1|Listening for column-level grants and row filtering.
+views.i2|Listening for the schema binding trade-off.
+views.a1|Listening for freshness versus read cost.
+views.a2|Listening for a view used as a substitute for a fix.
+stored-procedures.b1|Listening for a named, precompiled unit with a permission boundary.
+stored-procedures.b2|Listening for versioning, testing and deployment cost.
+stored-procedures.i1|Listening for parameter sniffing.
+stored-procedures.i2|Listening for XACT_ABORT, TRY/CATCH and rollback handling.
+stored-procedures.a1|Listening for where the logic can be tested and deployed.
+stored-procedures.a2|Listening for set-based work close to the data.
+functions.b1|Listening for scalar, inline TVF and multi-statement TVF.
+functions.b2|Listening for per-row invocation.
+functions.i1|Listening for an inline TVF or a computed column.
+functions.i2|Listening for side effects and the restrictions that follow.
+functions.a1|Listening for inlining and plan shape.
+functions.a2|Listening for testability and deployment cost.
+transactions.b1|Listening for atomicity and isolation across statements.
+transactions.b2|Listening for locks held and log growth.
+transactions.i1|Listening for the unit of work boundary.
+transactions.i2|Listening for implicit wrapping and nesting behaviour.
+transactions.a1|Listening for whether the work can be undone.
+transactions.a2|Listening for long external calls and lock duration.
+acid.b1|Listening for each property tied to a failure it prevents.
+acid.b2|Listening for isolation as the tunable one.
+acid.i1|Listening for the two writes not being atomic together.
+acid.i2|Listening for write-ahead logging and durability.
+acid.a1|Listening for the feature's real consistency requirement.
+acid.a2|Listening for isolation anomalies with an example.
+commit-rollback.b1|Listening for the open transaction that is never closed.
+commit-rollback.b2|Listening for compensation rather than rollback.
+commit-rollback.i1|Listening for leaked transactions and pooled connections.
+commit-rollback.i2|Listening for partial rollback inside a transaction.
+commit-rollback.a1|Listening for transaction duration and partial failure.
+commit-rollback.a2|Listening for the coordination cost.
+isolation-levels.b1|Listening for each level mapped to its anomaly.
+isolation-levels.b2|Listening for locks versus row versions.
+isolation-levels.i1|Listening for the specific anomaly they need to stop.
+isolation-levels.i2|Listening for tempdb, version store and row-versioning overhead.
+isolation-levels.a1|Listening for per-query decisions and blocking tolerance.
+isolation-levels.a2|Listening for range locks and deadlock risk.
+read-uncommitted.b1|Listening for dirty reads and the allocation-order problem.
+read-uncommitted.b2|Listening for page movement during a scan.
+read-uncommitted.i1|Listening for reporting on data that tolerates it.
+read-uncommitted.i2|Listening for RCSI or snapshot instead.
+read-uncommitted.a1|Listening for correctness requirements of the dashboard.
+read-committed.b1|Listening for statement-level consistency via shared locks.
+read-committed.b2|Listening for versioning versus blocking.
+read-committed.i1|Listening for tempdb growth and update conflicts.
+read-committed.i2|Listening for statement-level snapshots versus transaction-level.
+read-committed.a1|Listening for statement versus transaction consistency.
+read-committed.a2|Listening for version store pressure and write conflicts.
+parameterized-queries.b1|Listening for plan reuse and injection prevention.
+parameterized-queries.b2|Listening for parsing versus data boundaries.
+parameterized-queries.i1|Listening for allow-listing identifiers.
+parameterized-queries.i2|Listening for OPTION RECOMPILE and plan hints.
+parameterized-queries.a1|Listening for whether the boundary is truly a parameter.
+parameterized-queries.a2|Listening for a controlled, allow-listed reason.
