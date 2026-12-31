@@ -82,7 +82,6 @@ document.addEventListener('click', e => {
     if (act === 'toggle') { State.open[id] = !State.open[id]; render(); return; }
     if (act === 'st') { Model.setStatus(id, t.dataset.s); render(); return; }
     if (act === 'bm') { Model.toggleBookmark(id); render(); return; }
-    if (act === 'qlang') { State.qlang[id] = (State.qlang[id] || State.settings.lang) === 'ar' ? 'en' : 'ar'; render(); return; }
     if (act === 'delq') { if (confirm(Lang.t('q.delete') + '?')) { Model.deleteUser(id); render(); } return; }
     if (act === 'editq') { Router.go('#/add?edit=' + id); return; }
     if (act === 'sfilter') {
@@ -121,7 +120,7 @@ document.addEventListener('change', e => {
   if (el.id === 'import-file' && el.files && el.files[0]) { Actions.importBackup(el.files[0]); }
 });
 
-document.getElementById('btn-lang').onclick = () => { State.settings.lang = State.settings.lang === 'ar' ? 'en' : 'ar'; State.qlang = {}; State.save(); render(); };
+document.getElementById('btn-lang').onclick = () => { State.settings.lang = State.settings.lang === 'ar' ? 'en' : 'ar'; State.save(); render(); };
 document.getElementById('btn-theme').onclick = () => {
   const order = ['auto', 'light', 'dark'];
   State.settings.theme = order[(order.indexOf(State.settings.theme) + 1) % 3];
@@ -197,25 +196,21 @@ function saveFile(name, content, mime) {
 
 const Print = {
   build(title, items) {
-    const rows = items.map(q => {
-      const qt = q.q.ar || '', qe = q.q.en || '';
-      return `<div class="pq"><div class="meta">${Lang.t('level.' + q.level)} · ${Lang.t('kind.' + q.kind)} · ${q.conceptTitle_ar || ''} ${q.conceptTitle_en ? '/ ' + q.conceptTitle_en : ''}</div>
-        <div class="qq" dir="rtl">${esc(qt)}</div><div class="qq en" dir="ltr">${esc(qe)}</div>
-        <div class="lbl">الإجابة النموذجية</div><div dir="rtl">${esc(q.a.ar || '').replace(/\n/g, '<br>')}</div>
+    const rows = items.map(q => `<div class="pq"><div class="meta">${Lang.t('level.' + q.level)} · ${Lang.t('kind.' + q.kind)} · ${esc(q.conceptTitle_en || '')}</div>
+        <div class="qq" dir="ltr">${esc(q.q.en || '')}</div>
         <div class="lbl">Model answer</div><div dir="ltr">${esc(q.a.en || '').replace(/\n/g, '<br>')}</div>
-        ${q.probe ? `<div class="lbl">المُقابل بيدور على إيه</div><div dir="rtl">${esc(q.probe.ar || '')}</div>` : ''}
         ${q.probe && q.probe.en ? `<div class="lbl">What they probe for</div><div dir="ltr">${esc(q.probe.en)}</div>` : ''}
-        ${q.code ? `<pre dir="ltr">${esc(q.code.text)}</pre>` : ''}</div>`;
-    }).join('');
-    return `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(title)}</title>
+        ${Model.explain(q) ? `<div class="lbl">شرح</div><div dir="rtl">${esc(Model.explain(q)).replace(/\n/g, '<br>')}</div>` : ''}
+        ${q.code ? `<pre dir="ltr">${esc(q.code.text)}</pre>` : ''}</div>`).join('');
+    return `<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
     <style>body{font-family:'Cairo',Tahoma,sans-serif;padding:24px;color:#221C16;line-height:1.7}
     h1{font-size:20px;border-bottom:2px solid #C2603C;padding-bottom:8px}
     .pq{break-inside:avoid;border:1px solid #E7DFD3;border-radius:10px;padding:12px;margin:12px 0}
     .meta{font-size:11px;color:#8A7E72;margin-bottom:6px}
-    .qq{font-weight:700;margin:4px 0}.qq.en{font-weight:500;color:#5C5248;font-size:13px}
+    .qq{font-weight:700;margin:4px 0}
     .lbl{font-size:11px;font-weight:700;color:#8A7E72;margin-top:8px}
     pre{background:#F2ECE3;padding:10px;border-radius:8px;direction:ltr;text-align:left;overflow:auto;font-size:12px}
-    </style></head><body><h1>${esc(title)}</h1><div style="font-size:12px;color:#8A7E72">${new Date().toLocaleDateString('ar-EG')} · ${items.length} ${Lang.t('common.questions')}</div>${rows}</body></html>`;
+    </style></head><body><h1>${esc(title)}</h1><div style="font-size:12px;color:#8A7E72">${new Date().toLocaleDateString('en-GB')} · ${items.length} questions</div>${rows}</body></html>`;
   }
 };
 

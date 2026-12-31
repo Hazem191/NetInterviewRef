@@ -9,7 +9,7 @@ const ls = {
 };
 
 const State = {
-  settings: Object.assign({ lang: 'ar', theme: 'auto', fs: 1, both: false, syncUrl: '' }, ls.get(K.settings, {})),
+  settings: Object.assign({ lang: 'en', theme: 'auto', fs: 1, both: false, syncUrl: '' }, ls.get(K.settings, {})),
   progress: ls.get(K.progress, {}),
   userq: ls.get(K.userq, []),
   time: ls.get(K.time, {}),
@@ -97,19 +97,10 @@ const Model = {
     }
     return null;
   },
-  /* bilingual text helper */
-  txt(obj, qid) {
-    if (!obj) return '';
-    const lang = qid && State.qlang[qid] ? State.qlang[qid] : State.settings.lang;
-    const v = obj[lang] || obj.ar || obj.en || '';
-    return v;
-  },
-  other(obj, qid) {
-    if (!obj) return '';
-    const lang = qid && State.qlang[qid] ? State.qlang[qid] : State.settings.lang;
-    return obj[lang === 'ar' ? 'en' : 'ar'] || '';
-  },
-  title(obj) { return State.settings.lang === 'ar' ? (obj.title_ar || obj.title_en) : (obj.title_en || obj.title_ar); },
+  /* content is English; the Arabic block is an explanation, not a translation */
+  txt(obj) { return (obj && (obj.en || obj.ar)) || ''; },
+  explain(q) { return (q && q.explain && (q.explain.ar || q.explain.en)) || ''; },
+  title(obj) { return (obj.title_en || obj.title_ar || ''); },
 
   /* user questions */
   upsertUser(q) {

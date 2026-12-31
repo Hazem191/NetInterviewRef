@@ -3,11 +3,11 @@
 
 Format (content/src/*.txt):
   == concept-id | Title EN | Title AR | read_min
-  B|understanding|3|4|question EN|question AR|answer EN|answer AR|probe EN|probe AR
-  A|tradeoff|5|5|...|code_lang:csharp:line1\nline2
+  B|understanding|3|4|question EN|answer EN|probe EN|explain AR[|code]
+  A|tradeoff|5|5|...|csharp:line1\nline2
 
 Level letters: B=beginner I=intermediate A=advanced
-Fields: level|kind|minutes|freq|q_en|q_ar|a_en|a_ar|p_en|p_ar[|code]
+Fields: level|kind|minutes|freq|q_en|a_en|probe_en|explain_ar[|code]
 `\n` inside a field becomes a newline. Question ids are generated as <concept>.<level[0]><n>.
 Run: python3 tools/mkcontent.py [file...]
 """
@@ -39,17 +39,18 @@ def parse(path):
         if cur is None:
             continue
         f = line.split('|')
-        if len(f) < 10:
-            raise SystemExit(f'{path}: bad line (need 10+ fields, got {len(f)}): {line[:80]}')
+        if len(f) < 8:
+            raise SystemExit(f'{path}: bad line (need 8+ fields, got {len(f)}): {line[:80]}')
         lvl, kind, minutes, freq = LEVELS[f[0].strip()], f[1].strip(), int(f[2]), int(f[3])
         q = {
             'level': lvl, 'kind': kind, 'minutes': minutes, 'freq': freq,
-            'q': {'en': unesc(f[4]), 'ar': unesc(f[5])},
-            'a': {'en': unesc(f[6]), 'ar': unesc(f[7])},
-            'probe': {'en': unesc(f[8]), 'ar': unesc(f[9])},
+            'q': {'en': unesc(f[4])},
+            'a': {'en': unesc(f[5])},
+            'probe': {'en': unesc(f[6])},
+            'explain': {'ar': unesc(f[7])},
         }
-        if len(f) > 10 and f[10].strip():
-            code = f[10].strip()
+        if len(f) > 8 and f[8].strip():
+            code = f[8].strip()
             lang, _, text = code.partition(':')
             q['code'] = {'lang': lang or 'csharp', 'text': unesc(text)}
         concepts[cur]['questions'].append(q)

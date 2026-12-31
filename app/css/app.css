@@ -152,6 +152,8 @@ html[data-theme="dark"] .pill-filter.on{background:var(--accent);color:var(--acc
 .q-label{font-size:.72rem;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px}
 .q-answer{font-size:.92rem;color:var(--ink)}
 .q-probe{background:var(--amber-soft);border-radius:12px;padding:10px 12px;font-size:.86rem;color:var(--ink)}
+.q-explain{background:var(--bg2);border:1px dashed var(--line2);border-radius:12px;padding:11px 13px;font-size:.9rem;margin-top:12px;line-height:1.85}
+.q-explain .q-label{margin-top:0}
 .q-code{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;overflow:auto;direction:ltr;text-align:left;margin-top:10px}
 .q-code pre{margin:0;white-space:pre;color:var(--ink)}
 .q-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}

@@ -8,49 +8,33 @@ UI.freqTag = f => f >= 4 ? `<span class="tag freq" dir="ltr" title="${Lang.t('q.
 UI.bar = (pct, green) => `<div class="progress ${green ? 'green' : ''}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
 
 UI.questionCard = function (q, opts) {
-  opts = opts || {};
   const open = !!State.open[q.id];
   const st = Model.status(q.id);
   const bm = Model.bookmark(q.id);
-  const qlang = State.qlang[q.id] || State.settings.lang;
-  const otherLang = qlang === 'ar' ? 'en' : 'ar';
-  const showBoth = State.settings.both;
-  const qt = q.q[qlang] || q.q.ar || q.q.en;
-  const at = q.a[qlang] || q.a.ar || q.a.en;
-  const pt = (q.probe && (q.probe[qlang] || q.probe.ar || q.probe.en)) || '';
-  const qt2 = showBoth ? (q.q[otherLang] || '') : '';
-  const at2 = showBoth ? (q.a[otherLang] || '') : '';
-  const pt2 = showBoth && q.probe ? (q.probe[otherLang] || '') : '';
-  const dir = qlang === 'ar' ? 'rtl' : 'ltr';
-  const dir2 = otherLang === 'ar' ? 'rtl' : 'ltr';
   const mine = q.source === 'user';
+  const explain = Model.explain(q);
   return `<article class="q ${open ? 'open' : ''}" data-qid="${q.id}">
     <div class="q-head" data-act="toggle" data-id="${q.id}">
       <div class="q-meta">
         ${UI.levelTag(q.level)}${UI.kindTag(q.kind)}${mine ? `<span class="tag user">${Lang.t('q.mine')}</span>` : ''}
         ${UI.freqTag(q.freq)}<span class="tiny muted">${Model.qMinutes(q)} ${Lang.t('common.min')}</span>
-        ${st === 'memorized' ? `<span class="tag beginner">${Lang.t('st.memorized')}</span>` : ''}
-        ${st === 'review' ? `<span class="tag freq">${Lang.t('st.review')}</span>` : ''}
+        ${st === 'memorized' ? `<span class="tag beginner">✓ ${Lang.t('st.memorized')}</span>` : ''}
+        ${st === 'review' ? `<span class="tag freq">↻ ${Lang.t('st.review')}</span>` : ''}
         ${bm ? `<span class="tag user">★</span>` : ''}
       </div>
-      <div class="q-text" dir="${dir}">${esc(qt)}</div>
-      ${qt2 ? `<div class="q-text small-t muted" dir="${dir2}" style="font-weight:600">${esc(qt2)}</div>` : ''}
+      <div class="q-text" dir="ltr">${esc(q.q.en || q.q.ar || '')}</div>
     </div>
     <div class="q-body">
-      <div class="spread">
-        <div class="q-label" style="margin:0">${Lang.t('q.answer')}</div>
-        <button class="btn ghost small" data-act="qlang" data-id="${q.id}">${qlang === 'ar' ? 'EN' : 'ع'}</button>
-      </div>
-      <div class="q-answer" dir="${dir}">${esc(at).replace(/\n/g, '<br>')}</div>
-      ${at2 ? `<div class="q-answer small-t muted" dir="${dir2}" style="margin-top:8px">${esc(at2).replace(/\n/g, '<br>')}</div>` : ''}
-      ${pt ? `<div class="q-label">${Lang.t('q.probe')}</div><div class="q-probe" dir="${dir}">${esc(pt)}</div>` : ''}
-      ${pt2 ? `<div class="q-probe small-t muted" dir="${dir2}" style="margin-top:6px">${esc(pt2)}</div>` : ''}
+      <div class="q-label">${Lang.t('q.answer')}</div>
+      <div class="q-answer" dir="ltr">${esc(q.a.en || q.a.ar || '').replace(/\n/g, '<br>')}</div>
+      ${q.probe && q.probe.en ? `<div class="q-label">${Lang.t('q.probe')}</div><div class="q-probe" dir="ltr">${esc(q.probe.en)}</div>` : ''}
       ${q.code ? `<div class="q-label">${Lang.t('q.code')} <span class="tiny muted">${esc(q.code.lang || '')}</span></div><div class="q-code"><pre>${esc(q.code.text)}</pre></div>` : ''}
+      ${explain ? `<div class="q-explain" dir="rtl"><div class="q-label">${Lang.t('q.explain')}</div><div>${esc(explain).replace(/\n/g, '<br>')}</div></div>` : ''}
       <div class="q-actions">
-        <button class="st-btn ${st === 'memorized' ? 'on mem' : ''}" data-act="st" data-id="${q.id}" data-s="memorized">${Lang.t('st.memorized')}</button>
-        <button class="st-btn ${st === 'review' ? 'on rev' : ''}" data-act="st" data-id="${q.id}" data-s="review">${Lang.t('st.review')}</button>
-        <button class="st-btn ${bm ? 'on bm' : ''}" data-act="bm" data-id="${q.id}">${Lang.t('st.bookmark')}</button>
-        ${mine ? `<button class="st-btn" data-act="editq" data-id="${q.id}">${Lang.t('q.edit')}</button><button class="st-btn" data-act="delq" data-id="${q.id}">${Lang.t('q.delete')}</button>` : ''}
+        <button class="st-btn ${st === 'memorized' ? 'on mem' : ''}" data-act="st" data-id="${q.id}" data-s="memorized">✓ ${Lang.t('st.memorized')}</button>
+        <button class="st-btn ${st === 'review' ? 'on rev' : ''}" data-act="st" data-id="${q.id}" data-s="review">↻ ${Lang.t('st.review')}</button>
+        <button class="st-btn ${bm ? 'on bm' : ''}" data-act="bm" data-id="${q.id}">★ ${Lang.t('st.bookmark')}</button>
+        ${mine ? `<button class="st-btn" data-act="editq" data-id="${q.id}">✎ ${Lang.t('q.edit')}</button><button class="st-btn" data-act="delq" data-id="${q.id}">🗑 ${Lang.t('q.delete')}</button>` : ''}
       </div>
     </div>
   </article>`;
@@ -177,7 +161,7 @@ UI.search = function (q, filters) {
   let rows = [];
   if (query) {
     Model.allQuestions().forEach(item => {
-      const hay = [item.q.en, item.q.ar, item.a.en, item.a.ar, item.conceptTitle_en, item.conceptTitle_ar, item.sectionTitle_en, item.sectionTitle_ar].join(' ').toLowerCase();
+      const hay = [item.q.en, item.a.en, item.probe && item.probe.en, Model.explain(item), item.conceptTitle_en, item.conceptTitle_ar, item.sectionTitle_en, item.sectionTitle_ar].join(' ').toLowerCase();
       if (hay.includes(query)) rows.push(item);
     });
   }
@@ -191,7 +175,7 @@ UI.search = function (q, filters) {
   const list = rows.slice(0, 120).map(r => `<a class="list-row" href="#/concept/${r.conceptId}" style="color:inherit">
       <div style="flex:1;min-width:0">
         <div class="q-meta">${UI.levelTag(r.level)}${UI.kindTag(r.kind)}<span class="tiny muted">${esc(Model.title({ title_en: r.conceptTitle_en, title_ar: r.conceptTitle_ar }))}</span></div>
-        <div style="font-size:.9rem;font-weight:600;margin-top:4px" dir="${State.settings.lang === 'ar' ? 'rtl' : 'ltr'}">${esc(r.q[State.settings.lang] || r.q.en)}</div>
+        <div style="font-size:.9rem;font-weight:600;margin-top:4px" dir="ltr">${esc(r.q.en)}</div>
       </div></a>`).join('');
   return `<div class="card">
     <input type="text" id="search-input" placeholder="${Lang.t('search.ph')}" value="${esc(q || '')}" autocomplete="off">
@@ -214,7 +198,7 @@ UI.freq = function () {
   return `<div class="section-title"><h2>${Lang.t('nav.freq')}</h2><span>${rows.length}</span></div>
   ${rows.length ? rows.map(q => `<a class="list-row" href="#/concept/${q.conceptId}" style="color:inherit"><div style="flex:1">
     <div class="q-meta">${UI.levelTag(q.level)}${UI.kindTag(q.kind)}${UI.freqTag(q.freq)}<span class="tiny muted">${esc(q.conceptTitle_ar || q.conceptTitle_en)}</span></div>
-    <div style="font-size:.9rem;font-weight:600;margin-top:4px">${esc(q.q[State.settings.lang] || q.q.en)}</div></div></a>`).join('') : `<div class="empty">${Lang.t('common.none')}</div>`}`;
+    <div style="font-size:.9rem;font-weight:600;margin-top:4px" dir="ltr">${esc(q.q.en)}</div></div></a>`).join('') : `<div class="empty">${Lang.t('common.none')}</div>`}`;
 };
 
 UI.progressScreen = function () {
@@ -250,7 +234,6 @@ UI.settings = function () {
       <option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>${Lang.t('settings.theme.dark')}</option></select></label>
     <label class="field"><span>${Lang.t('settings.fs')} — ${Math.round(s.fs * 100)}%</span>
       <input type="range" min="85" max="140" step="5" value="${Math.round(s.fs * 100)}" data-set="fs"></label>
-    <label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-set="both" ${s.both ? 'checked' : ''} style="width:auto"><span style="margin:0">${Lang.t('settings.both')}</span></label>
   </div>
   <div class="section-title"><h2>${Lang.t('settings.data')}</h2></div>
   <div class="card">

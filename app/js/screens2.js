@@ -24,8 +24,7 @@ const Screens2 = {
     }
     if (s.i >= valid.length) s.i = 0;
     const q = valid[s.i];
-    const lang = State.qlang[q.id] || State.settings.lang;
-    const dir = lang === 'ar' ? 'rtl' : 'ltr';
+    const explain = Model.explain(q);
     return `<div class="spread"><span class="tiny muted" dir="ltr">${s.i + 1} / ${valid.length}</span>
       <div class="row">
         <button class="pill-filter ${s.onlyReview ? 'on' : ''}" data-act="cardsToggle">${Lang.t('cards.onlyReview')}</button>
@@ -35,13 +34,14 @@ const Screens2 = {
         <div class="fc ${s.flipped ? 'flipped' : ''}" data-act="cardsFlip">
           <div class="fc-face">
             <div class="q-meta" style="margin-bottom:10px">${UI.levelTag(q.level)}${UI.kindTag(q.kind)}</div>
-            <div class="q-text" dir="${dir}">${esc(q.q[lang] || q.q.ar || q.q.en)}</div>
+            <div class="q-text" dir="ltr">${esc(q.q.en)}</div>
             <div class="tiny muted" style="margin-top:14px">${esc(q.conceptTitle_ar || '')} · ${Lang.t('cards.tap')}</div>
           </div>
           <div class="fc-face back">
             <div class="q-label" style="margin-top:0">${Lang.t('q.answer')}</div>
-            <div dir="${dir}" style="font-size:.92rem">${esc(q.a[lang] || q.a.ar || q.a.en).replace(/\n/g, '<br>')}</div>
-            ${q.probe ? `<div class="q-label">${Lang.t('q.probe')}</div><div class="q-probe" dir="${dir}">${esc(q.probe[lang] || q.probe.ar || '')}</div>` : ''}
+            <div dir="ltr" style="font-size:.92rem">${esc(q.a.en || q.a.ar || '').replace(/\n/g, '<br>')}</div>
+            ${q.probe && q.probe.en ? `<div class="q-label">${Lang.t('q.probe')}</div><div class="q-probe" dir="ltr">${esc(q.probe.en)}</div>` : ''}
+            ${explain ? `<div class="q-explain" dir="rtl"><div class="q-label">${Lang.t('q.explain')}</div><div>${esc(explain)}</div></div>` : ''}
           </div>
         </div>
       </div>
@@ -78,20 +78,20 @@ const Screens2 = {
 
   mockRun() {
     const M = window.MOCK, q = M.items[M.i];
-    const lang = State.qlang[q.id] || State.settings.lang;
-    const dir = lang === 'ar' ? 'rtl' : 'ltr';
+    const explain = Model.explain(q);
     return `<div class="mock-top">
       <span class="small-t">${Lang.t('mock.question')} ${M.i + 1} ${Lang.t('mock.of')} ${M.items.length}</span>
       <span class="timer ${M.left <= 15 ? 'warn' : ''}" id="mock-timer">${String(Math.floor(M.left / 60)).padStart(2, '0')}:${String(M.left % 60).padStart(2, '0')}</span>
     </div>
     <div class="card">
       <div class="q-meta">${UI.levelTag(q.level)}${UI.kindTag(q.kind)}<span class="tiny muted">${esc(q.conceptTitle_ar || '')}</span></div>
-      <div class="q-text" dir="${dir}" style="font-size:1.02rem;margin:10px 0 4px">${esc(q.q[lang] || q.q.ar || q.q.en)}</div>
+      <div class="q-text" dir="ltr" style="font-size:1.02rem;margin:10px 0 4px">${esc(q.q.en)}</div>
     </div>
     ${M.revealed ? `<div class="card">
       <div class="q-label" style="margin-top:0">${Lang.t('q.answer')}</div>
-      <div dir="${dir}" style="font-size:.92rem">${esc(q.a[lang] || q.a.ar || q.a.en).replace(/\n/g, '<br>')}</div>
-      ${q.probe ? `<div class="q-label">${Lang.t('q.probe')}</div><div class="q-probe" dir="${dir}">${esc(q.probe[lang] || q.probe.ar || '')}</div>` : ''}
+      <div dir="ltr" style="font-size:.92rem">${esc(q.a.en || q.a.ar || '').replace(/\n/g, '<br>')}</div>
+      ${q.probe && q.probe.en ? `<div class="q-label">${Lang.t('q.probe')}</div><div class="q-probe" dir="ltr">${esc(q.probe.en)}</div>` : ''}
+      ${explain ? `<div class="q-explain" dir="rtl"><div class="q-label">${Lang.t('q.explain')}</div><div>${esc(explain)}</div></div>` : ''}
       ${q.code ? `<div class="q-code"><pre>${esc(q.code.text)}</pre></div>` : ''}
       <div class="q-label">${Lang.t('mock.howGood')}</div>
       <div class="score-grid">
@@ -110,7 +110,7 @@ const Screens2 = {
       const tag = r === 1 ? `<span class="tag beginner">${Lang.t('mock.good')}</span>` : r === 0.5 ? `<span class="tag freq">${Lang.t('mock.partial')}</span>` : `<span class="tag advanced">${Lang.t('mock.missed')}</span>`;
       return `<a class="list-row" href="#/concept/${q.conceptId}" style="color:inherit"><div style="flex:1">
         <div class="q-meta">${tag}${UI.levelTag(q.level)}<span class="tiny muted">${esc(q.conceptTitle_ar || '')}</span></div>
-        <div style="font-size:.88rem;margin-top:4px">${esc(q.q.ar || q.q.en)}</div></div></a>`;
+        <div style="font-size:.88rem;margin-top:4px" dir="ltr">${esc(q.q.en)}</div></div></a>`;
     }).join('');
     return `<div class="card" style="text-align:center">
       <div class="ring" style="--p:${pct};margin:0 auto 10px;width:96px;height:96px;flex-basis:96px"><div style="width:78px;height:78px;font-size:1.1rem">${pct}%</div></div>
@@ -128,7 +128,7 @@ const Screens2 = {
     const presetConcept = (p && p.concept) || (editing ? editing.conceptId : '');
     const all = [];
     Model.sections().forEach(s => Model.concepts(s).forEach(c => all.push({ c, s })));
-    const q = editing || { level: 'intermediate', kind: 'understanding', minutes: 3, freq: 2, q: { en: '', ar: '' }, a: { en: '', ar: '' }, probe: { en: '', ar: '' }, code: null };
+    const q = editing || { level: 'intermediate', kind: 'understanding', minutes: 3, freq: 2, q: { en: '' }, a: { en: '' }, probe: { en: '' }, explain: { ar: '' }, code: null };
     const opts = all.map(x => `<option value="${x.c.id}" ${presetConcept === x.c.id ? 'selected' : ''}>${esc(Model.title(x.s))} → ${esc(Model.title(x.c))}</option>`).join('');
     return `<div class="card">
       <label class="field"><span>${Lang.t('add.concept')}</span><select id="f-concept">${opts}</select></label>
@@ -137,11 +137,9 @@ const Screens2 = {
         <label class="field"><span>${Lang.t('add.kind')}</span><select id="f-kind">${['definition', 'understanding', 'application', 'tradeoff'].map(k => `<option value="${k}" ${q.kind === k ? 'selected' : ''}>${Lang.t('kind.' + k)}</option>`).join('')}</select></label>
       </div>
       <label class="field"><span>${Lang.t('add.qEn')}</span><textarea id="f-qen" dir="ltr">${esc(q.q.en)}</textarea></label>
-      <label class="field"><span>${Lang.t('add.qAr')}</span><textarea id="f-qar" dir="rtl">${esc(q.q.ar)}</textarea></label>
       <label class="field"><span>${Lang.t('add.aEn')}</span><textarea id="f-aen" dir="ltr">${esc(q.a.en)}</textarea></label>
-      <label class="field"><span>${Lang.t('add.aAr')}</span><textarea id="f-aar" dir="rtl">${esc(q.a.ar)}</textarea></label>
       <label class="field"><span>${Lang.t('add.pEn')}</span><textarea id="f-pen" dir="ltr" style="min-height:60px">${esc((q.probe && q.probe.en) || '')}</textarea></label>
-      <label class="field"><span>${Lang.t('add.pAr')}</span><textarea id="f-par" dir="rtl" style="min-height:60px">${esc((q.probe && q.probe.ar) || '')}</textarea></label>
+      <label class="field"><span>${Lang.t('q.explain')} (AR)</span><textarea id="f-explain" dir="rtl" style="min-height:70px">${esc((q.explain && q.explain.ar) || '')}</textarea></label>
       <label class="field"><span>${Lang.t('add.code')}</span><textarea id="f-code" dir="ltr" style="min-height:70px">${esc(q.code ? q.code.text : '')}</textarea></label>
       <div class="grid2">
         <label class="field"><span>${Lang.t('add.minutes')}</span><input type="number" id="f-min" min="1" max="20" value="${q.minutes || 3}"></label>
@@ -230,8 +228,8 @@ const Screens2 = {
 
   saveQuestion(id) {
     const g = x => (document.getElementById(x) ? document.getElementById(x).value.trim() : '');
-    const qen = g('f-qen'), qar = g('f-qar'), aen = g('f-aen'), aar = g('f-aar');
-    if ((!qen && !qar) || (!aen && !aar)) { toast(Lang.t('add.needQ')); return; }
+    const qen = g('f-qen'), aen = g('f-aen');
+    if (!qen || !aen) { toast(Lang.t('add.needQ')); return; }
     const codeText = g('f-code');
     const q = {
       id: id || Model.newId(),
@@ -241,8 +239,8 @@ const Screens2 = {
       minutes: parseInt(g('f-min'), 10) || 3,
       freq: Math.min(5, Math.max(1, parseInt(g('f-freq'), 10) || 2)),
       source: 'user',
-      q: { en: qen, ar: qar }, a: { en: aen, ar: aar },
-      probe: { en: g('f-pen'), ar: g('f-par') },
+      q: { en: qen }, a: { en: aen },
+      probe: { en: g('f-pen') }, explain: { ar: g('f-explain') },
       code: codeText ? { lang: 'csharp', text: codeText } : null,
       created: new Date().toISOString()
     };

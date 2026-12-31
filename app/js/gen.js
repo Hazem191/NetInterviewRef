@@ -102,21 +102,21 @@ const Gen = {
     const defs = this.defs(blocks);
     const add = (term, kind, level, answerSrc, codeSrc) => {
       const tpl = this.qTemplates(kind, level, term);
-      const lang = this.srcLang;
       const answer = answerSrc || '';
       const item = {
         term, kind, level,
         minutes: kind === 'tradeoff' ? 4 : kind === 'application' ? 4 : 3,
         freq: kind === 'understanding' ? 3 : 2,
-        q: { en: tpl.en[0], ar: tpl.ar[0] },
-        a: { en: lang === 'en' ? answer : '', ar: lang === 'ar' ? answer : '' },
-        probe: this.probe(kind),
+        q: { en: tpl.en[0] },
+        a: { en: this.srcLang === 'en' ? answer : '' },
+        probe: { en: this.probe(kind).en },
+        explain: { ar: this.srcLang === 'ar' ? answer : '' },
         code: codeSrc ? { lang: 'csharp', text: codeSrc } : null,
         sel: true
       };
       out.push(item);
       if (tpl.en[1] && kind !== 'definition') {
-        out.push(Object.assign({}, item, { q: { en: tpl.en[1], ar: tpl.ar[1] }, sel: false }));
+        out.push(Object.assign({}, item, { q: { en: tpl.en[1] }, sel: false }));
       }
     };
 
@@ -136,9 +136,8 @@ const Gen = {
     codes.forEach((c, i) => {
       out.push({
         term: 'code sample ' + (i + 1), kind: 'application', level: 'advanced', minutes: 5, freq: 2,
-        q: { en: 'Read this code: what does it do, what is wrong or risky in it, and how would you fix it?',
-             ar: 'اقرا الكود ده: بيعمل إيه، فيه إيه غلط أو خطر، وهتصلحه إزاي؟' },
-        a: { en: '', ar: '' }, probe: this.probe('application'),
+        q: { en: 'Read this code: what does it do, what is wrong or risky in it, and how would you fix it?' },
+        a: { en: '' }, probe: { en: this.probe('application').en }, explain: { ar: '' },
         code: { lang: 'csharp', text: c.body.trim() }, sel: true
       });
     });
@@ -169,9 +168,9 @@ const Gen = {
           <div class="q-meta">${UI.levelTag(o.level)}${UI.kindTag(o.kind)}<span class="tiny muted">${o.minutes} ${Lang.t('common.min')}</span></div>
           <input type="checkbox" data-act="genSel" data-idx="${i}" ${o.sel ? 'checked' : ''} style="width:20px;height:20px">
         </div>
-        <div class="q-text" dir="rtl" style="margin-top:8px">${esc(o.q.ar)}</div>
-        <div class="q-text small-t muted" dir="ltr" style="font-weight:600">${esc(o.q.en)}</div>
-        ${o.a.ar || o.a.en ? `<div class="q-label">${Lang.t('q.answer')}</div><div class="small-t">${esc(o.a.ar || o.a.en)}</div>` : `<div class="tiny muted" style="margin-top:6px">✎ ${Lang.t('common.edit')} — ${Lang.t('add.aAr')}</div>`}
+        <div class="q-text" dir="ltr" style="margin-top:8px">${esc(o.q.en)}</div>
+        ${o.a.en ? `<div class="q-label">${Lang.t('q.answer')}</div><div class="small-t" dir="ltr">${esc(o.a.en)}</div>` : `<div class="tiny muted" style="margin-top:6px">✎ ${Lang.t('common.edit')} — ${Lang.t('add.aEn')}</div>`}
+        ${o.explain && o.explain.ar ? `<div class="q-label">${Lang.t('q.explain')}</div><div class="small-t" dir="rtl">${esc(o.explain.ar)}</div>` : ''}
         ${o.code ? `<div class="q-code"><pre>${esc(o.code.text.slice(0, 400))}</pre></div>` : ''}
         <div class="row" style="margin-top:10px"><button class="btn secondary small" data-act="genEdit" data-idx="${i}">✎ ${Lang.t('common.edit')}</button></div>
       </div>`).join('')}
@@ -180,10 +179,9 @@ const Gen = {
 
   edit(i) {
     const o = this.out[i];
-    const v = prompt('AR question', o.q.ar); if (v !== null) o.q.ar = v;
-    const v2 = prompt('EN question', o.q.en); if (v2 !== null) o.q.en = v2;
-    const v3 = prompt('AR answer', o.a.ar); if (v3 !== null) o.a.ar = v3;
-    const v4 = prompt('EN answer', o.a.en); if (v4 !== null) o.a.en = v4;
+    const v2 = prompt('Question (EN)', o.q.en); if (v2 !== null) o.q.en = v2;
+    const v4 = prompt('Model answer (EN)', o.a.en); if (v4 !== null) o.a.en = v4;
+    const v3 = prompt('Explanation (AR)', (o.explain && o.explain.ar) || ''); if (v3 !== null) o.explain = { ar: v3 };
     this.renderOut();
   },
 

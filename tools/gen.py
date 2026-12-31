@@ -62,12 +62,12 @@ def validate(section, path):
                 if q.get('kind') not in KINDS:
                     errors.append(f'{qid}: bad kind {q.get("kind")}')
                 levels[q.get('level')] = levels.get(q.get('level'), 0) + 1
-                check_bilingual(q.get('q'), f'{qid}.q')
-                check_bilingual(q.get('a'), f'{qid}.a')
-                if not q.get('probe'):
-                    warnings.append(f'{qid}: no probe (what the interviewer looks for)')
-                else:
-                    check_bilingual(q.get('probe'), f'{qid}.probe')
+                check_bilingual(q.get('q'), f'{qid}.q', required=('en',))
+                check_bilingual(q.get('a'), f'{qid}.a', required=('en',))
+                if not (q.get('probe') or {}).get('en'):
+                    warnings.append(f'{qid}: no English probe (what the interviewer looks for)')
+                if not (q.get('explain') or {}).get('ar'):
+                    warnings.append(f'{qid}: no Arabic explanation block')
                 if not isinstance(q.get('minutes'), int):
                     warnings.append(f'{qid}: minutes missing')
                 if q.get('code') and not q['code'].get('text'):
