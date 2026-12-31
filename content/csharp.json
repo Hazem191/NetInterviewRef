@@ -1409,35 +1409,610 @@
               "title_en": "Inheritance",
               "title_ar": "الوراثة",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "What does inheritance actually give you, and what does it cost?",
+                    "ar": "الوراثة بتديك إيه فعلًا، وبيكلّفك إيه؟"
+                  },
+                  "a": {
+                    "en": "It gives two things: reuse of base behaviour and substitutability, so a derived type can be used anywhere the base is expected and the caller gets the specialised behaviour. The cost is coupling: the derived class depends on the base's protected surface and its implementation details, so a change in the base can break children you did not think about. Deep hierarchies multiply that coupling and make behaviour hard to trace, which is why inheritance is best kept shallow and for genuine is-a relationships.",
+                    "ar": "بتديك حاجتين: إعادة استخدام سلوك الأب وقابلية الاستبدال، فأي مكان متوقع فيه الأب تقدر تحط الابن والمستدعي ياخد السلوك المتخصص. والتكلفة ارتباط: الكلاس الابن بيعتمد على السطح المحمي للأب وعلى تفاصيل تنفيذه، فتغيير في الأب ممكن يكسر أبناء مش في الحسبان. السلاسل العميقة بتضاعف الارتباط وبتخلي تتبع السلوك صعب، علشان كده الوراثة تُفضل سطحية وفي علاقات «هو نوع من» حقيقية."
+                  },
+                  "probe": {
+                    "en": "Listening for a precise definition tied to a concrete consequence, not a memorized sentence.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "inheritance.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 3,
+                  "q": {
+                    "en": "Why is \"favour composition over inheritance\" repeated so often? What actually goes wrong with inheritance?",
+                    "ar": "ليه «فضّل التركيب على الوراثة» بتتكرر كتير؟ إيه اللي بيبوظ فعلًا في الوراثة؟"
+                  },
+                  "a": {
+                    "en": "Inheritance fixes the relationship at compile time and exposes the base's implementation to the child, so the child is bound to decisions it does not own — this is the fragile base class problem: a harmless-looking change in the base silently breaks a subclass. Composition keeps the relationship at runtime through an injected collaborator, so you can swap behaviour, test each piece alone, and avoid inheriting methods that make no sense for the subtype. Inheritance is still right for genuine is-a with shared invariants, but it should be a deliberate choice, not the default reuse mechanism.",
+                    "ar": "الوراثة بتثبّت العلاقة وقت الترجمة وبتعرّض تنفيذ الأب للابن، فالابن مربوط بقرارات مش بتاعته — وده مشكلة «الأب الهش»: تغيير يبان بسيط في الأب بيكسر ابن بصمت. والتركيب بيخلي العلاقة وقت التشغيل عبر متعاون محقون، فتقدر تبدّل السلوك وتختبر كل جزء لوحده وتتجنب وراثة ميثودز مش منطقية للنوع الفرعي. الوراثة لسه صح في «هو نوع من» الحقيقي بثوابت مشتركة، بس لازم تكون قرار واعي مش وسيلة إعادة الاستخدام الافتراضية."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "inheritance.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "A derived class overrides a base method and throws `NotSupportedException` because the operation makes no sense for it. What does that tell you about the design?",
+                    "ar": "كلاس ابن بيعمل override لميثود الأب ويرمي `NotSupportedException` لأن العملية مش منطقية له. ده بيقولك إيه عن التصميم؟"
+                  },
+                  "a": {
+                    "en": "It is a Liskov substitution violation: the subtype advertises a contract it cannot honour, so any code that takes the base type is now unsafe. The fix is to narrow the abstraction — split the base into the capabilities that are genuinely shared, and let the subtype implement only the interfaces it supports, so the compiler prevents the bad call instead of the runtime throwing. Treat a `NotSupportedException` in an override as a design bug, not a defensive measure.",
+                    "ar": "ده خرق لمبدأ استبدال ليسكوف: النوع الفرعي بيدّعي عقد مش قادر ينفذه، فأي كود بياخد نوع الأب بقى غير آمن. الحل تضييق التجريد — قسّم الأب للقدرات المشتركة فعلًا، وسيب النوع الفرعي ينفّذ الـinterfaces اللي بيدعمها بس، فالكومبايلر يمنع النداء الغلط بدل ما الـruntime يرمي. اعتبر `NotSupportedException` في override باج تصميم مش إجراء دفاعي."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "inheritance.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How does `new` (method hiding) differ from `override`, and what bug does mixing them create?",
+                    "ar": "إزاي `new` (إخفاء الميثود) بتفرق عن `override`، وخلطهم بيعمل أنهي باج؟"
+                  },
+                  "a": {
+                    "en": "`override` replaces the base implementation in the virtual slot, so a call through a base reference reaches the derived version — real polymorphism. `new` declares an unrelated method that hides the base one, so a call through a base reference still runs the base version while a call through the derived type runs the new one: the same object behaves differently depending on the static type of the variable. That is how you get a \"fix\" that works in one code path and silently does nothing in another, and the compiler only warns when you use `new` without needing it.",
+                    "ar": "`override` بتحل محل تنفيذ الأب في الـvirtual slot، فنداء عبر مرجع من نوع الأب بيوصل للنسخة الابن — تعدد أشكال حقيقي. أما `new` فبتعلن ميثود مستقلة بتخفي ميثود الأب، فالنداء عبر مرجع الأب بينفّذ نسخة الأب، والنداء عبر نوع الابن بينفّذ الجديدة: نفس الكائن بيتصرف مختلف حسب النوع الساكن للمتغير. وده بيخلي «الإصلاح» شغال في مسار وساكت في مسار تاني، والكومبايلر بيحذّر بس لما تستخدم `new` من غير حاجة."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "inheritance.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "C# makes methods non-virtual by default while Java makes them virtual. What does that choice buy and cost?",
+                    "ar": "C# بتخلي الميثودز غير virtual افتراضيًا وJava بتخليها virtual. القرار ده بيشتري ويكلّف إيه؟"
+                  },
+                  "a": {
+                    "en": "Non-virtual by default makes a method a promise: callers can rely on the base behaviour, which is a versioning safety property, and the JIT can devirtualise and inline hot calls. The cost is that extending a class requires the author to have anticipated it, and retrofitting `virtual` later changes the semantics for existing subclasses. Java's default is friendlier to frameworks and extension but weaker for invariants, and it forces the runtime to work harder on dispatch.",
+                    "ar": "غير virtual افتراضيًا بيخلي الميثود وعد: المستدعين يقدروا يعتمدوا على سلوك الأب، وده أمان في الترقية، والـJIT يقدر يعمل devirtualize وinline للنداءات الساخنة. والتكلفة إن تمديد الكلاس محتاج إن المؤلف توقعه، وإضافة `virtual` بعدين بتغيّر الدلالة للأبناء الموجودين. وافتراضي Java أرحم مع الأطر والتمديد لكنه أضعف للثوابت، وبيجبر الـruntime يشتغل أكتر في الإرسال."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "inheritance.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "When is an abstract base class with a template method better than interfaces plus composition?",
+                    "ar": "إمتى كلاس مجرد بـtemplate method أفضل من interfaces + تركيب؟"
+                  },
+                  "a": {
+                    "en": "When several variants share one algorithm with a few differing steps, and that algorithm is the thing you want frozen: the base owns the sequence and the variants supply hooks, so nobody can accidentally reorder the steps. Interfaces plus composition win when the pieces vary independently, when you need multiple capabilities on one type, or when the shared code would force subclasses into an inheritance tree they do not belong to. The tell is whether the shared part is a *process* you want fixed or just code you want to reuse.",
+                    "ar": "لما كذا نسخة بتشترك في خوارزمية واحدة بخطوات قليلة مختلفة، والخوارزمية دي هي اللي عايزها مجمّدة: الأب بيملك الترتيب والنسخ بتوفر الـhooks، فمحدش يقدر يغيّر الترتيب بالغلط. والـinterfaces مع التركيب بتكسب لما الأجزاء بتتغير مستقلة، أو لما تحتاج أكتر من قدرة على نوع واحد، أو لما الكود المشترك هيجبر الأبناء يدخلوا شجرة وراثة مش بتاعتهم. الفارق: هل المشترك «عملية» عايزها ثابتة ولا مجرد كود عايز تعيد استخدامه؟"
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "inheritance.a2"
+                }
+              ]
             },
             {
               "id": "polymorphism",
               "title_en": "Polymorphism",
               "title_ar": "تعدد الأشكال",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 4,
+                  "q": {
+                    "en": "What is polymorphism in C#, and what are its forms?",
+                    "ar": "إيه هو تعدد الأشكال في C#، وإيه أشكاله؟"
+                  },
+                  "a": {
+                    "en": "It is the ability to treat different types through one contract so the right behaviour runs for the actual type. C# has compile-time polymorphism (overloads and generics, resolved by the compiler) and runtime polymorphism (virtual/override and interface dispatch, resolved by the actual object's type). The practical payoff is that adding a new implementation does not require editing the code that consumes the contract.",
+                    "ar": "هو القدرة على التعامل مع أنواع مختلفة من خلال عقد واحد، فالسلوك الصح بيشتغل حسب النوع الفعلي. C# فيها تعدد أشكال وقت الترجمة (overloads وgenerics بيحلها الكومبايلر) وتعدد أشكال وقت التشغيل (virtual/override وإرسال الـinterface بيتحل بنوع الكائن الفعلي). والفايدة العملية إن إضافة تنفيذ جديد مش محتاجة تعديل الكود اللي بيستهلك العقد."
+                  },
+                  "probe": {
+                    "en": "Listening for a precise definition tied to a concrete consequence, not a memorized sentence.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "polymorphism.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "How does the runtime decide which override to call?",
+                    "ar": "إزاي الـruntime بيقرر أنهي override يتنادى؟"
+                  },
+                  "a": {
+                    "en": "For virtual methods it uses the object's method table: the call site reads the type's slot for that method and jumps to whatever the actual type put there, which is why the decision follows the real object, not the variable's declared type. Interface dispatch does the same through the interface map of the object's type. Modern JITs add devirtualisation when they can prove the type at a call site, so the abstraction is not necessarily slower than a direct call.",
+                    "ar": "للميثودز الـvirtual بيستخدم جدول ميثودز الكائن: موقع النداء بيقرأ الـslot بتاع النوع وينط للنسخة اللي النوع الفعلي حطها، علشان كده القرار بيتبع الكائن الحقيقي مش النوع المعلن للمتغير. وإرسال الـinterface بيعمل نفس الحاجة عبر خريطة الـinterface لنوع الكائن. والـJIT الحديث بيضيف devirtualization لما يقدر يثبت النوع في موقع النداء، فالتجريد مش بالضرورة أبطأ من نداء مباشر."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "polymorphism.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "A service is full of `switch (order.GetType())` branches. When do you replace it with polymorphism, and when is the switch actually the better answer?",
+                    "ar": "خدمة مليانة فروع `switch` على نوع الأوردر. إمتى تبدّلها بتعدد الأشكال، وإمتى الـswitch هو الأفضل فعلًا؟"
+                  },
+                  "a": {
+                    "en": "Replace it when the set of cases is open — new types arrive from other teams or plugins — because every new type would otherwise require editing every switch, and the compiler will not tell you where. Keep the switch when the set is closed and small: C# pattern matching over a sealed hierarchy is exhaustive, readable, and keeps all the logic for one decision in one place. The smell is not `switch`, it is a `switch` that grows in several files every time a type is added.",
+                    "ar": "بدّله لما مجموعة الحالات مفتوحة — أنواع جديدة بتيجي من فرق تانية أو plugins — لأن كل نوع جديد هيحتاج تعديل كل switch، والكومبايلر مش هيقولك فين. وسيب الـswitch لما المجموعة مقفولة وصغيرة: pattern matching على هرمية sealed بيكون شامل وواضح وبيخلي منطق القرار الواحد في مكان واحد. المشكلة مش في `switch`، بل في `switch` بيكبر في كذا ملف كل ما يتضاف نوع."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "polymorphism.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Give a case where overload resolution surprises you, and explain why.",
+                    "ar": "اعرض حالة مفاجئة في حل الـoverloads، واشرح ليه."
+                  },
+                  "a": {
+                    "en": "Passing `null` to a method with `string` and `object` overloads picks `string`, because the compiler chooses the most specific applicable type, not the \"safest\" one — and with two unrelated reference overloads it fails as ambiguous instead. `params` overloads are another trap: a call with a single array argument can bind to the `params` form or to the array form depending on the declared signature, and named arguments or implicit conversions can change the winner. The lesson is that overloads are resolved at compile time on the static types, so an overload added later can silently capture existing calls.",
+                    "ar": "تمرير `null` لميثود عندها overloads لـ`string` و`object` بيختار `string`، لأن الكومبايلر بيختار النوع الأكثر تخصصًا القابل للتطبيق مش «الأأمن» — ولو الاتنين مراجع غير مرتبطين بيرمي ambiguous. و`params` فخ تاني: نداء بباراميتر واحد من نوع array ممكن يروح للـ`params` أو للـarray حسب التوقيع المعلن، والأسماء المسماة والتحويلات الضمنية بتغيّر الفايز. الدرس إن الـoverloads بتتحل وقت الترجمة على الأنواع الساكنة، فأي overload يتضاف بعدين ممكن يمسك نداءات موجودة بصمت."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "polymorphism.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Interface dispatch, delegates, or type switches — how do they compare for extensibility?",
+                    "ar": "إرسال الـinterface ولا delegates ولا switch على النوع — إزاي يتقارنوا من ناحية التمدد؟"
+                  },
+                  "a": {
+                    "en": "An interface expresses a contract the type owns, so any implementation anywhere can plug in and the consumer never changes; it is the right default for open extension. A delegate expresses one function, which is lighter for single-behaviour injection (callbacks, strategies of one method) but carries no identity or lifetime semantics. A type switch is fast and explicit but closed by construction, so it only scales when the case set is yours and small. Choose by who adds the new behaviour: implementers choose interfaces, callers choose delegates, and the compiler enforces the switch.",
+                    "ar": "الـinterface بتعبّر عن عقد النوع بيملكه، فأي تنفيذ في أي مكان يقدر يدخل والمستهلك ما يتغيرش؛ وده الافتراضي للتمدد المفتوح. والـdelegate بيعبّر عن دالة واحدة، وأخف لحقن سلوك واحد (callbacks، استراتيجيات من ميثود واحدة) لكنه مش بيحمل هوية ولا دلالة عمر. والـswitch سريع وصريح لكنه مقفول بطبيعته، فبيتوسّع بس لما مجموعة الحالات بتاعتك وصغيرة. اختار حسب مين هيضيف السلوك الجديد: المنفذين بيختاروا interfaces، والمستدعين بيختاروا delegates، والكومبايلر بيفرض الـswitch."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "polymorphism.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "For a closed hierarchy, virtual methods or exhaustive pattern matching — what do you pick and why?",
+                    "ar": "لهرمية مقفولة، ميثودز virtual ولا pattern matching شامل — تختار إيه وليه؟"
+                  },
+                  "a": {
+                    "en": "If the hierarchy is genuinely closed and lives in your assembly, exhaustive `switch` expressions give compile-time completeness: add a case type and every switch that does not handle it fails to build. That is stronger than a virtual method, where forgetting to implement simply inherits the base behaviour and ships silently. Virtual methods win when new implementations come from outside, because callers cannot be recompiled. Many codebases use both: a sealed hierarchy with pattern matching for decisions the domain owns, and an interface at the boundary where others plug in.",
+                    "ar": "لو الهرمية مقفولة فعلًا وجوه الـassembly بتاعك، فـ`switch` الشامل بيدي اكتمال وقت الترجمة: تضيف نوع حالة وكل switch مش متعامل معاه بيفشل في البناء. ده أقوى من virtual، اللي لو نسيت تنفّذ فيه بيورث سلوك الأب ويطلع للسيرفر بصمت. والميثودز الـvirtual بتكسب لما التنفيذات تيجي من بره، لأن المستدعين مش هيتعاد ترجموا. كتير من الكود بيستخدم الاتنين: هرمية sealed بـpattern matching للقرارات اللي الدومين بيملكها، وinterface عند الحدود اللي غيرك بيدخل منها."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "polymorphism.a2"
+                }
+              ]
             },
             {
               "id": "abstraction",
               "title_en": "Abstraction",
               "title_ar": "التجريد",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "What is abstraction, and how is it different from encapsulation?",
+                    "ar": "إيه هو التجريد، وإزاي يختلف عن التغليف؟"
+                  },
+                  "a": {
+                    "en": "Abstraction is choosing the model: deciding which details matter for the caller and hiding the rest behind a simpler contract. Encapsulation is protecting that model's state and invariants from outside interference. You can have encapsulation without abstraction (a class with private fields and a narrow API that still exposes every database concept), and abstraction without encapsulation (an interface whose implementations leak state), which is why they are usually discussed together but are not the same tool.",
+                    "ar": "التجريد هو اختيار النموذج: تقرر أنهي تفاصيل مهمة للمستدعي وتخفي الباقي ورا عقد أبسط. والتغليف هو حماية حالة النموذج وثوابته من التدخل الخارجي. ممكن يكون عندك تغليف بدون تجريد (كلاس بحقول خاصة وواجهة ضيقة لكنها بتعرض كل مفاهيم قاعدة البيانات)، وتجريد بدون تغليف (interface تنفيذاته بتسرّب الحالة)، علشان كده بيتكلموا عنهم مع بعض رغم إنهم أدوات مختلفة."
+                  },
+                  "probe": {
+                    "en": "Listening for a precise definition tied to a concrete consequence, not a memorized sentence.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "abstraction.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "A repository interface mirrors every EF Core method (`Where`, `Include`, `ToListAsync`). Is that abstraction?",
+                    "ar": "interface للـrepository بينسخ كل ميثودز EF Core (`Where` و`Include` و`ToListAsync`). ده تجريد؟"
+                  },
+                  "a": {
+                    "en": "No — it is a wrapper that copies the implementation's shape, so every caller still has to know EF semantics: query composition, tracking, SQL translation, and which calls hit the database. Real abstraction names the domain intent instead: `GetOverdueInvoices(tenantId)` hides the query, the joins and the projection, and can be implemented by EF, Dapper or a cache without changing a single caller. The test is whether you could replace the implementation with something fundamentally different while the interface still reads naturally.",
+                    "ar": "لأ — ده غلاف بينسخ شكل التنفيذ، فكل مستدعي لسه لازم يعرف دلالات EF: تركيب الاستعلام والتتبع والترجمة لـSQL وأنهي نداء بيروح لقاعدة البيانات. التجريد الحقيقي بيسمّي قصد الدومين: `GetOverdueInvoices(tenantId)` بيخفي الاستعلام والـjoins والإسقاط، وينفع يتنفذ بـEF أو Dapper أو كاش من غير تغيير أي مستدعي. الاختبار: تقدر تستبدل التنفيذ بحاجة مختلفة جذريًا والـinterface يفضل مقروء طبيعي؟"
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "abstraction.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "How do you detect a leaky abstraction in code review?",
+                    "ar": "إزاي تلاحظ تجريدًا بيسرّب في مراجعة الكود؟"
+                  },
+                  "a": {
+                    "en": "Look for three symptoms: callers must know implementation details to use it correctly (ordering, batching, transaction boundaries), implementation-specific exceptions escape the boundary (`SqlException` from a service method), and types from the implementation appear in the contract (`IQueryable<T>`, `DbSet<T>`, EF entities in an API). Each one means the abstraction failed to hide something and the coupling is still there, just less visible. The fix is usually to raise the level of the contract, not to add another wrapper.",
+                    "ar": "دوّر على تلات أعراض: المستدعين لازم يعرفوا تفاصيل التنفيذ علشان يستخدموه صح (الترتيب، الدفعات، حدود المعاملات)، واستثناءات خاصة بالتنفيذ بتفلت من الحدود (`SqlException` من ميثود خدمة)، وأنواع من التنفيذ بتبان في العقد (`IQueryable<T>` و`DbSet<T>` وكيانات EF في API). كل واحدة معناها إن التجريد فشل يخفي حاجة والارتباط لسه موجود بس أقل وضوحًا. والحل عادةً ترفع مستوى العقد مش تضيف غلاف تاني."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "abstraction.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "When do you introduce an interface? What is premature abstraction?",
+                    "ar": "إمتى تضيف interface؟ وإيه هو التجريد المبكر؟"
+                  },
+                  "a": {
+                    "en": "Introduce it when there is a second implementation today, when you need a test seam for something slow or non-deterministic (clock, network, file system), or when the type sits on a boundary you intend to publish. Premature abstraction is creating `IFoo` with a single implementation \"for the future\": it adds indirection, splits navigation, and often encodes the wrong contract, which you then have to support. The cheapest moment to design an interface is when the second implementation appears — not before.",
+                    "ar": "ضيفه لما يكون فيه تنفيذ تاني النهارده، أو لما تحتاج نقطة اختبار لحاجة بطيئة أو غير حتمية (ساعة، شبكة، ملفات)، أو لما النوع على حدّ ناوي تنشره. والتجريد المبكر هو `IFoo` بتفيذ واحد «للمستقبل»: بيضيف indirection، وبيشتت التنقل، وغالبًا بيشفّر عقد غلط هتضطر تدعمه. أرخص لحظة لتصميم interface هي لما التنفيذ التاني يظهر — مش قبلها."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "abstraction.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "What are the costs of a thin abstraction layer, and when is it not worth it?",
+                    "ar": "إيه تكلفة طبقة تجريد رقيقة، وإمتى ما تستحقهاش؟"
+                  },
+                  "a": {
+                    "en": "Every layer costs a file, a jump for the reader, another place to look during debugging, and a mapping between shapes; a thin layer that only forwards calls adds all of that and buys nothing. It is worth it when the boundary protects something real: a third-party API you may replace, a slow resource you must cache or test, or a domain concept with more than one implementation. Otherwise the indirection is ceremony, and the honest move is to call the concrete thing directly.",
+                    "ar": "كل طبقة بتكلّف ملف، ونطة للقارئ، ومكان تاني تدوّر فيه وقت الـdebugging، وتحويل بين الشكلين؛ والطبقة الرقيقة اللي بتنقل النداء بس بتضيف ده كله وما بتشتريش حاجة. بتستحق لما الحدود تحمي حاجة حقيقية: API خارجي ممكن تستبدله، مورد بطيء لازم تعمله كاش أو تختبره، أو مفهوم دومين له أكتر من تنفيذ. غير كده الـindirection طقوس، والصح إنك تنادي الحاجة الملموسة مباشرة."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "abstraction.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "In a layered .NET app, where should the abstraction boundary sit: controller, service, or repository?",
+                    "ar": "في تطبيق .NET بطبقات، فين يكون حد التجريد: controller ولا service ولا repository؟"
+                  },
+                  "a": {
+                    "en": "The domain sits in the middle and owns its abstractions; the outer layers (controller, EF, HTTP clients) implement them. Practically: controllers stay thin and translate transport to a use case, services express domain operations, and the repository exists only if persistence really needs to be swappable or tested in isolation — putting `DbContext` behind a repository by reflex hides LINQ power and often produces leaky `IQueryable` contracts. The test is dependency direction: inner layers must not reference outer ones, and abstractions belong where the need is expressed, not where the implementation lives.",
+                    "ar": "الدومين في النص وبيملك تجريداته، والطبقات الخارجية (controller وEF وHTTP clients) بتنفذها. عمليًا: الكنترولر يفضل رفيع ويترجم النقل لحالة استخدام، والخدمات بتعبّر عن عمليات الدومين، والـrepository موجود بس لو الحفظ فعلًا محتاج يتبدل أو يتختبر لوحده — وحط `DbContext` ورا repository بشكل انعكاسي بيخفي قوة LINQ وغالبًا بيطلع عقود `IQueryable` مسرّبة. الاختبار هو اتجاه التبعية: الطبقات الداخلية ما تعتمدش على الخارجية، والتجريدات مكانها حيث الحاجة معبّر عنها مش حيث التنفيذ."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "abstraction.a2"
+                }
+              ]
             },
             {
               "id": "abstract-vs-interface",
               "title_en": "Abstract Classes vs Interfaces",
               "title_ar": "الكلاس المجرد مقابل الـInterface",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 4,
+                  "q": {
+                    "en": "When do you pick an abstract class and when an interface?",
+                    "ar": "إمتى تختار كلاس مجرد وإمتى interface؟"
+                  },
+                  "a": {
+                    "en": "An interface declares a capability and nothing else: any type can implement it, including types that already have a base class, so it is the right tool for \"can do\". An abstract class shares state and implementation: fields, constructors, protected helpers, a partial algorithm — but a type can only inherit one, so it is the right tool for \"is a kind of\" with shared code. Modern C# blurs the line (default interface methods), but the structural difference remains: one base class, many interfaces.",
+                    "ar": "الـinterface بتعلن قدرة وبس: أي نوع يقدر ينفذها، حتى الأنواع اللي عندها كلاس أب، فهي الأداة الصح لـ«يقدر يعمل». والكلاس المجرد بيشارك حالة وتنفيذ: حقول وconstructors ومساعدات محمية وجزء من خوارزمية — لكن النوع يورث واحد بس، فهو الأداة الصح لـ«هو نوع من» مع كود مشترك. C# الحديث بيخفف الحدود (default interface methods)، لكن الفرق الجوهري باقي: أب واحد، وinterfaces كتير."
+                  },
+                  "probe": {
+                    "en": "Listening for a precise definition tied to a concrete consequence, not a memorized sentence.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "abstract-vs-interface.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why can an interface not have instance state, and what does that force on your design?",
+                    "ar": "ليه الـinterface مش ممكن يكون فيها حالة instance، وده بيفرض إيه على تصميمك؟"
+                  },
+                  "a": {
+                    "en": "Because interfaces describe a contract between unrelated types with no shared layout, so there is no object to store the field in — each implementer must own its own state. That forces you to think in terms of behaviour rather than data, and it means shared state has to come from composition or from an abstract class. The upside is that implementations stay independent and testable; the downside is repeated plumbing in each implementation.",
+                    "ar": "لأن الـinterfaces بتوصف عقد بين أنواع غير مرتبطة بدون تخطيط مشترك، فمفيش كائن يتحفظ فيه الحقل — كل منفّذ لازم يملك حالته. ده بيجبرك تفكر بالسلوك مش بالبيانات، ومعناه إن الحالة المشتركة لازم تيجي من التركيب أو من كلاس مجرد. الفايدة إن التنفيذات تفضل مستقلة وقابلة للاختبار؛ والتكلفة تكرار البنية في كل تنفيذ."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "abstract-vs-interface.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "You need to add a method to an interface used by 40 classes. What are your options and their consequences?",
+                    "ar": "محتاج تضيف ميثود لـinterface بيستخدمها 40 كلاس. إيه خياراتك وتوابعها؟"
+                  },
+                  "a": {
+                    "en": "Adding an abstract member breaks every implementer at compile time, which is loud but expensive. A default interface method (C# 8+) keeps existing implementers compiling, but the default only runs when the call goes through the interface, so behaviour differs by static type — a subtle trap. The third option is a new, smaller interface that only the types that need the capability implement, which keeps the old contract stable and lets callers ask for exactly what they need. For published libraries, the third option is usually the only safe one.",
+                    "ar": "إضافة عضو مجرد بتكسر كل منفّذ وقت الترجمة، وده واضح لكن مكلف. وdefault interface method (C# 8+) بتخلي الموجودين يفضلوا بيترجموا، لكن الافتراضي بيشتغل بس لما النداء يمر بالـinterface، فالسلوك بيختلف حسب النوع الساكن — فخ خفي. والخيار التالت interface جديد أصغر ينفذه بس الأنواع اللي محتاجة القدرة، فالعقد القديم يفضل ثابت والمستدعين يطلبوا اللي محتاجينه بالظبط. وللمكتبات المنشورة، الخيار التالت غالبًا الوحيد الآمن."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "abstract-vs-interface.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "An interface has 12 members and every implementer throws on 8 of them. What is the fix?",
+                    "ar": "interface فيها 12 عضو وكل منفّذ بيرمي على 8 منهم. إيه الحل؟"
+                  },
+                  "a": {
+                    "en": "That is an interface that describes several capabilities at once — a fat interface — and the throws are the evidence that implementers are forced into contracts they do not support. Split it by capability into small interfaces (`IReadable`, `IWritable`, `IArchivable`) and let each type implement only what it really does, then depend on the smallest interface the consumer needs. If two capabilities always travel together, that is a legitimate grouping; if they never do, the split is the design.",
+                    "ar": "ده interface بتوصف كذا قدرة مع بعض — interface سمينة — والرمي هو الدليل إن المنفذين مضغوطين في عقود مش بيدعموها. قسّمها بالقدرة لـinterfaces صغيرة (`IReadable` و`IWritable` و`IArchivable`) وخلّي كل نوع ينفّذ اللي بيعمله فعلًا، وبعدها اعتمد على أصغر interface المستهلك محتاجه. لو قدرتين دايمًا بيمشوا مع بعض فده تجميع مشروع؛ ولو عمرهم ما عملوا، فالتقسيم هو التصميم."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "abstract-vs-interface.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Default interface methods — when are they useful and when are they a trap?",
+                    "ar": "الـdefault interface methods — إمتى تفيد وإمتى تكون فخ؟"
+                  },
+                  "a": {
+                    "en": "They are useful for library versioning: you add a member with a default so existing implementers keep compiling, and for tiny derived helpers built on other members. They are a trap when they carry real behaviour or state expectations, because they only execute through the interface reference — a call on the concrete type bypasses them, so the same object behaves differently depending on how it is reached. They also make the contract harder to reason about, and they do not replace an abstract class when you need fields or constructors.",
+                    "ar": "مفيدة في ترقية المكتبات: تضيف عضو بقيمة افتراضية فالمنفذين الموجودين يفضلوا بيترجموا، وللمساعدات الصغيرة المبنية على أعضاء تانية. وفخ لما تحمل سلوك حقيقي أو توقعات حالة، لأنها بتشتغل بس عبر مرجع الـinterface — النداء على النوع الملموس بيتخطاها، فنفس الكائن بيتصرف مختلف حسب إزاي وصلته. وكمان بتصعّب تحليل العقد، ومش بديل عن كلاس مجرد لما تحتاج حقول أو constructors."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "abstract-vs-interface.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "Where does the modern guidance actually land: interfaces first, abstract classes only when you need state?",
+                    "ar": "التوجيه الحديث بيستقر على إيه فعلًا: interfaces الأول، وكلاس مجرد بس لما تحتاج حالة؟"
+                  },
+                  "a": {
+                    "en": "Mostly yes, but the reason matters: interfaces give substitutability across unrelated types and test doubles without a hierarchy, while abstract classes give shared implementation and protected extension points at the price of a single-inheritance slot. The pragmatic default in .NET is to define interfaces at boundaries and inside the domain, and to use abstract classes for framework-style base types (a `BackgroundService`, a `ControllerBase`) or when several implementations genuinely share invariants and helpers. If you find yourself needing state in the abstraction, that is the signal to switch, not a failure.",
+                    "ar": "في الغالب أيوه، لكن السبب مهم: الـinterfaces بتدي قابلية استبدال بين أنواع غير مرتبطة وtest doubles بدون هرمية، والكلاس المجرد بيدي تنفيذ مشترك ونقاط تمديد محمية بثمن خانة الوراثة الواحدة. الافتراضي العملي في .NET هو تعريف interfaces عند الحدود وجوه الدومين، واستخدام الكلاسات المجردة لأنواع أساس بأسلوب الأطر (`BackgroundService` و`ControllerBase`) أو لما كذا تنفيذ بيتشاركوا ثوابت ومساعدات فعلًا. لو لقيت نفسك محتاج حالة في التجريد، دي إشارة للتحويل مش فشل."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "abstract-vs-interface.a2"
+                }
+              ]
             },
             {
               "id": "structs-records",
               "title_en": "Structs vs Records",
               "title_ar": "الـStructs والـRecords",
               "read_min": 3,
-              "questions": []
+              "questions": [
+                {
+                  "level": "beginner",
+                  "kind": "definition",
+                  "minutes": 2,
+                  "freq": 3,
+                  "q": {
+                    "en": "What is a `record`, and how does it differ from a `struct`?",
+                    "ar": "إيه هو `record`، وإزاي يختلف عن `struct`؟"
+                  },
+                  "a": {
+                    "en": "They answer different questions. `record` is about value *semantics*: the compiler generates equality by content, a readable `ToString`, and non-destructive `with` copies — and a record can be a class (reference type) or a record struct (value type). `struct` is about *storage and copying*: it is a value type allocated inline, copied on assignment, with no inheritance. So `record class` gives you value equality with reference-type behaviour, while `struct` gives you stack/inline allocation with whatever equality you write.",
+                    "ar": "بيجاوبوا على أسئلة مختلفة. `record` عن *دلالة القيمة*: الكومبايلر بيولّد مساواة بالمحتوى، و`ToString` مقروء، ونسخ غير مدمّر بـ`with` — والـrecord ممكن يكون class (نوع مرجع) أو record struct (نوع قيمة). و`struct` عن *التخزين والنسخ*: نوع قيمة بيتخصّص inline، بيتنسخ عند الإسناد، وبدون وراثة. فـ`record class` بتديك مساواة قيمة مع سلوك نوع مرجع، والـ`struct` بيديك تخصيص على الـstack/inline بمساواة إنت اللي بتكتبها."
+                  },
+                  "probe": {
+                    "en": "Listening for a precise definition tied to a concrete consequence, not a memorized sentence.",
+                    "ar": "بيراقبوا تعريف دقيق مربوط بنتيجة عملية، مش جملة محفوظة."
+                  },
+                  "id": "structs-records.b1"
+                },
+                {
+                  "level": "beginner",
+                  "kind": "understanding",
+                  "minutes": 3,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why is `record` equality different from `class` equality, and what breaks if you rely on it in a dictionary?",
+                    "ar": "ليه مساواة الـ`record` مختلفة عن الكلاس، وإيه اللي بيتكسر لو اعتمدت عليها في dictionary؟"
+                  },
+                  "a": {
+                    "en": "A `record` compares by the values of its properties, so two separately constructed records with the same data are equal and share a hash code; a `class` compares by reference by default. In a dictionary or hash set that means records behave the way you want for value keys, but it also means mutating a property after insertion changes the hash and the entry becomes unreachable — the same trap as a mutable struct key. That is why record properties are `init`-only by default: value keys must not change.",
+                    "ar": "الـ`record` بتقارن بقيم خصائصها، فاتنين اتبنوا منفصلين بنفس البيانات متساويين وبيشاركوا hash code؛ والكلاس بيقارن بالمرجع افتراضيًا. في dictionary أو hash set ده معناه إن الـrecords بتتصرف صح كمفاتيح قيمة، بس كمان معناه إن تعديل خاصية بعد الإضافة بيغيّر الـhash والعنصر يبقى مش ممكن الوصول له — نفس فخ مفتاح الـstruct المتغير. علشان كده خصائص الـrecord `init`-only افتراضيًا: مفاتيح القيمة ما تتغيرش."
+                  },
+                  "probe": {
+                    "en": "Listening for causal reasoning: the mechanism first, then a prediction about what changes when it is different.",
+                    "ar": "بيراقبوا تفكير سببي: الميكانيزم الأول، وبعده توقع باللي يتغير لو الحاجة اختلفت."
+                  },
+                  "id": "structs-records.b2"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 4,
+                  "q": {
+                    "en": "You have a `record` used as a domain entity with EF Core. What problems appear, and how do you handle them?",
+                    "ar": "عندك `record` مستخدم ككيان دومين مع EF Core. إيه المشاكل اللي تظهر، وإزاي تتعامل معاها؟"
+                  },
+                  "a": {
+                    "en": "EF Core needs to materialize entities and track them, and a positional record's init-only properties fight both: EF can bind through a constructor, but a record's value equality makes two different rows with the same data look like the same entity to tracking and to any hash-based collection. Records also encourage replacing the whole instance on change, which is fine for DTOs and awkward for change tracking. Common practice: entities as classes with private setters, records for DTOs, value objects and messages.",
+                    "ar": "EF Core محتاج يبني الكيانات ويتتبعها، وخصائص الـrecord الـinit-only بتعارض الاتنين: EF يقدر يربط عبر constructor، لكن مساواة القيمة بتخلي صفين مختلفين بنفس البيانات يبانوا نفس الكيان للتتبع ولأي مجموعة هاش. والـrecords كمان بتشجع استبدال النسخة كلها عند التغيير، وده مناسب للـDTOs ومحرج لتتبع التغييرات. الممارسة الشائعة: الكيانات كلاسات بـprivate setters، والـrecords للـDTOs وvalue objects والرسائل."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "structs-records.i1"
+                },
+                {
+                  "level": "intermediate",
+                  "kind": "application",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "When does a `record struct` beat both a class record and a plain struct?",
+                    "ar": "إمتى `record struct` بتكسب على record class وعلى struct عادي؟"
+                  },
+                  "a": {
+                    "en": "When you want value semantics *and* value-type storage: a small immutable value like a coordinate, a money amount, or an identifier that will appear in large collections, where a class record would add a heap object per instance and a plain struct would force you to hand-write equality. `record struct` gives you the generated equality, `ToString` and `with` on a value type, so it is ideal for hot, small, immutable values. Keep it small, make it `readonly record struct`, and remember it still copies on every assignment.",
+                    "ar": "لما تكون عايز دلالة قيمة *وتخزين* نوع قيمة: قيمة صغيرة غير متغيرة زي إحداثي أو مبلغ أو معرّف هيظهر في مجموعات كبيرة، وrecord class هتضيف كائن heap لكل نسخة والـstruct العادي هيفرض عليك تكتب المساواة بنفسك. `record struct` بتديك المساواة المولّدة و`ToString` و`with` على نوع قيمة، فمثالية للقيم الصغيرة الساخنة غير المتغيرة. خليها صغيرة، و`readonly record struct`، وافتكر إنها لسه بتتنسخ في كل إسناد."
+                  },
+                  "probe": {
+                    "en": "Listening for a debugging path: what they inspect first, which tool they reach for, and what evidence settles it.",
+                    "ar": "بيراقبوا مسار debugging: بيبصوا فين الأول، بيستخدمون أنهي أداة، وأنهي دليل يحسم الموضوع."
+                  },
+                  "id": "structs-records.i2"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 4,
+                  "freq": 3,
+                  "q": {
+                    "en": "Records make immutability easy — where does that become expensive?",
+                    "ar": "الـrecords بتسهّل عدم التغيير — وفين ده يبقى مكلف؟"
+                  },
+                  "a": {
+                    "en": "`with` copies the whole record, so updating one property of a large record inside a loop is O(n) per change and allocates a new object each time: fine for messages and DTOs, expensive for large aggregates or per-frame updates. Deep immutability is also hard — a record holding a `List<T>` is shallowly immutable and the list can still be mutated. The usual resolution is immutable records for boundaries and messages, and mutable, identity-bearing classes for entities that change a lot.",
+                    "ar": "`with` بتنسخ الـrecord كله، فتحديث خاصية واحدة في record كبير جوه loop تكلفته O(n) لكل تغيير وبتخصّص كائن جديد كل مرة: مناسب للرسائل والـDTOs، مكلف للـaggregates الكبيرة أو التحديثات المتكررة جدًا. وعدم التغيير العميق صعب كمان — record شايلة `List<T>` غير متغيرة سطحيًا والليست لسه قابلة للتعديل. الحل المعتاد: records غير متغيرة للحدود والرسائل، وكلاسات متغيرة بهوية للكيانات اللي بتتغير كتير."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "structs-records.a1"
+                },
+                {
+                  "level": "advanced",
+                  "kind": "tradeoff",
+                  "minutes": 5,
+                  "freq": 4,
+                  "q": {
+                    "en": "Why do `record` and `record struct` have different default equality for `GetHashCode` performance, and when does it matter?",
+                    "ar": "ليه `record` و`record struct` مختلفين في أداء `GetHashCode` الافتراضي، وإمتى ده يهم؟"
+                  },
+                  "a": {
+                    "en": "The compiler generates `GetHashCode` by combining the hash codes of all properties, so cost grows with the number of fields and with how expensive each field's hash is — a record containing a `List<T>` or a string with many characters pays on every hash computation. For value keys used in dictionaries on a hot path, this can dominate, so you cache or precompute the hash, keep key records small, or write your own `GetHashCode` when you know which fields identify the value. It matters in hot paths and large hash collections, not in ordinary request handling.",
+                    "ar": "الكومبايلر بيولّد `GetHashCode` بدمج hash كل الخصائص، فالتكلفة بتزيد بعدد الحقول وبكلفة hash كل حقل — record شايلة `List<T>` أو نص طويل بتدفع في كل حساب. لمفاتيح قيمة في dictionaries على مسار ساخن ده ممكن يسيطر على التكلفة، فتقدر تخزن الـhash أو تحسبه مقدمًا، وتخلي records المفاتيح صغيرة، أو تكتب `GetHashCode` بنفسك لما تعرف أنهي حقول بتعرّف القيمة. ده يهم في المسارات الساخنة والمجموعات الكبيرة، مش في معالجة الطلبات العادية."
+                  },
+                  "probe": {
+                    "en": "Listening for cost awareness and a decision rule with conditions, not a preference.",
+                    "ar": "بيراقبوا وعي بالتكلفة وقاعدة قرار بشروط، مش تفضيل شخصي."
+                  },
+                  "id": "structs-records.a2"
+                }
+              ]
             }
           ]
         },

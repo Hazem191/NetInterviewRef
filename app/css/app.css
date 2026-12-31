@@ -132,7 +132,7 @@ html[data-theme="dark"] .pill-filter.on{background:var(--accent);color:var(--acc
 .hero .sub{color:var(--ink2);font-size:.85rem}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-.stat b{display:block;font-size:1.12rem;line-height:1.35}
+.stat b{display:block;font-size:.98rem;line-height:1.35;font-variant-numeric:tabular-nums}
 .stat span{font-size:.7rem;color:var(--ink3)}
 .sec-card{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--surface);
   border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:10px}

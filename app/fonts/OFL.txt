@@ -1,0 +1,6 @@
+Fonts bundled with this app, both under the SIL Open Font License 1.1 (OFL):
+- Cairo (cairo-ar.woff2, cairo-lat.woff2) — https://github.com/googlefonts/cairo
+- JetBrains Mono (mono.woff2) — https://github.com/JetBrains/JetBrainsMono
+
+The OFL permits bundling and redistribution with software. Full license text:
+https://openfontlicense.org/open-font-license-official-text/
